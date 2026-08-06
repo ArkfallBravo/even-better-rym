@@ -34,6 +34,7 @@ type NativeQueryResult = {
 	item: BrowseResult | null;
 };
 
+const IS_MAC = navigator.platform.toLowerCase().includes("mac");
 const INPUT_ID = "ui_browser_input_page_charts_settings";
 const BROWSER_ID = "page_charts_settings";
 const NATIVE_QUERY_EVENT = "EbrChartBrowserFirstMatchEvent";
@@ -108,47 +109,49 @@ const ADVANCED_EXCLUDE_TOGGLE: Record<string, AdvancedToggle> = {
 	},
 };
 
+const MODIFIER_LABEL = IS_MAC ? "control" : "alt";
+
 const HINT_LINES = [
-	'control + 1 — include first genre result as "genre"',
-	'control + 2 — include first genre result as "influence"',
-	'control + 3 — include first genre result as "either"',
-	'control + d — include first descriptor result as "descriptor"\n',
+	`${MODIFIER_LABEL} + 1 — include first genre result as "genre"`,
+	`${MODIFIER_LABEL} + 2 — include first genre result as "influence"`,
+	`${MODIFIER_LABEL} + 3 — include first genre result as "either"`,
+	`${MODIFIER_LABEL} + d — include first descriptor result as "descriptor"\n`,
 
-	'control + shift + 1 — exclude first genre result as "genre"',
-	'control + shift + 2 — exclude first genre result as "influence"',
-	'control + shift + 3 — exclude first genre result as "either"',
-	'control + shift + d — exclude first descriptor result as "descriptor"\n',
+	`${MODIFIER_LABEL} + shift + 1 — exclude first genre result as "genre"`,
+	`${MODIFIER_LABEL} + shift + 2 — exclude first genre result as "influence"`,
+	`${MODIFIER_LABEL} + shift + 3 — exclude first genre result as "either"`,
+	`${MODIFIER_LABEL} + shift + d — exclude first descriptor result as "descriptor"\n`,
 
-	'control + z — toggle "Include sub-genres" for "genres"',
-	'control + x — toggle "Include sub-genres" for "influences"',
-	'control + c — toggle "Include sub-genres" for "either"',
-	'control + s — toggle "Include sub-genres" for "descriptors"\n',
+	`${MODIFIER_LABEL} + z — toggle "Include sub-genres" for "genres"`,
+	`${MODIFIER_LABEL} + x — toggle "Include sub-genres" for "influences"`,
+	`${MODIFIER_LABEL} + c — toggle "Include sub-genres" for "either"`,
+	`${MODIFIER_LABEL} + s — toggle "Include sub-genres" for "descriptors"\n`,
 
-	'control + shift + z — toggle "Exclude sub-genres" for "genres"',
-	'control + shift + x — toggle "Exclude sub-genres" for "influences"',
-	'control + shift + c — toggle "Exclude sub-genres" for "either"',
-	'control + shift + s — toggle "Exclude sub-genres" for "descriptors"\n',
+	`${MODIFIER_LABEL} + shift + z — toggle "Exclude sub-genres" for "genres"`,
+	`${MODIFIER_LABEL} + shift + x — toggle "Exclude sub-genres" for "influences"`,
+	`${MODIFIER_LABEL} + shift + c — toggle "Exclude sub-genres" for "either"`,
+	`${MODIFIER_LABEL} + shift + s — toggle "Exclude sub-genres" for "descriptors"\n`,
 
-	'control + q — toggle "Must contain all" for "genres"',
-	'control + w — toggle "Must contain all" for "influences"',
-	'control + e — toggle "Must contain all" for "either"',
-	'control + a — toggle "Must contain all" for "descriptors"\n',
+	`${MODIFIER_LABEL} + q — toggle "Must contain all" for "genres"`,
+	`${MODIFIER_LABEL} + w — toggle "Must contain all" for "influences"`,
+	`${MODIFIER_LABEL} + e — toggle "Must contain all" for "either"`,
+	`${MODIFIER_LABEL} + a — toggle "Must contain all" for "descriptors"\n`,
 
-	'control + shift + q — toggle "Only exclude items containing all" for "genres"',
-	'control + shift + w — toggle "Only exclude items containing all" for "influences"',
-	'control + shift + e — toggle "Only exclude items containing all" for "either"',
-	'control + shift + a — toggle "Only exclude items containing all" for "descriptors"\n',
+	`${MODIFIER_LABEL} + shift + q — toggle "Only exclude items containing all" for "genres"`,
+	`${MODIFIER_LABEL} + shift + w — toggle "Only exclude items containing all" for "influences"`,
+	`${MODIFIER_LABEL} + shift + e — toggle "Only exclude items containing all" for "either"`,
+	`${MODIFIER_LABEL} + shift + a — toggle "Only exclude items containing all" for "descriptors"\n`,
 
-	'control + r — toggle "Only include ratings from myself"',
-	'control + f — toggle "Only include ratings from users I\'m following"',
-	'control + v — toggle "Only include ratings from users who follow me"\n',
+	`${MODIFIER_LABEL} + r — toggle "Only include ratings from myself"`,
+	`${MODIFIER_LABEL} + f — toggle "Only include ratings from users I'm following"`,
+	`${MODIFIER_LABEL} + v — toggle "Only include ratings from users who follow me"\n`,
 
-	'control + shift + r — toggle "Exclude releases I\'ve rated"',
-	'control + shift + f — toggle "Exclude releases I\'ve cataloged"',
-	'control + shift + v — toggle "Exclude releases I\'ve wishlisted"\n',
+	`${MODIFIER_LABEL} + shift + r — toggle "Exclude releases I've rated"`,
+	`${MODIFIER_LABEL} + shift + f — toggle "Exclude releases I've cataloged"`,
+	`${MODIFIER_LABEL} + shift + v — toggle "Exclude releases I've wishlisted"\n`,
 
-	'control + space — "Update chart"',
-	'control + enter — "Update chart"',
+	`${MODIFIER_LABEL} + space — "Update chart"`,
+	`${MODIFIER_LABEL} + enter — "Update chart"`,
 ];
 
 export async function main(): Promise<void> {
@@ -334,11 +337,15 @@ function updateChart(): void {
 	`);
 }
 
+function hasShortcutModifier(event: KeyboardEvent): boolean {
+	return IS_MAC ? event.ctrlKey : event.altKey;
+}
+
 function handleApplyShortcut(
 	event: KeyboardEvent,
 	input: HTMLInputElement,
 ): boolean {
-	if (!event.ctrlKey) return false;
+	if (!hasShortcutModifier(event)) return false;
 	const category = APPLY_KEY_CATEGORY[event.key.toLowerCase()];
 	if (!category) return false;
 
@@ -348,7 +355,7 @@ function handleApplyShortcut(
 }
 
 function handleSubToggleShortcut(event: KeyboardEvent): boolean {
-	if (!event.ctrlKey) return false;
+	if (!hasShortcutModifier(event)) return false;
 	const category = SUB_TOGGLE_KEY_CATEGORY[event.key.toLowerCase()];
 	if (!category) return false;
 
@@ -357,7 +364,7 @@ function handleSubToggleShortcut(event: KeyboardEvent): boolean {
 }
 
 function handleAllToggleShortcut(event: KeyboardEvent): boolean {
-	if (!event.ctrlKey) return false;
+	if (!hasShortcutModifier(event)) return false;
 	const category = ALL_TOGGLE_KEY_CATEGORY[event.key.toLowerCase()];
 	if (!category) return false;
 
@@ -366,7 +373,7 @@ function handleAllToggleShortcut(event: KeyboardEvent): boolean {
 }
 
 function handleAdvancedToggleShortcut(event: KeyboardEvent): boolean {
-	if (!event.ctrlKey) return false;
+	if (!hasShortcutModifier(event)) return false;
 	const table = event.shiftKey ? ADVANCED_EXCLUDE_TOGGLE : ADVANCED_USER_TOGGLE;
 	const toggle = table[event.key.toLowerCase()];
 	if (!toggle) return false;
@@ -376,7 +383,10 @@ function handleAdvancedToggleShortcut(event: KeyboardEvent): boolean {
 }
 
 function handleUpdateChartShortcut(event: KeyboardEvent): boolean {
-	if ((event.key !== "Enter" && event.key !== " ") || !event.ctrlKey)
+	if (
+		(event.key !== "Enter" && event.key !== " ") ||
+		!hasShortcutModifier(event)
+	)
 		return false;
 	updateChart();
 	return true;
