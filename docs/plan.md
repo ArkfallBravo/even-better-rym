@@ -3,9 +3,10 @@
 - Upstream PR #218 (kknq's repo) for the vote-based autofind, from branch
   `autofind-unvoted-links` (on `upstream/main` `bc24f43`, pushed to
   `origin`), opened 2026-11-14. Waiting on kknq's review. Commits: `7be8bdc`
-  (the feature), `af87697` (the off switch) and `8fcc689` (hide voted-down
-  links), the last two added 2026-11-17 with the PR description updated
-  for both. The branch itself wasn't run in Safari; the same
+  (the feature), `af87697` (the off switch), `8fcc689` (hide voted-down
+  links) and `7da623f` (2026-11-26), which narrows it to voted-down links
+  only, as the user and kknq agreed; see the next entry. The PR is now
+  titled "feat: autofind links when RYM's links are voted down". The branch itself wasn't run in Safari; the same
   code was tested from the fork. If kknq asks for changes, make them on that
   branch (see `CLAUDE.md`, "Preparing an upstream PR"), and port them back
   to the fork. Full history:
@@ -13,7 +14,7 @@
 
 - Vote-based autofind narrowed to voted-down links (2026-11-26, the user's
   decision with kknq). **Done: tested in Safari by the user (beansclub's
-  Apple Music shows not-found), committed to `main`.** Replaces the unvoted search (`7be8bdc`), its off
+  Apple Music shows not-found), committed to `main` as `f592956`.** Replaces the unvoted search (`7be8bdc`), its off
   switch (`4e4c1d5`) and the separate hide setting (`32c19bf`):
   - A service is searched again only when every RYM link for it scores
     below zero in the user's region for that service
@@ -31,9 +32,9 @@
     predates them), so no migration.
   - Removed `hasNoUpvotedLink`, `getServicesWithoutUpvotedLink`,
     `PageData.servicesWithoutUpvotedLink` and `LinkChecks`.
-  - Next: after the user confirms, commit on `main`, then port to PR #218
-    as a new commit (no force-push) and rewrite the PR description, which
-    still describes the zero-or-below search and two checkboxes.
+  - Ported to PR #218 as `7da623f` (a new commit, no force-push); the PR
+    title and description were rewritten for the new rule and suggest
+    squashing on merge.
   - Still open: whether the extension's link choice (kknq's `getLinkData`)
     differs from RYM's own buttons. On the beansclub page, compare with
     the extension off and run
