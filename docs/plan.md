@@ -1,44 +1,36 @@
 # Plan / open work
 
-- Upstream PR #218 (kknq's repo) for the vote-based autofind, from branch
-  `autofind-unvoted-links` (on `upstream/main` `bc24f43`, pushed to
-  `origin`), opened 2026-11-14. Waiting on kknq's review. Commits: `7be8bdc`
-  (the feature), `af87697` (the off switch), `8fcc689` (hide voted-down
-  links) and `7da623f` (2026-11-26), which narrows it to voted-down links
-  only, as the user and kknq agreed; see the next entry. The PR is now
-  titled "feat: autofind links when RYM's links are voted down". The branch itself wasn't run in Safari; the same
-  code was tested from the fork. If kknq asks for changes, make them on that
-  branch (see `CLAUDE.md`, "Preparing an upstream PR"), and port them back
-  to the fork. Full history:
-  `docs/archive/app-store-v2.2-and-vote-autofind-2026-11.md`.
-
-- Vote-based autofind narrowed to voted-down links (2026-11-26, the user's
-  decision with kknq). **Done: tested in Safari by the user (beansclub's
-  Apple Music shows not-found), committed to `main` as `f592956`.** Replaces the unvoted search (`7be8bdc`), its off
-  switch (`4e4c1d5`) and the separate hide setting (`32c19bf`):
+- Upstream PR #218 (kknq's repo), "feat: autofind links when RYM's links
+  are voted down", from branch `autofind-unvoted-links` (pushed to
+  `origin`), opened 2026-11-14. Waiting on kknq's review; mergeable as of
+  2026-11-26. Commits: `7be8bdc` (search when no link is upvoted), `af87697`
+  (off switch), `8fcc689` (hide voted-down links), `7da623f` (narrows it all
+  to voted-down links, as the user and kknq agreed on 2026-11-26), and
+  `d043ea0`, a merge of `upstream/main` through #237 that fixed GitHub's
+  conflict (an import in `use-page-data.ts`). The user chose merging over
+  rebasing, since rebasing needs a force-push and kknq merges `main` into
+  their own branches too. The description suggests squashing on merge.
+  The branch itself wasn't run in Safari; the same code was tested from the
+  fork (`main` `f592956`). If kknq asks for changes, make them on that
+  branch (see `CLAUDE.md`, "Preparing an upstream PR") and port them back.
+  How it works now:
   - A service is searched again only when every RYM link for it scores
     below zero in the user's region for that service
     (`getServicesWithOnlyDownvotedLinks` →
     `PageData.servicesWithOnlyDownvotedLinks`). Unvoted and tied links are
-    kept, which also settles the old complaint that nearly every service
-    was re-searched.
+    kept.
   - Found: the autofound link. Nothing found: the not-found icon. A search
-    that throws keeps RYM's link.
+    that throws keeps RYM's link (carried over; the user didn't object).
   - One "Link checks" checkbox, `StreamLinkSettings.searchDownvotedLinks`
     (default on; anything but `false` reads as on). When off, `StreamLinks`
-    passes `skipLinkVotes`, so no votes load and RYM's links are kept.
-    `getStreamLinkState` takes no settings again. The old
+    passes `skipLinkVotes`, so no votes load. The earlier
     `searchUnvotedLinks`/`hideDownvotedLinks` keys never shipped (v2.2
     predates them), so no migration.
-  - Removed `hasNoUpvotedLink`, `getServicesWithoutUpvotedLink`,
-    `PageData.servicesWithoutUpvotedLink` and `LinkChecks`.
-  - Ported to PR #218 as `7da623f` (a new commit, no force-push); the PR
-    title and description were rewritten for the new rule and suggest
-    squashing on merge.
   - Still open: whether the extension's link choice (kknq's `getLinkData`)
     differs from RYM's own buttons. On the beansclub page, compare with
     the extension off and run
     `JSON.parse(document.querySelector('#media_link_button_container_top').dataset.links).applemusic`.
+  Full history: `docs/archive/app-store-v2.2-and-vote-autofind-2026-11.md`.
 
 - `EvenBetterRYM/` checkpoint commit before "Update to recommended settings"
   (2026-08-14, open — not yet resolved): while wrapping up the autofind-link

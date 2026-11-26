@@ -235,6 +235,10 @@
   it respects `.gitignore` — whichever is preferred, since right now
   `biome check` failing first in the `npm run lint` chain silently prevents
   `tsc`/`eslint` from ever running as part of that command.
+- ESLint reports two errors on `main` (seen 2026-11-26, during the upstream
+  sync): `src/modules/hide-ratings/app.test.ts:57`
+  (`no-unnecessary-type-assertion`) and `src/modules/timeline/graph.ts:389`
+  (`prefer-nullish-coalescing`, in kknq's code, so ask before touching it).
 
 - An old stash entry (debug `console.log` calls added to
   `src/modules/stream-links/stream-link.tsx` and
