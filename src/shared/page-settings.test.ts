@@ -6,6 +6,7 @@ import {
 	runModule,
 	setModuleEnabled,
 } from "./page-settings";
+import { featureGroups } from "./pages";
 
 const toggles = vi.hoisted(() => new Map<string, boolean>());
 const stored = vi.hoisted(() => new Map<string, unknown>());
@@ -27,6 +28,38 @@ vi.mock("./utils/stored-settings", () => ({
 beforeEach(() => {
 	toggles.clear();
 	stored.clear();
+});
+
+test("preserves saved release switches when reorganizing popup groups", async () => {
+	const groups = featureGroups.filter(([label]) =>
+		["Release Page", "Release Submission Tools"].includes(label),
+	);
+	const keys = groups
+		.flatMap(([, features]) => [...features])
+		.filter((key) => key !== "albumIdCopy");
+	for (const [index, key] of keys.entries()) {
+		toggles.set(key, index % 2 === 0);
+	}
+	const original = new Map(toggles);
+	const enabled = await getAllModulesEnabled();
+	expect(enabled.albumIdCopy).toBe(true);
+	expect(toggles.has("albumIdCopy")).toBe(false);
+	for (const [index, key] of keys.entries()) {
+		expect(enabled[key]).toBe(index % 2 === 0);
+		expect(await getModuleEnabled(key)).toBe(index % 2 === 0);
+	}
+	expect(toggles).toEqual(original);
+	expect(
+		groups.find(([label]) => label === "Release Submission Tools")?.[1],
+	).toEqual([
+		"imageCropper",
+		"coverArt",
+		"releaseSubmission",
+		"streamLinkSubmission",
+	]);
+	expect(groups.find(([label]) => label === "Release Page")?.[1]).toContain(
+		"userReception",
+	);
 });
 
 test("enables profile edits and follow status by default", async () => {

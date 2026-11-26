@@ -118,3 +118,6 @@
   upstream v3.3.0 sync, simplify pass, autofind, shipped as v2.2 (the
   installed App Store copy read 2.2 on 2026-11-17) and tagged `app-store-v2.2-submission` on `36c6a2f`. Writeup:
   `docs/archive/app-store-v2.2-and-vote-autofind-2026-11.md`.
+- Upstream sync through #237 (2026-11-26): discography filters, Discogs
+  search, reference-links redesign and more, merged into `main`. Writeup:
+  `docs/archive/upstream-sync-3.4-2026-11.md`.

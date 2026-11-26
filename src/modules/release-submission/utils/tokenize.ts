@@ -85,7 +85,7 @@ export const splitPhrases = (text: string): string[] => {
 	let emoticonEndIndex = 0;
 	const phrases = [];
 
-	for (const [index, char] of [...text].entries()) {
+	for (let index = 0; index < text.length; index++) {
 		if (index < emoticonEndIndex) continue;
 
 		const emoticon = matchEmoticonAt(text, index);
@@ -94,6 +94,7 @@ export const splitPhrases = (text: string): string[] => {
 			continue;
 		}
 
+		const char = text[index];
 		if (PUNCTUATION.has(char) || CLOSING_BRACKETS.has(char)) {
 			const lastSlice = text.slice(lastSplitIndex, index + 1);
 			if (DONT_SPLIT.some((word) => lastSlice.endsWith(word))) continue;
@@ -109,9 +110,16 @@ export const splitPhrases = (text: string): string[] => {
 				),
 			);
 
+			const slashStart = index;
+			while (text[index + 1] === "/") index++;
+			const slashes = text.slice(slashStart, index + 1);
+
 			const nextWordIndex = regexIndexOf(text, /\S/, index + 1);
 			const hasTrailingContent = nextWordIndex !== -1;
-			phrases.push(lastSlice, hasTrailingContent ? " / " : " /");
+			phrases.push(
+				lastSlice,
+				hasTrailingContent ? ` ${slashes} ` : ` ${slashes}`,
+			);
 
 			lastSplitIndex = hasTrailingContent ? nextWordIndex : text.length;
 		} else if (OPENING_BRACKETS.has(char)) {

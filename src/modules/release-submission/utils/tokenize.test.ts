@@ -25,6 +25,7 @@ describe("split phrases", () => {
 		// A real slash with nothing after it must not re-emit the trailing
 		// character (regression: "a/" produced a dangling "/" phrase).
 		["a/", ["a", " /"]],
+		["Aries//Pisces///2022", ["Aries", " // ", "Pisces", " /// ", "2022"]],
 	] as const;
 
 	test.each(tests)("correctly splits %p", (input, output) =>
