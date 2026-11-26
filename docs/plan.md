@@ -11,48 +11,33 @@
   to the fork. Full history:
   `docs/archive/app-store-v2.2-and-vote-autofind-2026-11.md`.
 
-- Vote-based autofind follow-ups (2026-11-17).
-  - **Off switch: done** (`main` `4e4c1d5`, tested in Safari by the user).
-    `StreamLinkSettings.searchUnvotedLinks` (default on; anything but
-    `false` reads as on), a "Link checks" checkbox in the popup's
-    stream-links view. When off, `StreamLinks` hands `usePageData`
-    `skipLinkVotes` instead of `loadLinkVotes`, so the vote page isn't
-    fetched and RYM's links are always kept. Read once at mount.
-  - **Hide voted-down links: done** (tested in Safari by the user,
-    committed to `main` 2026-11-17). Setting `hideDownvotedLinks`
-    (default off; only `true` turns it on), a "Link checks" checkbox independent of `searchUnvotedLinks`
-    (the user's call). A service counts as voted down when every RYM link
-    for it scores below zero in the user's country
+- Vote-based autofind narrowed to voted-down links (2026-11-26, the user's
+  decision with kknq). **Done: tested in Safari by the user (beansclub's
+  Apple Music shows not-found), committed to `main`.** Replaces the unvoted search (`7be8bdc`), its off
+  switch (`4e4c1d5`) and the separate hide setting (`32c19bf`):
+  - A service is searched again only when every RYM link for it scores
+    below zero in the user's region for that service
     (`getServicesWithOnlyDownvotedLinks` →
-    `PageData.servicesWithOnlyDownvotedLinks`). A service with one
-    downvoted and one unvoted link keeps its link, since RYM may be
-    showing the unvoted one. `getStreamLinkState` takes a `LinkChecks`
-    slice of the settings (`StreamLinks` passes `settings`):
-    - hide only: a voted-down link shows `not-found` without searching;
-    - search and hide: search first; a found link wins, otherwise
-      `not-found`;
-    - a search that throws always falls back to RYM's link.
-    The vote page loads when either checkbox is on.
-    Open: the user believes RYM's own buttons don't drop links voted down
-    in their country, and wonders whether the extension changes RYM's
-    behaviour. The extension hides `#media_link_button_container_top` and
-    picks each link with kknq's `getLinkData` (`for` match first, else the
-    default unless its `not` list has the region); whether RYM's own
-    buttons pick differently is unchecked. Next step: on the beansclub page,
-    compare the extension's Apple Music icon with RYM's own buttons
-    (extension off), and run
+    `PageData.servicesWithOnlyDownvotedLinks`). Unvoted and tied links are
+    kept, which also settles the old complaint that nearly every service
+    was re-searched.
+  - Found: the autofound link. Nothing found: the not-found icon. A search
+    that throws keeps RYM's link.
+  - One "Link checks" checkbox, `StreamLinkSettings.searchDownvotedLinks`
+    (default on; anything but `false` reads as on). When off, `StreamLinks`
+    passes `skipLinkVotes`, so no votes load and RYM's links are kept.
+    `getStreamLinkState` takes no settings again. The old
+    `searchUnvotedLinks`/`hideDownvotedLinks` keys never shipped (v2.2
+    predates them), so no migration.
+  - Removed `hasNoUpvotedLink`, `getServicesWithoutUpvotedLink`,
+    `PageData.servicesWithoutUpvotedLink` and `LinkChecks`.
+  - Next: after the user confirms, commit on `main`, then port to PR #218
+    as a new commit (no force-push) and rewrite the PR description, which
+    still describes the zero-or-below search and two checkboxes.
+  - Still open: whether the extension's link choice (kknq's `getLinkData`)
+    differs from RYM's own buttons. On the beansclub page, compare with
+    the extension off and run
     `JSON.parse(document.querySelector('#media_link_button_container_top').dataset.links).applemusic`.
-    Hiding links that score zero or below was tried first and rejected
-    (see `docs/alternatives.md`, "Stream-links vote autofind").
-    Added to PR #218 as `8fcc689` on 2026-11-17.
-  - Open: the rule re-searches almost every service, since RYM's
-    `service_regions` sets a region for all eight services (US for all, per
-    a saved page) and "no votes from your country" counts as unvoted. On
-    the saved "Interloper" page only Apple Music kept RYM's link. A stricter
-    rule (ignore non-regional services like Bandcamp/SoundCloud) is
-    undecided.
-  - Checking a link's real availability per country was deferred in
-    favour of the voted-down rule; see `docs/alternatives.md`.
 
 - `EvenBetterRYM/` checkpoint commit before "Update to recommended settings"
   (2026-08-14, open — not yet resolved): while wrapping up the autofind-link

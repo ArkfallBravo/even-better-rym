@@ -231,6 +231,16 @@ describes how the code works now.
   earth", equally likely to kill good links as bad. Replaced by
   `hideDownvotedLinks`, which only hides links scoring below zero. Bring
   back only with a signal that separates dead links from unvoted ones.
+- **Search again when RYM's links score zero or below, with separate
+  off and hide checkboxes** (replaced, 2026-11-26). The first shipped
+  design (PR #218's `7be8bdc`, `af87697`, `8fcc689`; v2.2 had the search
+  without the checkboxes): search whenever no RYM link was upvoted in the
+  user's region, keep RYM's link if nothing turned up, with an opt-in
+  checkbox to show not-found for links below zero. Since unvoted counts as
+  zero, it re-searched almost every service. The user and kknq agreed to
+  search only voted-down links and show not-found when nothing turns up,
+  behind one checkbox. Bring back the unvoted search only with evidence
+  that unvoted RYM links are often dead.
 - **Check whether RYM's link actually plays in the user's country**
   (deferred, 2026-11-17). Possible per service: Spotify album markets,
   Apple's lookup with `country=` (beansclub's "Nothing Left to Say" has no
