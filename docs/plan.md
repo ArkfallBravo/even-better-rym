@@ -1,5 +1,26 @@
 # Plan / open work
 
+- App Store v2.3 (build 16), started 2026-11-26 to ship the voted-down
+  autofind and the upstream sync through #237 (`main` `c8b0d9a`). v2.2
+  was live by 2026-11-17, so What's New covers only what's new since v2.2
+  (`git log app-store-v2.2-submission..main`). Upstream hasn't released
+  3.4.0 yet (`package.json` still reads 3.3.0, `changelog.html` unchanged),
+  so the upstream notes come from PRs #221 to #237 and the new
+  `pages.ts` hints. Draft: `app store submission stuff/v2.3/whats-new.txt`
+  (staging folder, gitignored like v2.2's). Leads with the autofind change,
+  since v2.2's notes promised a search whenever no link was upvoted. Left
+  out: the popup regrouping and the tokenizer's internal changes. The
+  Discogs carousel line ("releases without cover art") is inferred from
+  `6694e1d` making `initialImage` optional, not checked in Safari. The
+  Xcode project is bumped to 2.3 (build 16), not yet committed. `dist/`'s
+  top-level files still match the Xcode references, so nothing new to
+  bundle. Still to do: the user reviews the draft; commit and push both
+  repos; `npm run build:safari`, then archive in Xcode (afterwards check
+  `pluginkit` for the archive's temporary copy, see `CLAUDE.md`); submit;
+  tag `app-store-v2.3-submission` on the submitted `main` commit and push
+  the tag; promote the notes to the top-level `whats-new.txt`; record the
+  submission in `CLAUDE.md`'s "Shipped versions".
+
 - Upstream PR #218 (kknq's repo), "feat: autofind links when RYM's links
   are voted down", from branch `autofind-unvoted-links` (pushed to
   `origin`), opened 2026-11-14. Waiting on kknq's review; mergeable as of
