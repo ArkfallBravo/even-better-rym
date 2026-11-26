@@ -1,44 +1,49 @@
-Attempt to Add Streaming Links on Release Pages
-Injects a row of streaming service icons below the release art. Icons at full opacity link to a media link already submitted on RYM; icons in a "found" style link to a match found automatically but not yet submitted; faded icons mean nothing was found. Replaces the original RYM media link container.
+EvenBetterRYM adds quality-of-life features to RateYourMusic. Every feature can be turned on or off in the extension's popup.
 
-Release Submission Helper
-Adds a "Step 0: Import" panel to the release submission form. Paste a URL from any supported service to auto-fill title, artist, tracklist, date, label, and catalog number, with optional cover art download. Also adds quick-fill controls for unknown performers, release/publish dates, label and catalog number, clearing tracklist lengths, and copying "Filed Under" artists into credits.
+RELEASE PAGES
+• Streaming links: a row of streaming service icons below the cover art. When RYM has no link for a service, or its links are voted down in your country, EvenBetterRYM searches for the release itself and marks what it finds. Icon colors are customizable.
+• Reference links: WhoSampled, Wikipedia (trying other languages when there's no English article) and Discogs, which opens the matching issue or its master page.
+• Click the Album ID to copy it.
+• A carousel of the release's other Discogs images.
+• A user reception meter summarizing the rating distribution.
+• Total length shown as H:MM:SS when it's over an hour.
+• Load all release comments at once.
 
-Cover Art Submission Helper
-Adds a "Download Cover Art" panel to the cover art upload page. Paste a URL from any supported service to download the highest-resolution art directly and pre-fill the source URL field.
+RELEASE SUBMISSION
+• Import: paste a URL from a supported service to fill in the title, artists, tracklist, date, label, catalog number and suggested credits, with optional cover art download.
+• Cover art: download the highest-resolution art from a service URL and fill in the source.
+• Media links: convert SoundCloud and Bandcamp links to embed codes.
+• Image cropper: +/- 10 and 50 pixel controls.
 
-Descriptor Links on Release Pages
-Turns each descriptor tag into a clickable link to the RYM top charts filtered by that descriptor.
+ARTIST PAGES
+• Discography progress: how much of a discography you've rated or marked as listened, by release type and overall.
+• Discography filters: hide soundtracks, remixes and archival releases.
+• Arrange discography sections in your preferred order, and keep your chosen sort when showing all releases.
+• A link to the artist's all-time top albums, EPs, mixtapes and DJ mixes.
+• Artist timeline: members' active periods and the discography on one chart.
+• A map of concert locations.
+• The artist's search hint below their name.
+• Clear buttons for locations when editing an artist profile.
 
-Film Genre Navigation Enhancements
-On film chart pages, genre links point to the corresponding film genre page. On film genre pages, a button opens the top chart filtered by that genre.
+CHARTS AND GENRES
+• Chart shortcuts: keyboard shortcuts to include or exclude the top genre or descriptor match, toggle "include sub-genres" and "must contain all", and update the chart.
+• Chart controls on music and film genre pages.
+• Descriptor tags link to their top charts.
+• Links to switch between a release's genre and descriptor pages.
 
-Track Time Conversion on Release Pages
-Reformats tracklist runtimes over an hour from MM:SS to H:MM:SS.
+SEARCH
+• Search bar shortcuts: [Artist67], [Album42] and other RYM markup shortcuts go straight to that page.
+• Press / to focus the search bar.
 
-Media Links Submission Helper
-Adds a service selector and "Convert" button to the media link submission form, fetching the correct embed code for the pasted URL automatically.
+PROFILES, LISTS AND COLLECTIONS
+• Collection filters, columns and page-size controls for music and film.
+• Edit your favorite artists and other comments in place on your profile.
+• Follow status: see who follows you on profiles, in your friends list and beside friends' activity, and which followers you follow back.
+• Wider, easier-to-read list comments with a larger editor.
+• Vote history navigation and a searchable genre or descriptor selector.
+• Filters and search for the "Media Link You Know" list.
 
-Music/Film Collection Filters
-Adds one-click filter buttons above your collection, grouped by Status, Rating, and Type.
+HIDE THINGS
+• Hide ratings, reviews, comment boxes, or votes on genre and descriptor pages, with per-page settings.
 
-User Page Enhancements
-Adds inline Edit buttons to your "favorite artists" and "other comments" sections, with Save, Preview, and Cancel, all without leaving the page.
-
-Enhancements for Genre and Descriptor Vote History
-Adds a searchable dropdown to filter vote history by genre or descriptor, plus a fix so pagination preserves your current view settings.
-
-Filtering in "Media Link You Know" List
-Adds filters and search to the page used for reporting releases missing stream links.
-
-Artist Timeline
-On artist pages with a "Members" section, adds a button opening a Gantt-style chart of each member's active period(s), color-coded by role.
-
-Artist Page Map and Location Markers
-Adds an inline world map to artist pages, plotting concert locations pulled from the show list.
-
-Search Bar Shortcuts
-Search queries matching RYM's markup shortcut format (e.g. [Artist67], [Album42], [Genre]) redirect straight to that entity's page instead of running a search.
-
-Chart Shortcuts
-On chart-builder pages, adds keyboard shortcuts for building genre/descriptor filters without touching the mouse: apply the top genre or descriptor match as an include/exclude filter, toggle "include sub-genres," "must contain all," and rating-source options, and update the chart -- all via Ctrl-key combinations. A "Show shortcut hints" toggle lists every combo inline.
+Settings are stored on your device, so they survive clearing Safari's history.

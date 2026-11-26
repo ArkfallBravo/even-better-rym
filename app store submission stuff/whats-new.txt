@@ -1,19 +1,19 @@
-New: When none of RYM's links for a streaming service is upvoted in your country, EvenBetterRYM finds a link itself and shows it with the auto-found icon.
+Changed: EvenBetterRYM now looks for its own streaming link only when RYM's links for a service are voted down in your country. If it can't find one, it shows the not-found icon. You can turn this off in the extension popup.
 
-New: Discography listening progress. Artist pages show how much of a discography you've rated or marked as listened, with a progress bar for each release category and overall. Choose which categories count toward the overall progress in the extension popup, and hide it when it's zero.
+New: Discography filters. Hide soundtracks, remixes and archival releases on artist pages.
 
-New: Custom discography section order. Arrange an artist's discography sections in the order you prefer, by dragging them or using the arrows in the extension popup.
+New: Artist pages link to the artist's all-time top albums, EPs, mixtapes and DJ mixes.
 
-New: Your chosen sort is kept when you show all releases in a discography section, and expanded sections stay open when you change the sort.
+New: A Discogs button on release pages opens the matching issue on Discogs, or its master page if the issue isn't found.
 
-New: Colored streaming-service icons. Suggested streaming links can use each service's brand color, and you can customize each color in the extension popup.
+New: Click the Album ID on a release page to copy it.
 
-New: Follow status in your friends list and in friends' recent activity shows which users follow you back.
+Improved: The reference links on release pages have a new design.
 
-New: Metal Archives imports suggest credits.
+Improved: Wikipedia search tries other languages when no English article matches.
 
-Improved: Importing a release no longer changes the artists in sections 1.3a and 1.4 automatically. A button makes those changes when you want them.
+Improved: Your followers list shows which followers you follow back.
 
-Improved: The rating and review visibility controls on release pages no longer wrap, and can be moved into their own section.
+Improved: Suggested credits are listed in the order they first appear.
 
-Fixed: Suggested streaming links are more accurate, and discography progress counts releases with several rated editions.
+Fixed: Streaming searches for titles with non-Latin characters, the artist timeline's scaling, titles with several slashes in a row, and the Discogs image carousel on releases without cover art.
