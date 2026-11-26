@@ -114,6 +114,6 @@
   search, reference-links redesign and more, merged into `main`. Writeup:
   `docs/archive/upstream-sync-3.4-2026-11.md`.
 - App Store v2.3 (build 16, 2026-11-26): the voted-down autofind and the
-  upstream sync through #237, submitted and tagged
+  upstream sync through #237, submitted (in review as of 2026-11-26) and tagged
   `app-store-v2.3-submission` on `9d507c7`. Writeup:
   `docs/archive/app-store-v2.3-submission-2026-11.md`.
