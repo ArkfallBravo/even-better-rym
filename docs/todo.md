@@ -1,5 +1,15 @@
 # Todo
 
+- Recorded autofind tests: when the user sends releases (artist and title
+  as RYM shows them, release type, and the expected Spotify URL or "none"),
+  record each one's Spotify Web API search response once as a fixture and
+  add a vitest case that runs it through `searchSpotifyApi`/`pickSpotifyMatch`.
+  These run offline in the normal suite. The user wants EP, Various
+  Artists and "Vol." cases, plus ideally a should-find-nothing case.
+  Agreed on 2026-11-29 that this complements the import-check panel (live,
+  real-Safari diagnosis) rather than replacing it. An optional live variant
+  is in `docs/alternatives.md`.
+
 - Check whether the extension's link choice (kknq's `getLinkData`)
   differs from RYM's own buttons. On the beansclub page, compare with
   the extension off and run

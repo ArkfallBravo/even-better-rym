@@ -250,3 +250,29 @@ describes how the code works now.
   link per release view. Deferred because the voted-down rule costs
   nothing extra. Bring back if downvotes turn out too rare to catch dead
   links, or as a replacement for the vote rule as the search trigger.
+
+## Live autofind checks and a "run saved cases" panel button (2026-11-29, deferred)
+
+Two extras discussed alongside the recorded autofind tests in `todo.md`:
+- A live test command (e.g. `npm run test:live`) that runs the same cases
+  against the real Spotify Web API. Kept out of the normal suite because it
+  needs `.env` keys and network, can hit rate limits, and a correct result
+  can change when Spotify re-titles an album. It would catch Spotify-side
+  changes that frozen fixtures can't. Only the Safari path (plain API
+  calls) can run this way; Chrome's hidden-page search needs a real browser.
+- A "run saved cases" button on the import-check page, marking each case
+  pass/fail in real Safari. One click, but not unattended: automating it
+  would need safaridriver, which hit Cloudflare on RYM before (the panel
+  never visits RYM, so it might not here; unchecked).
+Would come back if fixture tests miss a real Spotify-side breakage, or if
+the user wants a one-click real-Safari check.
+
+## Release theme colour choice (2026-11-28, idea for upstream)
+
+`release-theme/app.ts` themes the page from the first parseable segment of
+RYM's `.color_bar`, so a mostly-grey cover gives a grey theme even when
+other segments carry colour (seen on Nevertear by llwll). Picking the most
+saturated segment instead would fix that. It's upstream's design, so it
+would be a suggestion or PR to kknq, not a fork change. Worth raising if
+coloured covers theme correctly and grey ones keep looking broken.
+

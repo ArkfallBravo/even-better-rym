@@ -1,8 +1,9 @@
 # Plan / open work
 
 - Upstream sync to v3.4.0 (`upstream/main` `b304af5`, 2026-11-28), on
-  branch `sync-upstream-3.4.0` from `main` `785973e`. **Merged in the working
-  tree, not committed:** waiting for the user to test it in Safari. Brings
+  branch `sync-upstream-3.4.0` from `main` `785973e`. **Committed on that
+  branch as a checkpoint at the user's request (2026-11-29), not yet merged
+  into `main`: Safari testing is only partly done.** Brings
   in track tags, cover-based release themes, wishlist shuffle, ratings for
   artists' multiple cataloged issues, a debug-options popup section
   (extensive logging), Tidal link conversion, Metal Archives and Discogs
@@ -37,9 +38,34 @@
   Checks: Biome, `tsc`, 2379 tests pass, `npm run build:safari` builds,
   no new top-level `dist/` files. ESLint shows only the two known errors
   on `main`. No iCloud ` 2.` copies were made this time.
-  Next: the user tests in Safari, then commit the merge and merge it into
-  `main`. The App Store description needs bullets for the new features in
-  the next version's staged copy.
+  Also on the branch, as its own `feat:` commit: a "📰 What's new" button
+  in the debug build's popup, beside "🛠️ Debug panel", that opens
+  `changelog.html` (path shared with the background's update listener in
+  `src/shared/extension-pages.ts`). The user asked for it because the
+  changelog otherwise only opens on a version change.
+  Safari testing so far (local debug build, 2026-11-28):
+  - Confirmed: track genres and release themes start switched off.
+  - Release themes looked all greyscale on Nevertear (llwll). Not a
+    confirmed bug: the palette comes from the first parseable segment of
+    RYM's own `.color_bar` (`getPaletteColor` in `release-theme/app.ts`),
+    and that cover's first segment is grey. Next: try a clearly coloured
+    cover, or check `ebr-release-theme` on `<html>` and
+    `--ebr-release-theme-accent` in the page console.
+  - Not yet tested: the two moved settings surviving a reload (extensive
+    logging, track tags' load-on-demand), Safari Spotify autofind on an EP
+    / Various Artists / "Vol." title (watch for rate-limit errors, since
+    title variants multiply API calls), YouTube autofind, the other new
+    features (track genres when on, wishlist shuffle, artist issue
+    ratings, Tidal link conversion), and the What's new button.
+  - **Safari is currently set up to run the local build:** the App Store
+    copy's appex was unregistered with `pluginkit -r` and the local
+    `Debug-local` app registered. Switch back after testing with the
+    `pluginkit -a`/`lsregister -f -R` steps in `CLAUDE.md`.
+  Next: finish testing, switch Safari back, merge the branch into `main`,
+  and archive it. The App Store description needs bullets for the new
+  features in the next version's staged copy (the user hasn't said whether
+  to start a v2.4 copy before v2.3 clears review). Also offered, not
+  answered: archiving `autofind-unvoted-links`, now merged upstream.
 
 - `EvenBetterRYM/` checkpoint commit before "Update to recommended settings"
   (2026-08-14, open — not yet resolved): while wrapping up the autofind-link

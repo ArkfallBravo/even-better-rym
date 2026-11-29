@@ -293,6 +293,15 @@ describe("App", () => {
 		});
 	});
 
+	test("opens the changelog from the what's new link in debug builds", async () => {
+		vi.stubEnv("VITE_DEBUG_TOOLS", "true");
+		await showApp();
+		await act(() => findButton("📰What's new").click());
+		expect(createTab).toHaveBeenCalledWith({
+			url: "moz-extension://test/changelog.html",
+		});
+	});
+
 	test("shows a loading indicator before feature settings resolve", async () => {
 		vi.mocked(getAllModulesEnabled).mockReturnValue(
 			new Promise(() => undefined),

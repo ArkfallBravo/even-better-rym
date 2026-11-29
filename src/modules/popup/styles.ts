@@ -45,7 +45,9 @@ export const styles = {
 
 	debugToolsLinks: {
 		display: "flex",
+		alignItems: "center",
 		justifyContent: "center",
+		gap: 8,
 		padding: "0 10px 10px",
 		fontSize: 12,
 	} satisfies CSSProperties,

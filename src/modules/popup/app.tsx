@@ -12,6 +12,7 @@ import { useEffect, useState } from "preact/hooks";
 import browser from "webextension-polyfill";
 
 import { hasDebugTools, importCheckPagePath } from "~/shared/debug-tools";
+import { changelogPagePath } from "~/shared/extension-pages";
 import { getAllModulesEnabled, setModuleEnabled } from "~/shared/page-settings";
 import type { PageKey } from "~/shared/pages";
 import { featureGroups, pageHints, pageLabels } from "~/shared/pages";
@@ -195,20 +196,29 @@ function DebugToolsLinks() {
 		<nav aria-label="Debug tools" style={styles.debugToolsLinks}>
 			<button
 				type="button"
-				onClick={openImportCheckPage}
+				onClick={() => openExtensionPage(importCheckPagePath)}
 				style={styles.debugToolsLink}
 			>
 				<span aria-hidden="true">🛠️</span>
 				Debug panel
 			</button>
+			<span aria-hidden="true">|</span>
+			<button
+				type="button"
+				onClick={() => openExtensionPage(changelogPagePath)}
+				style={styles.debugToolsLink}
+			>
+				<span aria-hidden="true">📰</span>
+				What's new
+			</button>
 		</nav>
 	);
 }
 
-// Opens the import-check debug page in a new tab.
-function openImportCheckPage() {
+// Opens one of the extension's own pages in a new tab.
+function openExtensionPage(path: string) {
 	void browser.tabs.create({
-		url: browser.runtime.getURL(importCheckPagePath),
+		url: browser.runtime.getURL(path),
 	});
 }
 

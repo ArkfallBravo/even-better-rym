@@ -10,6 +10,7 @@
 
 import browser from "webextension-polyfill";
 import { hasDebugTools, importCheckPagePath } from "~/shared/debug-tools";
+import { changelogPagePath } from "~/shared/extension-pages";
 import { resolvePageEnabled } from "~/shared/page-enabled";
 import type { PageKey } from "~/shared/pages";
 import { globalPageKeys, pages } from "~/shared/pages";
@@ -112,13 +113,11 @@ const setSetting = async (key: PageKey, value: boolean): Promise<void> => {
 
 void ensureSettings();
 
-const CHANGELOG_PATH = "changelog.html";
-
 browser.runtime.onInstalled.addListener((details) => {
 	if (details.reason !== "update") return;
 
 	void browser.tabs.create({
-		url: browser.runtime.getURL(CHANGELOG_PATH),
+		url: browser.runtime.getURL(changelogPagePath),
 	});
 });
 
