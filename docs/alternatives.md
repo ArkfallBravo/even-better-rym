@@ -251,6 +251,36 @@ describes how the code works now.
   nothing extra. Bring back if downvotes turn out too rare to catch dead
   links, or as a replacement for the vote rule as the search trigger.
 
+## YouTube autofind in Safari (2026-11-29)
+
+Safari marks every extension fetch `Sec-Fetch-Site: cross-site`, which
+YouTube answers with "No results found", so upstream's direct scrape fails
+there. Built instead: a hidden `youtube.com/robots.txt` frame (see
+`CLAUDE.md`'s streaming services section). Not chosen:
+- Keep the Data API (what the fork shipped from May to v2.3). Rejected by
+  the user: its 100 searches a day are shared by every App Store user, and
+  one user reloading a release several times can spend ten. Would come
+  back only if the frame stops working and no keyless route remains;
+  Google's quota extension form could then raise the limit.
+- YouTube's internal search endpoint (`youtubei/v1/search`). Keyless, but
+  unofficial and possibly against YouTube's terms; a curl test was refused
+  by the session's permission check and never ran, so whether it avoids
+  the cross-site block is unknown.
+- Turning YouTube autofind off in Safari. Kept as the last resort.
+- Fallbacks prepared but not needed: framing YouTube's `/embed/` page (HTML,
+  frameable) if Safari hadn't run content scripts in `robots.txt`, and
+  putting the frame on the RYM page if Safari hadn't run them in frames
+  inside the background page. Either would come back if a Safari update
+  breaks the current frame.
+
+## Several acceptable links per service in a saved case (2026-11-29, deferred)
+
+`AutofindCase.expected` holds one link (or `null`) per service. DJ
+Sharpnel's Yonderdome Decade has several YouTube uploads, so YouTube was
+left unchecked for it rather than picking one. Accepting a set of links
+would let such a case pass on any of them. Would come back if more cases
+hit this or the user wants those services checked.
+
 ## Live autofind test command (2026-11-29, deferred)
 
 A command such as `npm run test:live` that runs the saved autofind cases

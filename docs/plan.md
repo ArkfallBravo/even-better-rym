@@ -50,18 +50,28 @@
     and that cover's first segment is grey. Next: try a clearly coloured
     cover, or check `ebr-release-theme` on `<html>` and
     `--ebr-release-theme-accent` in the page console.
+  - YouTube autofind: works after the keyless rework (entry below).
   - Not yet tested: the two moved settings surviving a reload (extensive
     logging, track tags' load-on-demand), Safari Spotify autofind on an EP
     / Various Artists / "Vol." title (watch for rate-limit errors, since
-    title variants multiply API calls), YouTube autofind, the other new
-    features (track genres when on, wishlist shuffle, artist issue
-    ratings, Tidal link conversion), and the What's new button.
+    title variants multiply API calls), the other new features (track
+    genres when on, wishlist shuffle, artist issue ratings, Tidal link
+    conversion), and the What's new button.
   - **Safari is currently set up to run the local build:** the App Store
     copy's appex was unregistered with `pluginkit -r` and the local
     `Debug-local` app registered. Switch back after testing with the
-    `pluginkit -a`/`lsregister -f -R` steps in `CLAUDE.md`.
-  Next: finish testing, switch Safari back, merge the branch into `main`,
-  and archive it. The App Store description needs bullets for the new
+    `pluginkit -a`/`lsregister -f -R` steps in `CLAUDE.md`. The App Store
+    copy re-registered itself within about 20 minutes on 2026-11-29 (the
+    trigger is unknown), so every relaunch re-runs `pluginkit -r` on it
+    and `pluginkit -a` on the local appex, then checks `pluginkit -mAvvv`.
+    Offered, not answered: give the debug build its own bundle id (e.g.
+    `com.EvenBetterRYM.debug`) so Safari lists it as a separate extension
+    and no swapping is needed; its settings would start empty, since
+    native settings are keyed by bundle id.
+  Next: merge upstream v3.4.1 (`5058eb0`, fetched 2026-11-29; fixes only,
+  and it doesn't touch the YouTube, manifest or messaging files), finish
+  testing, switch Safari back, merge the branch into `main`, and archive
+  it. The App Store description needs bullets for the new
   features in the next version's staged copy (the user hasn't said whether
   to start a v2.4 copy before v2.3 clears review). Also offered, not
   answered: archiving `autofind-unvoted-links`, now merged upstream.
@@ -77,12 +87,18 @@
   found none. Tests: `youtube-search/messages.test.ts`,
   `youtube/results-page.test.ts`; `volume-search.test.ts` gained a
   `webextension-polyfill` mock. The user confirmed the searches didn't land
-  in their YouTube history (the frame sends cookies). Next: merge upstream v3.4.1 (released 2026-11-29; doesn't touch
-  the YouTube, manifest or messaging files).
+  in their YouTube history (the frame sends cookies). Rejected
+  alternatives are in `docs/alternatives.md` ("YouTube autofind in
+  Safari"). Open: App Store users who decline youtube.com for the
+  extension get a timeout error that tells them to allow it; nothing
+  falls back for them.
 
 - Saved autofind cases panel (2026-11-29). Committed on
   `sync-upstream-3.4.0`; the user confirmed the panel works in Safari.
-  No run results pasted back yet. The `todo.md` item's first
+  Only YouTube-only runs so far (24 of 25 found a video, all still
+  unchecked; "!!! – !!!" found none). DJ Sharpnel – Yonderdome Decade was
+  added as a `dj mix` case (user, 2026-11-29); YouTube has several uploads
+  of it, so it has no single expected YouTube link. The `todo.md` item's first
   half: a "Saved autofind cases" section on the import-check page.
   - `import-check/autofind-cases.ts`: the case list (artist, optional
     alias, title, release type, per-service `expected` link, or `null` for
@@ -106,10 +122,10 @@
     "none" | "error: …"}}` JSON for pasting back.
   - `search-check.ts` now holds `searchOne`/`SearchResult`, shared with the
     one-off search panel.
-  Next: the user runs it and pastes the copied results; then fill in `expected` from what they confirm,
-  correct guessed release types and the unconfirmed cases (King Dude &
-  Chelsea Wolfe title, Sakamoto artist/alias, MJ Lenderman, DIIV), and
-  after that record offline fixtures for vitest.
+  Next: the remaining steps in the `todo.md` item. Offered, not answered:
+  relabel the one-off search panel's "PASS" for any found link as FOUND,
+  as the saved-cases section does (it showed "PASS" for a wrong SoundCloud
+  match).
 
 - `EvenBetterRYM/` checkpoint commit before "Update to recommended settings"
   (2026-08-14, open — not yet resolved): while wrapping up the autofind-link

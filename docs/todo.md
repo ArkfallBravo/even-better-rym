@@ -13,29 +13,16 @@
   on the import-check page runs them all live in Safari and marks each
   pass/fail; it should skip the 1-hour `withCache` cache so a re-run after
   a fix isn't stale. Wanted: EP, Various Artists and "Vol." titles, plus
-  should-find-nothing cases. The panel half is built (see `plan.md`);
-  left: fill in checked expectations from the user's runs, then record the
-  offline fixtures.
-  Starting pool (user, 2026-11-29: reuse the real releases already in the
-  tests and the panel). Each still needs its RYM page found and its
-  per-service URLs checked, since the tests' service responses are made up:
-  - Panel: Violent Magic Orchestra – Death Rave; Various Artists – The
-    World of Monnom Black (`import-panel.tsx` has its real Apple Music,
-    Bandcamp, Qobuz, Spotify and YouTube URLs).
-  - Tests: [KRTM] – Pass Down EP; Oliver Cheatham – Saturday Night; Loose
-    Ends – So Where Are You?; King Dude & Chelsea Wolfe – Sing Songs
-    Together (confirm the real title); VA – The Music of Grand Theft Auto
-    V, Vol. 1; VA – Heart of Gold: The Songs of Neil Young, Vol. 3 – Into
-    the Black; VA – Grand Theft Auto: Vice City – Music from Radio
-    Espantoso; 7Б – Рок Жив! and Солнцу решать; АукцЫон – Сокровище;
-    Oxxxymiron – Вечный жид; Ryuichi Sakamoto – 音楽図鑑; Svartidauði –
-    Flesh Cathedral; NØ MAN – Between the Sword and the Neck and Café /
-    Déjà Vu; !!! – !!!; The Broken Family Band – Balls; Avith Ortega – The
-    Dog and the Fountain; Sarah Davachi – The Will of Tongues; Marschak –
-    Marschak.
-  - May be invented test data, check they exist first: MJ Lenderman –
-    Separate Ways; DIIV – ZIRP!
-  Placeholders (Artist – Album, Ryu☆, AC/DC, 72%) are left out.
+  should-find-nothing cases. The panel half is built and the pool lives
+  in `import-check/autofind-cases.ts` (status in `plan.md`). Left:
+  - Confirm on RYM the cases marked unconfirmed there: King Dude & Chelsea
+    Wolfe's title and type, Ryuichi Sakamoto's artist vs alias, NØ MAN –
+    Café / Déjà Vu's type, DJ Sharpnel's title punctuation, and whether MJ
+    Lenderman – Separate Ways and DIIV – ZIRP! exist (YouTube "found" a
+    video for both, which proves nothing, since it returns its top hit).
+  - Run every service, have the user check each result by hand, and fill
+    in `expected`.
+  - Then record the offline fixtures.
 
 - Check whether the extension's link choice (kknq's `getLinkData`)
   differs from RYM's own buttons. On the beansclub page, compare with
