@@ -1,0 +1,33 @@
+// ----------------------------------------------------------------------- //
+//
+// MODULE  : search-cache.test.ts
+//
+// PURPOSE : Tests for spotting cached autofind results in storage
+//
+// CREATED : 11/29/2026
+//
+// ----------------------------------------------------------------------- //
+
+import { describe, expect, test } from "vitest";
+
+import { isSearchCacheKey } from "./search-cache";
+
+describe("isSearchCacheKey", () => {
+	test("matches a cached search result's key", () => {
+		const key = JSON.stringify([
+			"spotify-search",
+			[{ artist: "A", title: "B" }],
+		]);
+		expect(isSearchCacheKey(key)).toBe(true);
+	});
+
+	test("ignores other cached results", () => {
+		const key = JSON.stringify(["bandcamp-resolve-v6", ["https://a.com"]]);
+		expect(isSearchCacheKey(key)).toBe(false);
+	});
+
+	test("ignores settings and keys that aren't JSON", () => {
+		expect(isSearchCacheKey("extensiveLogging")).toBe(false);
+		expect(isSearchCacheKey("[not json")).toBe(false);
+	});
+});

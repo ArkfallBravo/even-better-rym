@@ -67,6 +67,40 @@
   to start a v2.4 copy before v2.3 clears review). Also offered, not
   answered: archiving `autofind-unvoted-links`, now merged upstream.
 
+- Saved autofind cases panel (2026-11-29). Committed on
+  `sync-upstream-3.4.0`; the user confirmed the panel works in Safari.
+  No run results pasted back yet. The `todo.md` item's first
+  half: a "Saved autofind cases" section on the import-check page.
+  - `import-check/autofind-cases.ts`: the case list (artist, optional
+    alias, title, release type, per-service `expected` link, or `null` for
+    "not on this service"; a missing service means unchecked). Seeded with
+    the pool from the tests and the panel. Only Monnom Black has checked
+    links (Apple Music, Bandcamp, Qobuz, Spotify, from `import-panel.tsx`).
+    Its YouTube import link is a video picked for the import check, not
+    necessarily autofind's answer, so it was left out.
+  - `autofind-verdict.ts`: `judgeResult` gives PASS / WRONG LINK / MISSED
+    for checked services and FOUND / NOT FOUND (unchecked) otherwise.
+    `getLinkIdentity` compares host (minus `www.`/`open.`/`listen.`/
+    `music.`/`m.`) plus the last path segment or `v`/`list` parameter, so
+    Apple Music regions and Qobuz's `open.` vs locale URLs match; Bandcamp
+    keeps its artist subdomain and SoundCloud its full path.
+  - `search-cache.ts`: "Run all" first removes every `["<name>-search", …]`
+    key from `storage.local` (only Bandcamp and Spotify searches are
+    `withCache`-wrapped), so results aren't an hour stale.
+  - Cases run one at a time, services in parallel, with no pause between
+    cases. YouTube starts unticked: its Data API key (`VITE_YOUTUBE_KEY`,
+    baked into the App Store build too) gets 100 `search.list` calls a day
+    per Google's docs (see `CLAUDE.md`'s import-check section); the
+    project's actual quota and usage are unchecked, and a quota error only
+    shows as a failed icon to users. "Copy results" copies `{case: {service: url |
+    "none" | "error: …"}}` JSON for pasting back.
+  - `search-check.ts` now holds `searchOne`/`SearchResult`, shared with the
+    one-off search panel.
+  Next: the user runs it and pastes the copied results; then fill in `expected` from what they confirm,
+  correct guessed release types and the unconfirmed cases (King Dude &
+  Chelsea Wolfe title, Sakamoto artist/alias, MJ Lenderman, DIIV), and
+  after that record offline fixtures for vitest.
+
 - `EvenBetterRYM/` checkpoint commit before "Update to recommended settings"
   (2026-08-14, open — not yet resolved): while wrapping up the autofind-link
   triage session (now in `docs/archive/import-debugging-2026-07-08.md`),

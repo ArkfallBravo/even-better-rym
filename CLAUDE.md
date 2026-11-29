@@ -79,7 +79,7 @@ xcodebuild -project EvenBetterRYM/EvenBetterRYM.xcodeproj -scheme "EvenBetterRYM
   -configuration Debug DEPLOYMENT_LOCATION=NO CONFIGURATION_BUILD_DIR="$OUT" build
 open "$OUT/EvenBetterRYM.app"
 ```
-Launching it registers that copy's extension, but the App Store copy can stay registered too (both were listed on 2026-11-14, and Safari kept running the App Store one), so see the two-copies gotcha. To test the local build reliably, quit Safari, `pluginkit -r` the App Store appex, then open the local app and Safari. When done testing, re-register the App Store copy with the `pluginkit -a`/`lsregister -f -R` commands above, and `pluginkit -r`/`lsregister -u` the local copy so Safari doesn't pick it.
+Launching it registers that copy's extension, but the App Store copy can stay registered too (both were listed on 2026-11-14, and Safari kept running the App Store one), so see the two-copies gotcha. To test the local build reliably, quit Safari, `pluginkit -r` the App Store appex, then open the local app and Safari. That wasn't always enough: on 2026-11-29, with `pluginkit` listing only the local appex, a relaunched Safari still started the App Store copy's native helper (`ps` showed `/Applications/EvenBetterRYM.app/.../EvenBetterRYM Extension`). Also running `lsregister -u /Applications/EvenBetterRYM.app`, killing that helper, and `pluginkit -a`/`lsregister -f -R` on the local app before reopening Safari fixed it. Check the helper's path with `ps` after every relaunch. When done testing, re-register the App Store copy with the `pluginkit -a`/`lsregister -f -R` commands above, and `pluginkit -r`/`lsregister -u` the local copy so Safari doesn't pick it.
 
 **Gotcha: linker error `Open() failed, errno=2 … EvenBetterRYM.debug.dylib` under `~/.xcode-dstroot-root/Applications/`** (seen 2026-10-01). At that moment `/Applications/EvenBetterRYM.app` was missing entirely. The likely cause, inferred and not reproduced, is that the installed app was deleted while Xcode's incremental build still considered its debug dylib up to date. A CLI `xcodebuild … build` right afterward relinked and succeeded. If it recurs, try Product → Clean Build Folder, then rebuild.
 
@@ -123,7 +123,7 @@ Cloudflare-fronted target sites, making full-page automation a dead end here.
 Calling a service function directly from a page that never navigates
 anywhere sidesteps that entirely.
 
-`app.tsx` renders two independent panels, each in its own file:
+`app.tsx` renders three independent panels, each in its own file:
 - `import-panel.tsx` — the original resolve check: one URL per `RESOLVABLES`
   service, entered as a textarea of service-name → URL pairs. The default
   URLs (a specific "The World of Monnom Black" various-artists release, one
@@ -137,8 +137,22 @@ anywhere sidesteps that entirely.
   YouTube, Deezer, Qobuz, Tidal), rendering each match's URL as a clickable
   link (not just PASS/FAIL) so a confidently-wrong match is visible, not
   just a thrown error.
+- `saved-cases-panel.tsx`: "Run all" runs every release in
+  `autofind-cases.ts` against each ticked service, one release at a time,
+  after clearing cached search results (`search-cache.ts`). Services with
+  a hand-checked link in a case get PASS / WRONG LINK / MISSED
+  (`autofind-verdict.ts`); the rest show as unchecked. "Copy results"
+  copies the run as JSON. YouTube starts unticked because its Data API key
+  is the one in the App Store build (confirmed 2026-11-29: the installed
+  v2.3 App Store copy's extension contains the `.env` key), and Google
+  Cloud quota is per project, "shared across all applications and IP
+  addresses", with the key attributing each request to its project, so
+  every user's autofind draws on the same daily quota. Google's docs (read 2026-11-29) give
+  `search.list` its own bucket of 100 calls a day, reset at midnight
+  Pacific, with invalid requests counted too, and a spent quota returns
+  403 `quotaExceeded`, which users only see as a failed YouTube icon.
 
-Both panels share `check-runner.ts`'s `runChecks()` — the same
+The panels share `check-runner.ts`'s `runChecks()` — the same
 parallel-run/`OneShot`-per-key pattern the resolve panel originally had
 inline, generalized so the search panel didn't reimplement it. Note for
 interpreting search-panel results: every `SEARCHABLES.search()` is

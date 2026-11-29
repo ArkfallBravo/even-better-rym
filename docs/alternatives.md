@@ -251,21 +251,18 @@ describes how the code works now.
   nothing extra. Bring back if downvotes turn out too rare to catch dead
   links, or as a replacement for the vote rule as the search trigger.
 
-## Live autofind checks and a "run saved cases" panel button (2026-11-29, deferred)
+## Live autofind test command (2026-11-29, deferred)
 
-Two extras discussed alongside the recorded autofind tests in `todo.md`:
-- A live test command (e.g. `npm run test:live`) that runs the same cases
-  against the real Spotify Web API. Kept out of the normal suite because it
-  needs `.env` keys and network, can hit rate limits, and a correct result
-  can change when Spotify re-titles an album. It would catch Spotify-side
-  changes that frozen fixtures can't. Only the Safari path (plain API
-  calls) can run this way; Chrome's hidden-page search needs a real browser.
-- A "run saved cases" button on the import-check page, marking each case
-  pass/fail in real Safari. One click, but not unattended: automating it
-  would need safaridriver, which hit Cloudflare on RYM before (the panel
-  never visits RYM, so it might not here; unchecked).
-Would come back if fixture tests miss a real Spotify-side breakage, or if
-the user wants a one-click real-Safari check.
+A command such as `npm run test:live` that runs the saved autofind cases
+(`todo.md`) against the real services from Node. Kept out of the normal
+suite because it needs `.env` keys and network, can hit rate limits, and a
+correct result can change when a service re-titles an album. Only the plain
+API paths can run this way; Chrome's hidden-page Spotify search needs a
+browser. The import-check panel's live section covers real-Safari checks.
+Would come back if fixture tests miss a real service-side breakage and the
+user wants it caught without opening Safari. Automating the panel itself
+would need safaridriver, which hit Cloudflare on RYM before (the panel never
+visits RYM, so it might not here; unchecked).
 
 ## Release theme colour choice (2026-11-28, idea for upstream)
 

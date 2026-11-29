@@ -1,19 +1,27 @@
+// ----------------------------------------------------------------------- //
+//
+// MODULE  : search-panel.tsx
+//
+// PURPOSE : The debug page's one-off artist/title autofind check
+//
+// CREATED : 8/14/2026
+//
+// ----------------------------------------------------------------------- //
+
 import type { ComponentChild } from "preact";
 import { useState } from "preact/hooks";
 
 import { SEARCHABLES } from "~/shared/services";
-import type { Searchable, Service } from "~/shared/services/types";
 import { fold } from "~/shared/utils/one-shot";
 
 import { type CheckResults, runChecks } from "./check-runner";
 import { recallInput, rememberInput } from "./remembered-input";
+import { type SearchResult, searchOne } from "./search-check";
 
 const DEFAULT_ARTIST = "Violent Magic Orchestra";
 const DEFAULT_TITLE = "Death Rave";
 const ARTIST_KEY = "search.artist";
 const TITLE_KEY = "search.title";
-
-type SearchResult = { url: string } | { notFound: true };
 
 export function SearchPanel() {
 	const [artist, setArtist] = useState(() =>
@@ -78,14 +86,6 @@ export function SearchPanel() {
 			</ul>
 		</section>
 	);
-}
-
-async function searchOne(
-	service: Service & Searchable,
-	metadata: { artist: string; title: string },
-): Promise<SearchResult> {
-	const url = await service.search(metadata);
-	return url === undefined ? { notFound: true } : { url };
 }
 
 const renderStatus = fold<Error, SearchResult, ComponentChild>(

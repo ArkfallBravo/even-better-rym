@@ -1,0 +1,188 @@
+// ----------------------------------------------------------------------- //
+//
+// MODULE  : autofind-cases.ts
+//
+// PURPOSE : The saved releases that the autofind checks run against
+//
+// CREATED : 11/29/2026
+//
+// ----------------------------------------------------------------------- //
+
+import type { ReleaseType, ServiceId } from "~/shared/services/types";
+
+// null means the release isn't on that service, so any link is wrong. A
+// service missing from `expected` hasn't been checked by hand yet.
+export type ExpectedLink = string | null;
+
+export type AutofindCase = {
+	artist: string;
+	artistAlias?: string;
+	title: string;
+	releaseType: ReleaseType;
+	expected: Partial<Record<ServiceId, ExpectedLink>>;
+};
+
+// Artist and title as RYM shows them. Release types are best guesses until
+// each case's RYM page is checked.
+export const AUTOFIND_CASES: AutofindCase[] = [
+	{
+		artist: "Violent Magic Orchestra",
+		title: "Death Rave",
+		releaseType: "album",
+		expected: {},
+	},
+	{
+		artist: "Various Artists",
+		title: "The World of Monnom Black",
+		releaseType: "compilation",
+		expected: {
+			applemusic:
+				"https://music.apple.com/ca/album/the-world-of-monnom-black/1445493902",
+			bandcamp:
+				"https://monnomblack.bandcamp.com/album/the-world-of-monnom-black",
+			qobuz: "https://open.qobuz.com/album/wz5fvooarvnaa",
+			spotify: "https://open.spotify.com/album/5Y7uhVhOPytsv5WxwzzUah",
+		},
+	},
+	{
+		artist: "[KRTM]",
+		title: "Pass Down EP",
+		releaseType: "ep",
+		expected: {},
+	},
+	{
+		artist: "Oliver Cheatham",
+		title: "Saturday Night",
+		releaseType: "album",
+		expected: {},
+	},
+	{
+		artist: "Loose Ends",
+		title: "So Where Are You?",
+		releaseType: "album",
+		expected: {},
+	},
+	{
+		// Title and type unconfirmed: the tests only use made-up variants.
+		artist: "King Dude & Chelsea Wolfe",
+		title: "Sing More Songs Together...",
+		releaseType: "single",
+		expected: {},
+	},
+	{
+		artist: "Various Artists",
+		title: "The Music of Grand Theft Auto V, Vol. 1: Original Music",
+		releaseType: "compilation",
+		expected: {},
+	},
+	{
+		artist: "Various Artists",
+		title: "Heart of Gold: The Songs of Neil Young, Vol. 3 - Into the Black",
+		releaseType: "compilation",
+		expected: {},
+	},
+	{
+		artist: "Various Artists",
+		title: "Grand Theft Auto: Vice City - Music from Radio Espantoso",
+		releaseType: "compilation",
+		expected: {},
+	},
+	{
+		artist: "7Б",
+		title: "Рок жив!",
+		releaseType: "album",
+		expected: {},
+	},
+	{
+		artist: "7Б",
+		title: "Солнцу решать",
+		releaseType: "album",
+		expected: {},
+	},
+	{
+		artist: "АукцЫон",
+		title: "Сокровище",
+		releaseType: "album",
+		expected: {},
+	},
+	{
+		artist: "Oxxxymiron",
+		title: "Вечный жид",
+		releaseType: "album",
+		expected: {},
+	},
+	{
+		// Unconfirmed which name RYM shows as the artist and which as the alias.
+		artist: "Ryuichi Sakamoto",
+		artistAlias: "坂本龍一",
+		title: "音楽図鑑",
+		releaseType: "album",
+		expected: {},
+	},
+	{
+		artist: "Svartidauði",
+		title: "Flesh Cathedral",
+		releaseType: "album",
+		expected: {},
+	},
+	{
+		artist: "NØ MAN",
+		title: "Between the Sword and the Neck",
+		releaseType: "album",
+		expected: {},
+	},
+	{
+		artist: "NØ MAN",
+		title: "Café / Déjà Vu",
+		releaseType: "single",
+		expected: {},
+	},
+	{
+		artist: "!!!",
+		title: "!!!",
+		releaseType: "album",
+		expected: {},
+	},
+	{
+		artist: "The Broken Family Band",
+		title: "Balls",
+		releaseType: "album",
+		expected: {},
+	},
+	{
+		artist: "Avith Ortega",
+		title: "The Dog and the Fountain",
+		releaseType: "album",
+		expected: {},
+	},
+	{
+		artist: "Sarah Davachi",
+		title: "The Will of Tongues",
+		releaseType: "album",
+		expected: {},
+	},
+	{
+		artist: "Marschak",
+		title: "Marschak",
+		releaseType: "album",
+		expected: {},
+	},
+	{
+		// May be invented test data; drop it if the release doesn't exist.
+		artist: "MJ Lenderman",
+		title: "Separate Ways",
+		releaseType: "album",
+		expected: {},
+	},
+	{
+		// May be invented test data; drop it if the release doesn't exist.
+		artist: "DIIV",
+		title: "ZIRP!",
+		releaseType: "album",
+		expected: {},
+	},
+];
+
+// Returns the label a case is shown and keyed under.
+export const getCaseLabel = ({ artist, title }: AutofindCase): string =>
+	`${artist} – ${title}`;
