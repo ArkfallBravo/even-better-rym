@@ -142,15 +142,7 @@ anywhere sidesteps that entirely.
   after clearing cached search results (`search-cache.ts`). Services with
   a hand-checked link in a case get PASS / WRONG LINK / MISSED
   (`autofind-verdict.ts`); the rest show as unchecked. "Copy results"
-  copies the run as JSON. YouTube starts unticked because its Data API key
-  is the one in the App Store build (confirmed 2026-11-29: the installed
-  v2.3 App Store copy's extension contains the `.env` key), and Google
-  Cloud quota is per project, "shared across all applications and IP
-  addresses", with the key attributing each request to its project, so
-  every user's autofind draws on the same daily quota. Google's docs (read 2026-11-29) give
-  `search.list` its own bucket of 100 calls a day, reset at midnight
-  Pacific, with invalid requests counted too, and a spent quota returns
-  403 `quotaExceeded`, which users only see as a failed YouTube icon.
+  copies the run as JSON.
 
 The panels share `check-runner.ts`'s `runChecks()` — the same
 parallel-run/`OneShot`-per-key pattern the resolve panel originally had
@@ -321,7 +313,7 @@ Known tradeoff: the 600px cap is hardcoded, not measured per-display. It was cho
 
 ### Streaming service integrations (`src/shared/services/`)
 
-Each service (`spotify/`, `bandcamp/`, `discogs/`, etc.) implements a subset of the `Service` interface (`types.ts`): always `{ id, name, icon, regex }`, plus optionally `Searchable` (artist/title → URL), `Resolvable` (URL → full `ResolveData` metadata), `Embeddable` (URL → embed HTML). `services/index.ts` aggregates all services into `SERVICES` and derives `SEARCHABLES`/`RESOLVABLES`/`EMBEDDABLES` via type-guard filters — features query these arrays rather than importing individual services, so adding a new service only requires implementing it and adding it to the `SERVICES` array. Service icons are co-located per-service (`services/spotify/icon.tsx`, `icon-found.tsx`, `icon-notfound.tsx`); only generic UI icons live in `shared/icons/`.
+Each service (`spotify/`, `bandcamp/`, `discogs/`, etc.) implements a subset of the `Service` interface (`types.ts`): always `{ id, name, icon, regex }`, plus optionally `Searchable` (artist/title → URL), `Resolvable` (URL → full `ResolveData` metadata), `Embeddable` (URL → embed HTML). `services/index.ts` aggregates all services into `SERVICES` and derives `SEARCHABLES`/`RESOLVABLES`/`EMBEDDABLES` via type-guard filters — features query these arrays rather than importing individual services, so adding a new service only requires implementing it and adding it to the `SERVICES` array. Keyed API quotas are shared by every user: a key in `.env` is built into the App Store copy (confirmed 2026-11-29 by finding the `.env` YouTube key in the installed v2.3 bundle), and Google Cloud counts quota per project, "shared across all applications and IP addresses". YouTube's Data API gives `search.list` its own 100 calls a day (midnight Pacific reset, invalid requests counted, 403 `quotaExceeded` when spent, which users only see as a failed icon). So on 2026-11-29 YouTube autofind moved off the Data API (which the fork had switched to in `1239ea1`, 2026-05-10, reason unrecorded) back to upstream's keyless `youtube.com/results` scrape; the key now only resolves YouTube links. Upstream's direct fetch fails in Safari: YouTube answers any request carrying `Sec-Fetch-Site: cross-site` with a "No results found" page (`backgroundPromoRenderer`), isolated with curl by adding headers one at a time, and Safari sends that header on every extension fetch, which scripts can't change. So on Safari only (`youtube/results-page.ts`, same `safari-web-extension://` check as Spotify's routing), the background loads a hidden `https://www.youtube.com/robots.txt` frame (it allows framing; `/results` sends `X-Frame-Options: SAMEORIGIN`) with the request id and query in its hash, and the `youtube-search` content script inside it fetches `/results` same-origin and posts the HTML back to the extension origin (`background/youtube-results-page.ts`, `youtube-search/`). Matching replies by id and origin, not `event.source`: a handshake that compared `event.source` with `frame.contentWindow` never completed in Safari. The frame fetch must use `credentials: "include"`: with cookies omitted, YouTube answered after two to five searches with a same-URL 302 loop ("too many HTTP redirects", fetch "Load failed") that a relaunch only briefly reset; with cookies, all 25 saved cases found videos. The user checked that those searches didn't land in their own YouTube history (2026-11-29). The frame needs youtube.com allowed for the extension in Safari's website settings; the user's had it revoked, which gave "frame did not respond". Prefer a keyless search when one works in Safari. Service icons are co-located per-service (`services/spotify/icon.tsx`, `icon-found.tsx`, `icon-notfound.tsx`); only generic UI icons live in `shared/icons/`.
 
 ### Vote history data (`src/modules/vote-history/data/`)
 

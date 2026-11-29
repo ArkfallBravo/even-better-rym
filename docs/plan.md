@@ -28,9 +28,8 @@
     logging flag through its own `createMirroredSettings` built on the
     native helpers (`background/debug-settings.ts`). Background Spotify
     logging went into a `reportResult` helper.
-  - YouTube keeps the fork's Data API search, wrapped in upstream's
-    `withSearchTitleVariants`. `volume-search.test.ts`'s YouTube fixtures
-    changed to Data API JSON. `spotify/search.test.ts` reads its request
+  - YouTube search: see the separate keyless-YouTube entry below.
+    `spotify/search.test.ts` reads its request
     as `SpotifySearchRequest`, because the fork's `BackgroundRequest` has
     data-less members, which makes `Omit<…, "id">` lose `data`.
   - `.gitignore`: both sides; `scripts/.venv/` also added to
@@ -67,6 +66,20 @@
   to start a v2.4 copy before v2.3 clears review). Also offered, not
   answered: archiving `autofind-unvoted-links`, now merged upstream.
 
+- Keyless YouTube autofind for Safari (2026-11-29, works in Safari,
+  committed on `sync-upstream-3.4.0`). After kknq pointed out upstream never hits the Data API's
+  100-searches-a-day limit (shared by every App Store user), YouTube
+  search went back to upstream's page scrape, routed on Safari through a
+  hidden youtube.com frame. How it works and why each piece is needed:
+  `CLAUDE.md`'s streaming services section. Confirmed in Safari: the
+  saved-cases run found a video for 24 of 25 releases with no redirects
+  (Monnom Black's matched the import panel's `uv4hl-Q6O9Q`); "!!! – !!!"
+  found none. Tests: `youtube-search/messages.test.ts`,
+  `youtube/results-page.test.ts`; `volume-search.test.ts` gained a
+  `webextension-polyfill` mock. The user confirmed the searches didn't land
+  in their YouTube history (the frame sends cookies). Next: merge upstream v3.4.1 (released 2026-11-29; doesn't touch
+  the YouTube, manifest or messaging files).
+
 - Saved autofind cases panel (2026-11-29). Committed on
   `sync-upstream-3.4.0`; the user confirmed the panel works in Safari.
   No run results pasted back yet. The `todo.md` item's first
@@ -88,11 +101,8 @@
     key from `storage.local` (only Bandcamp and Spotify searches are
     `withCache`-wrapped), so results aren't an hour stale.
   - Cases run one at a time, services in parallel, with no pause between
-    cases. YouTube starts unticked: its Data API key (`VITE_YOUTUBE_KEY`,
-    baked into the App Store build too) gets 100 `search.list` calls a day
-    per Google's docs (see `CLAUDE.md`'s import-check section); the
-    project's actual quota and usage are unchecked, and a quota error only
-    shows as a failed icon to users. "Copy results" copies `{case: {service: url |
+    cases. Every service starts ticked (YouTube was unticked while its
+    search used the Data API's daily quota). "Copy results" copies `{case: {service: url |
     "none" | "error: …"}}` JSON for pasting back.
   - `search-check.ts` now holds `searchOne`/`SearchResult`, shared with the
     one-off search panel.

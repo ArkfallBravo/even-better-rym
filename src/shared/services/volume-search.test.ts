@@ -9,6 +9,9 @@ import { search as soundcloud } from "./soundcloud/search";
 import { search as youtube } from "./youtube/search";
 
 vi.mock("~/shared/utils/fetch", () => ({ fetch: vi.fn() }));
+vi.mock("webextension-polyfill", () => ({
+	default: { runtime: { getURL: () => "moz-extension://test/" } },
+}));
 vi.mock("./soundcloud/auth", () => ({
 	requestToken: vi.fn().mockResolvedValue("test-client"),
 }));
@@ -37,8 +40,10 @@ const services = [
 	{
 		service: "YouTube",
 		search: youtube,
-		empty: '{"items":[]}',
-		found: '{"items":[{"id":{"videoId":"volume1"}}]}',
+		empty:
+			'<script>var ytInitialData = {"contents":{"twoColumnSearchResultsRenderer":{"primaryContents":{"sectionListRenderer":{"contents":[{"itemSectionRenderer":{"contents":[]}}]}}}}};</script>',
+		found:
+			'<script>var ytInitialData = {"contents":{"twoColumnSearchResultsRenderer":{"primaryContents":{"sectionListRenderer":{"contents":[{"itemSectionRenderer":{"contents":[{"videoRenderer":{"videoId":"volume1"}}]}}]}}}}};</script>',
 		expected: "https://www.youtube.com/watch?v=volume1",
 	},
 ];

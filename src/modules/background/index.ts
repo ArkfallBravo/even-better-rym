@@ -44,6 +44,7 @@ import { script } from "./script";
 import { spotifySearch } from "./spotify-search";
 import { tidalCredits } from "./tidal-credits";
 import { wikipediaSearch } from "./wikipedia-search";
+import { youtubeResultsPage } from "./youtube-results-page";
 
 if (hasDebugTools()) {
 	console.log(
@@ -130,6 +131,8 @@ const getResponse = (
 		if (message.type === "download") return download(message, tabId);
 		if (message.type === "script") return script(message, tabId);
 		if (message.type === "spotifySearch") return spotifySearch(message);
+		if (message.type === "youtubeResultsPage")
+			return youtubeResultsPage(message);
 		if (message.type === "tidalCredits") return tidalCredits(message);
 		if (message.type === "wikipediaSearch") return wikipediaSearch(message);
 		if (message.type === "discogsSearch") return discogsSearch(message);

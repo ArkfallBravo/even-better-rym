@@ -168,6 +168,15 @@ export const AUTOFIND_CASES: AutofindCase[] = [
 		expected: {},
 	},
 	{
+		// rateyourmusic.com/release/djmix/dj-sharpnel/yonderdome-decade-10-years-of-dj-sharpnel/
+		// Title punctuation unconfirmed. YouTube has several uploads, so it
+		// has no single expected link.
+		artist: "DJ Sharpnel",
+		title: "Yonderdome Decade: 10 Years of DJ Sharpnel",
+		releaseType: "dj mix",
+		expected: {},
+	},
+	{
 		// May be invented test data; drop it if the release doesn't exist.
 		artist: "MJ Lenderman",
 		title: "Separate Ways",

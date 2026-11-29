@@ -91,6 +91,18 @@ export type SpotifySearchResponse = {
 	data: { url?: string; error?: string; diagnostics?: SearchDiagnostic[] };
 };
 
+export type YouTubeResultsPageRequest = {
+	id: string;
+	type: "youtubeResultsPage";
+	data: { query: string };
+};
+
+export type YouTubeResultsPageResponse = {
+	id: string;
+	type: "youtubeResultsPage";
+	data: { html?: string; error?: string };
+};
+
 export type WikipediaSearchRequest = {
 	id: string;
 	type: "wikipediaSearch";
@@ -232,6 +244,7 @@ export type BackgroundRequest =
 	| JsonSettingGetRequest
 	| JsonSettingSetRequest
 	| SpotifySearchRequest
+	| YouTubeResultsPageRequest
 	| TidalCreditsRequest
 	| WikipediaSearchRequest
 	| DiscogsSearchRequest;
@@ -245,6 +258,7 @@ export type BackgroundResponse =
 	| JsonSettingGetResponse
 	| JsonSettingSetResponse
 	| SpotifySearchResponse
+	| YouTubeResultsPageResponse
 	| TidalCreditsResponse
 	| WikipediaSearchResponse
 	| DiscogsSearchResponse;

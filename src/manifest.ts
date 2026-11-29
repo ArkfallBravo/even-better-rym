@@ -61,6 +61,12 @@ const sharedManifest = {
 			run_at: "document_start",
 		},
 		{
+			js: ["src/modules/youtube-search/main.ts"],
+			matches: ["https://www.youtube.com/robots.txt"],
+			all_frames: true,
+			run_at: "document_idle",
+		},
+		{
 			js: ["src/modules/tidal-credits/main.ts"],
 			matches: ["https://tidal.com/album/*/credits"],
 			all_frames: true,

@@ -27,9 +27,6 @@ import { type CheckResults, runChecks } from "./check-runner";
 import { clearSearchCache } from "./search-cache";
 import { type SearchResult, searchOne } from "./search-check";
 
-// YouTube's Data API allows 100 searches a day, shared with every user of the key.
-const SERVICES_OFF_BY_DEFAULT = new Set<ServiceId>(["youtube"]);
-
 const VERDICT_LABELS: Record<AutofindVerdict, string> = {
 	pass: "PASS",
 	"wrong-link": "WRONG LINK",
@@ -43,12 +40,7 @@ type SearchableService = Service & Searchable;
 
 export function SavedCasesPanel() {
 	const [chosenIds, setChosenIds] = useState<Set<ServiceId>>(
-		() =>
-			new Set(
-				SEARCHABLES.map(({ id }) => id).filter(
-					(id) => !SERVICES_OFF_BY_DEFAULT.has(id),
-				),
-			),
+		() => new Set(SEARCHABLES.map(({ id }) => id)),
 	);
 	const [results, setResults] = useState<CaseResults>({});
 	const [isRunning, setIsRunning] = useState(false);
