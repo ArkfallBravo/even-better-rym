@@ -22,6 +22,7 @@ import type {
 } from "~/shared/utils/messaging";
 import { createSerialQueue } from "~/shared/utils/serial-queue";
 import * as storage from "~/shared/utils/storage";
+import { isExtensiveLoggingEnabled } from "./debug-settings";
 import { readHiddenPage } from "./hidden-page";
 import { searchSpotifyApi } from "./spotify-api-search";
 import { spotifyNetworkDiagnostics } from "./spotify-network";
@@ -59,6 +60,7 @@ const saveFailure = async (
 	};
 	try {
 		await saveQueue(async () => {
+			if (!(await isExtensiveLoggingEnabled())) return;
 			const history =
 				(await storage.get<SearchFailure[]>("spotifySearchFailures")) ?? [];
 			await storage.set(
@@ -109,33 +111,44 @@ const searchSpotify = (
 		? searchSpotifyApi(data)
 		: searchSpotifyPage(data, network);
 
+// Logs a finished search, saving its diagnostics when extensive logging is on.
+const reportResult = async (
+	requestId: string,
+	result: SearchResult,
+): Promise<void> => {
+	if (await isExtensiveLoggingEnabled()) {
+		const log = result.status === "error" ? console.warn : console.info;
+		log("[EvenBetterRYM Spotify] completed", { requestId, ...result });
+		await saveFailure(requestId, result);
+		return;
+	}
+	if (result.status === "error") {
+		console.warn("[EvenBetterRYM Spotify] search failed", {
+			requestId,
+			error: result.message,
+		});
+	}
+};
+
 export const spotifySearch = (
 	request: SpotifySearchRequest,
 ): Promise<SpotifySearchResponse> => {
-	console.info("[EvenBetterRYM Spotify] queued", { requestId: request.id });
 	return (async (): Promise<SpotifySearchResponse> => {
-		console.info("[EvenBetterRYM Spotify] started", {
-			requestId: request.id,
-			manifestVersion: browser.runtime.getManifest().manifest_version,
-		});
+		if (await isExtensiveLoggingEnabled())
+			console.info("[EvenBetterRYM Spotify] started", {
+				requestId: request.id,
+				manifestVersion: browser.runtime.getManifest().manifest_version,
+			});
 		const network = spotifyNetworkDiagnostics();
 		try {
 			const result = await searchSpotify(request.data, network);
-			const log = result.status === "error" ? console.warn : console.info;
-			log("[EvenBetterRYM Spotify] completed", {
-				requestId: request.id,
-				...result,
-			});
-			await saveFailure(request.id, result);
+			await reportResult(request.id, result);
+			const outcome = result.status === "found" ? { url: result.url } : {};
 			return {
 				id: request.id,
 				type: "spotifySearch",
 				data: {
-					...(result.status === "error"
-						? { error: result.message }
-						: result.status === "found"
-							? { url: result.url }
-							: {}),
+					...(result.status === "error" ? { error: result.message } : outcome),
 					...(result.diagnostics ? { diagnostics: result.diagnostics } : {}),
 				},
 			};
@@ -146,7 +159,12 @@ export const spotifySearch = (
 			});
 			const message = error instanceof Error ? error.message : String(error);
 			const diagnostics = [network.diagnostic()];
-			await saveFailure(request.id, { status: "error", message, diagnostics });
+			if (await isExtensiveLoggingEnabled())
+				await saveFailure(request.id, {
+					status: "error",
+					message,
+					diagnostics,
+				});
 			return {
 				id: request.id,
 				type: "spotifySearch",

@@ -53,4 +53,26 @@ describe("matchTitle", () => {
 			matchTitle(title, { title: "Death Rave", releaseType: "music video" }),
 		).toBe("edition");
 	});
+
+	test("matches an EP with or without its EP label only for EPs", () => {
+		expect(
+			matchTitle("Death Rave - EP", { title: "Death Rave", releaseType: "ep" }),
+		).toBe("edition");
+		expect(matchTitle("Death Rave - EP", { title: "Death Rave" })).toBe(
+			undefined,
+		);
+	});
+
+	test("matches expanded editions as editions", () => {
+		expect(
+			matchTitle("Death Rave (Expanded Edition)", { title: "Death Rave" }),
+		).toBe("edition");
+	});
+
+	test("ignores trailing punctuation and volume spellings", () => {
+		expect(matchTitle("Death Rave!", { title: "Death Rave" })).toBe("exact");
+		expect(
+			matchTitle("Death Rave, Vol. 2", { title: "Death Rave Volume 2" }),
+		).toBe("exact");
+	});
 });

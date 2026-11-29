@@ -19,7 +19,7 @@ export const readSpotifySearchPage = async (
 	artist: string,
 	title: string,
 	category: SearchCategory = "albums",
-	releaseType: "single" | "music video" | null = null,
+	releaseType: "single" | "ep" | "music video" | null = null,
 	artistAlias?: string,
 ): Promise<string | undefined> => {
 	const RESULTS_TIMEOUT = 7_000;

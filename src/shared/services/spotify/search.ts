@@ -1,12 +1,14 @@
+import { isExtensiveLoggingEnabled } from "~/shared/debug-settings";
 import type {
 	SpotifySearchRequest,
 	SpotifySearchResponse,
 } from "~/shared/utils/messaging";
 import { sendBackgroundMessage } from "~/shared/utils/messaging";
 
+import { withSearchTitleVariants } from "../search-matching";
 import type { SearchFunction } from "../types";
 
-export const search: SearchFunction = async ({
+const searchTitle: SearchFunction = async ({
 	artist,
 	artistAlias,
 	title,
@@ -21,18 +23,21 @@ export const search: SearchFunction = async ({
 			artist,
 			...(artistAlias ? { artistAlias } : {}),
 			title,
-			...(releaseType === "single" || releaseType === "music video"
+			...(releaseType === "single" ||
+			releaseType === "ep" ||
+			releaseType === "music video"
 				? { releaseType }
 				: {}),
 		},
 	});
 	if (
-		response.data.error ||
-		response.data.diagnostics?.some(
-			(entry) =>
-				entry.stage === "page-reader-failed" ||
-				entry.stage === "page-runtime-errors",
-		)
+		(response.data.error ||
+			response.data.diagnostics?.some(
+				(entry) =>
+					entry.stage === "page-reader-failed" ||
+					entry.stage === "page-runtime-errors",
+			)) &&
+		(await isExtensiveLoggingEnabled())
 	) {
 		const log = response.data.error ? console.warn : console.info;
 		let status = response.data.url ? "found" : "not-found";
@@ -46,3 +51,5 @@ export const search: SearchFunction = async ({
 	if (response.data.error) throw new Error(response.data.error);
 	return response.data.url;
 };
+
+export const search = withSearchTitleVariants(searchTitle);

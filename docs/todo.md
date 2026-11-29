@@ -1,5 +1,11 @@
 # Todo
 
+- Check whether the extension's link choice (kknq's `getLinkData`)
+  differs from RYM's own buttons. On the beansclub page, compare with
+  the extension off and run
+  `JSON.parse(document.querySelector('#media_link_button_container_top').dataset.links).applemusic`.
+  Carried over from PR #218, merged upstream on 2026-11-27.
+
 - Unregister the v2.1 archive's leftover extension registration (seen
   2026-11-14 after submitting): `pluginkit -mAvvv -i
   com.EvenBetterRYM.Extension` lists `DerivedData/.../ArchiveIntermediates/

@@ -13,6 +13,8 @@ import type { PageKey } from "./pages";
 const defaultPageEnabled: Partial<Record<PageKey, boolean>> = {
 	hideReviews: false,
 	hideCommentBoxes: false,
+	releaseTheme: false,
+	trackTags: false,
 	discogsCarousel: true,
 };
 

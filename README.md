@@ -8,6 +8,8 @@ Kudos to [jgchk](https://github.com/jgchk) and all the beautiful people who main
 
 Turn each feature on or off from the extension popup. Settings are grouped by purpose: Search and navigation, Charts, Release and submission tools, Release insights, External reference links, Library and user profiles, Artist profiles, and Content visibility.
 
+Debug Options includes an off-by-default Extensive logging switch for additional console logs and locally stored Spotify failure diagnostics. Turning it off stops new diagnostic logs; previously saved diagnostics remain in extension storage.
+
 ---
 
 ### Suggested Streaming Links on Release Pages
@@ -34,6 +36,12 @@ Download cover art from a supported service with a pasted link. The artwork sour
 ### User Reception
 
 Adds a summary between the rating distribution and rating trend on release pages. Ratings are grouped into six reception categories and shown with a ranked breakdown plus a positive-reception meter ranging from Panned to Acclaim.
+
+---
+
+### Cover-Based Release Themes (beta)
+
+Uses a release's cover-art color palette to theme its page, keeping white backgrounds in light mode while coloring shaded areas and controls. Disabled by default; enable it from the extension popup.
 
 ---
 
@@ -73,6 +81,12 @@ Displays album lengths over an hour in a clearer hours-and-minutes format.
 
 ---
 
+### Track Genres and Descriptors (beta)
+
+Shows accepted track genres and descriptors on release and song pages when the displayed tracklist matches the voting page. Enable the feature in the extension popup and optionally choose to load results only when you click a button. Requests are spaced out, and results are cached for one week.
+
+---
+
 ### Load All Release Comments
 
 Adds a **Load all comments** button beside the Comments heading on release pages. Loads batches one at a time with a random 750-850 ms pause between requests and stops if loading stalls. Click **Stop loading** to prevent further requests; any in-flight request can finish. This does not guarantee avoiding site rate limits.
@@ -81,7 +95,7 @@ Adds a **Load all comments** button beside the Comments heading on release pages
 
 ### Media Links Submission Helper
 
-Helps turn supported music-service links into the embed codes needed for media-link submissions.
+Helps turn supported music-service links into embed codes and automatically converts new Tidal album links to a format RYM accepts.
 
 ---
 
@@ -90,6 +104,12 @@ Helps turn supported music-service links into the embed codes needed for media-l
 Adds search, ownership, and rating filters to music and film collections. Music collections also support release-type and format filters, custom columns, and alternate views. Use the rating buttons for a single score or **Use Range** for a range.
 
 The three-dot menu lets you choose which filters to show and, for music, select and reorder columns. You can also choose a preset or custom number of items per page. Settings are saved and shared with the extension popup, separately for music and film.
+
+---
+
+### Wishlist Shuffle
+
+Shuffle your own wishlist from its collection page or your profile's wishlist tab. The shuffle temporarily opens a large collection page; use your browser's Back button to return to the previous view.
 
 ---
 
@@ -142,6 +162,12 @@ Shows RYM's short artist search hint as a subtitle directly below the artist nam
 ### Artist Top Main Releases
 
 Adds a button on artist profiles to open their all-time chart of albums, EPs, mixtapes, and DJ mixes in a new tab.
+
+---
+
+### Artist Issue Ratings
+
+Shows your first rated issue and average rating for releases with multiple cataloged issues, alongside the catalog count. Click to see the individual issues. Issue details are cached for 30 seconds.
 
 ---
 

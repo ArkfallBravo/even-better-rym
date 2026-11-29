@@ -15,11 +15,7 @@ import { useImportTracks } from "./use-import-tracks";
 
 export function CreditPickers() {
 	const { count, session } = useImportTracks();
-	if (
-		!session?.options.fillFields.credits ||
-		!session.options.fillFields.tracks
-	)
-		return null;
+	if (!session?.options.fillFields.credits) return null;
 	return <CreditPanels key={count} session={session} />;
 }
 
@@ -27,6 +23,27 @@ function CreditPanels({ session }: Readonly<{ session: TrackSession }>) {
 	const { tracks: loadedTracks, loading, progress, error } = session;
 	const releaseArtists = session.data.artists ?? [];
 	const releaseCredits = session.data.releaseCredits ?? [];
+	const trackNotice = !session.options.fillFields.tracks && (
+		<div
+			className="ebr-credit-track-warning"
+			style={{
+				width: "fit-content",
+				maxWidth: "100%",
+				boxSizing: "border-box",
+				margin: "0 0 6px",
+				padding: "3px 8px",
+				color: "#8a1c1c",
+				background: "#fff0f0",
+				border: "1px solid #e5a0a0",
+				borderRadius: "3px",
+				fontSize: "0.9em",
+				overflowWrap: "anywhere",
+			}}
+		>
+			Track positions come from the imported release. Check that they match the
+			existing tracklist before adding credits.
+		</div>
+	);
 	const showSuggestions =
 		(session.data.tracks ?? []).some(
 			(track) =>
@@ -57,6 +74,7 @@ function CreditPanels({ session }: Readonly<{ session: TrackSession }>) {
 				(credit) => !isReissue || isSpecialCreditRole(credit.role),
 			),
 			loadedTracks,
+			releaseArtists,
 		),
 		...getUnverifiedCreditSuggestions(session.data.unverifiedCredits ?? []),
 	];
@@ -67,13 +85,15 @@ function CreditPanels({ session }: Readonly<{ session: TrackSession }>) {
 					key="guest"
 					id="ebr-guest-credit-picker"
 					title="Guest credits"
-					hint={`Credit artists who appear on only some tracks as "${GUEST_ROLE}" on those tracks. Already-featured appearances are excluded.`}
+					hint={`Review these suggested "${GUEST_ROLE}" credits: use them only when the source clearly indicates a guest collaboration. Already-featured appearances are excluded.`}
 					credits={guests.map((guest) => ({
 						...guest,
 						key: creditKey(guest.name, GUEST_ROLE),
 						role: GUEST_ROLE,
 					}))}
 					loading={loading}
+					isReissue={isReissue}
+					warning={trackNotice}
 				/>
 			)}
 			{showSuggestions && (
@@ -81,16 +101,19 @@ function CreditPanels({ session }: Readonly<{ session: TrackSession }>) {
 					key="suggested"
 					id="ebr-suggested-credit-picker"
 					title="Suggested credits"
-					hint="Edit artist names and roles before adding. Name corrections preserve chosen RYM links and update the credited name. Blank Tracks means the whole release. Ordinary roles for the same artist covering identical tracks are combined. Resolve ??? fields before crediting unverified suggestions."
+					hint="Edit artist names and roles before adding. Name corrections preserve chosen RYM links and update the credited name. Anonymous and Unknown Artist must be credited in plain text. Blank Tracks means the whole release. Ordinary roles for the same artist covering identical tracks are combined. Resolve ??? fields before crediting unverified suggestions."
 					credits={suggestions}
 					showDetails
 					loading={loading}
+					isReissue={isReissue}
+					warning={trackNotice}
 					notice={
 						<div>
 							{isReissue && (
 								<div>
 									On reissues, RYM permits only featured, guest and remixer
-									credits. Other suggestions are omitted.
+									credits. Other verified suggestions are omitted; check
+									unverified suggestions before adding them.
 								</div>
 							)}
 							{loading && (

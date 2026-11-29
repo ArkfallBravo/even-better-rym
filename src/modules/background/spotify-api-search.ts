@@ -16,6 +16,7 @@ import type {
 } from "~/modules/spotify-search/messages";
 import { matchTitle } from "~/modules/spotify-search/title-match";
 import {
+	getAlbumSearchQuery,
 	getSearchArtists,
 	normalizeSearchText,
 } from "~/shared/services/search-matching";
@@ -78,7 +79,7 @@ async function searchCategory(
 	const response = await fetchSpotifyJson<SearchResponse>({
 		url: SEARCH_URL,
 		urlParameters: {
-			q: `${input.artist} ${input.title}`,
+			q: getAlbumSearchQuery(input.artist, input.title),
 			type: category === "albums" ? "album" : "track",
 		},
 		headers: { Authorization: `Bearer ${token}` },

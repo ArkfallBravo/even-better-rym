@@ -1,10 +1,17 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { sendBackgroundMessage } from "~/shared/utils/messaging";
+import { isExtensiveLoggingEnabled } from "~/shared/debug-settings";
+import {
+	type SpotifySearchRequest,
+	sendBackgroundMessage,
+} from "~/shared/utils/messaging";
 import { withArtistAlias } from "../search-matching";
 import { search } from "./search";
 
 vi.mock("~/shared/utils/messaging", () => ({
 	sendBackgroundMessage: vi.fn(),
+}));
+vi.mock("~/shared/debug-settings", () => ({
+	isExtensiveLoggingEnabled: vi.fn(),
 }));
 
 const diagnostics = [
@@ -12,6 +19,36 @@ const diagnostics = [
 	{ stage: "frame-finished", details: '{"status":"error"}' },
 ];
 const metadata = { artist: "Artist", title: "Album" };
+
+test("passes EP type through bracket and title-format query retries", async () => {
+	vi.mocked(sendBackgroundMessage).mockImplementation((request) => {
+		const { data } = request as Omit<SpotifySearchRequest, "id">;
+		return Promise.resolve({
+			id: "request",
+			type: "spotifySearch",
+			data:
+				data.artist === "KRTM" && data.title === "Pass Down - EP"
+					? { url: "https://open.spotify.com/album/3LVCasUE61xwGfngRdiijq" }
+					: {},
+		});
+	});
+	await expect(
+		withArtistAlias(search)({
+			artist: "[KRTM]",
+			title: "Pass Down EP",
+			releaseType: "ep",
+		}),
+	).resolves.toBe("https://open.spotify.com/album/3LVCasUE61xwGfngRdiijq");
+	expect(sendBackgroundMessage).toHaveBeenLastCalledWith({
+		type: "spotifySearch",
+		data: {
+			artist: "KRTM",
+			artistAlias: "[KRTM]",
+			title: "Pass Down - EP",
+			releaseType: "ep",
+		},
+	});
+});
 
 test("passes RYM's artist alias to the background search", async () => {
 	vi.mocked(sendBackgroundMessage).mockResolvedValue({
@@ -50,8 +87,23 @@ test("uses the shared retry for an alternate artist name", async () => {
 
 beforeEach(() => {
 	vi.mocked(sendBackgroundMessage).mockReset();
+	vi.mocked(isExtensiveLoggingEnabled).mockResolvedValue(true);
 	vi.spyOn(console, "warn").mockImplementation(() => undefined);
 	vi.spyOn(console, "info").mockImplementation(() => undefined);
+});
+
+test("does not log search diagnostics when extensive logging is disabled", async () => {
+	vi.mocked(isExtensiveLoggingEnabled).mockResolvedValue(false);
+	vi.mocked(sendBackgroundMessage).mockResolvedValue({
+		id: "request",
+		type: "spotifySearch",
+		data: { error: "Spotify search page failed to render", diagnostics },
+	});
+	await expect(search(metadata)).rejects.toThrow(
+		"Spotify search page failed to render",
+	);
+	expect(console.warn).not.toHaveBeenCalled();
+	expect(console.info).not.toHaveBeenCalled();
 });
 afterEach(() => vi.restoreAllMocks());
 

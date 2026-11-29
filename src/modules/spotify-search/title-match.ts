@@ -9,16 +9,18 @@
 // ----------------------------------------------------------------------- //
 
 import {
+	getSearchTitleSuffix,
+	isEditionTitle,
+	isEpTitle,
+	isExpandedTitle,
 	isReissueTitle,
-	normalizeSearchText,
+	normalizeSearchTitle,
 } from "~/shared/services/search-matching";
 
 import type { SearchInput } from "./messages";
 
-const EDITION_SUFFIX =
-	/^(?:(?:\s*(?:\(|\[)|\s+[-–—]\s+)\s*(?:(?:\d{4}\s+)?remaster(?:ed)?(?:\s+(?:version|\d{4}))?|deluxe(?:\s+(?:edition|version))?)(?:\)|\])?)+$/;
 const VIDEO_SUFFIX =
-	/^(?:\s*(?:\(|\[|-\s+)\s*(?:official\s+)?(?:music\s+)?video(?:\)|\])?)$/;
+	/^(?:\s*(?:[([]|-\s+)\s*(?:official\s+)?(?:music\s+)?video[)\]]?)$/;
 
 type TitleMatch = "exact" | "edition";
 type TitleQuery = Pick<SearchInput, "title"> & {
@@ -30,19 +32,23 @@ export function matchTitle(
 	spotifyTitle: string,
 	query: TitleQuery,
 ): TitleMatch | undefined {
-	const candidate = normalizeSearchText(spotifyTitle);
-	const searched = normalizeSearchText(query.title);
+	const candidate = normalizeSearchTitle(spotifyTitle);
+	const searched = normalizeSearchTitle(query.title);
 	if (candidate === searched) {
 		return "exact";
+	}
+	if (isEpTitle(candidate, searched, query.releaseType)) {
+		return "edition";
 	}
 	if (!candidate.startsWith(searched)) {
 		return undefined;
 	}
-	const suffix = candidate.slice(searched.length);
+	const suffix = getSearchTitleSuffix(candidate, searched);
 	const isVideoSuffix =
 		query.releaseType === "music video" && VIDEO_SUFFIX.test(suffix);
 	const isEdition =
-		EDITION_SUFFIX.test(suffix) ||
+		isEditionTitle(candidate, searched) ||
+		isExpandedTitle(candidate, searched) ||
 		isReissueTitle(candidate, searched) ||
 		isVideoSuffix;
 	return isEdition ? "edition" : undefined;

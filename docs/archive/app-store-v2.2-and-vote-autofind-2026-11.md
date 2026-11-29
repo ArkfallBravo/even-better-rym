@@ -122,3 +122,32 @@ plan doc.
   - Open: this costs one extra RYM page request per qualifying release
     view, without caching. Most links only have votes from the submitter's
     country, so expect searches on many releases.
+
+## Upstream PR #218 (merged upstream 2026-11-27 as `a6e9e09`)
+
+- Upstream PR #218 (kknq's repo), "feat: autofind links when RYM's links
+  are voted down", from branch `autofind-unvoted-links` (pushed to
+  `origin`), opened 2026-11-14. Waiting on kknq's review; mergeable as of
+  2026-11-26. Commits: `7be8bdc` (search when no link is upvoted), `af87697`
+  (off switch), `8fcc689` (hide voted-down links), `7da623f` (narrows it all
+  to voted-down links, as the user and kknq agreed on 2026-11-26), and
+  `d043ea0`, a merge of `upstream/main` through #237 that fixed GitHub's
+  conflict (an import in `use-page-data.ts`). The user chose merging over
+  rebasing, since rebasing needs a force-push and kknq merges `main` into
+  their own branches too. The description suggests squashing on merge.
+  The branch itself wasn't run in Safari; the same code was tested from the
+  fork (`main` `f592956`). If kknq asks for changes, make them on that
+  branch (see `CLAUDE.md`, "Preparing an upstream PR") and port them back.
+  How it works now:
+  - A service is searched again only when every RYM link for it scores
+    below zero in the user's region for that service
+    (`getServicesWithOnlyDownvotedLinks` →
+    `PageData.servicesWithOnlyDownvotedLinks`). Unvoted and tied links are
+    kept.
+  - Found: the autofound link. Nothing found: the not-found icon. A search
+    that throws keeps RYM's link (carried over; the user didn't object).
+  - One "Link checks" checkbox, `StreamLinkSettings.searchDownvotedLinks`
+    (default on; anything but `false` reads as on). When off, `StreamLinks`
+    passes `skipLinkVotes`, so no votes load. The earlier
+    `searchUnvotedLinks`/`hideDownvotedLinks` keys never shipped (v2.2
+    predates them), so no migration.

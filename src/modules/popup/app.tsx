@@ -17,12 +17,15 @@ import type { PageKey } from "~/shared/pages";
 import { featureGroups, pageHints, pageLabels } from "~/shared/pages";
 
 import { CollectionView } from "./collection-view";
+import { DebugOptions } from "./debug-options";
 import { DiscographyOrderView } from "./discography-order-view";
 import { DiscographyProgressView } from "./discography-progress-view";
 import { ReferenceLinksView } from "./reference-links-view";
 import { ShortcutView } from "./shortcut-view";
 import { StreamLinksView } from "./stream-links-view";
 import { styles } from "./styles";
+import { Toggle } from "./toggle";
+import { TrackTagsView } from "./track-tags-view";
 import { RatingVisibilityView, ReviewVisibilityView } from "./visibility-view";
 import { VoteVisibilityView } from "./vote-visibility-view";
 
@@ -35,6 +38,7 @@ type View =
 	| "hideVotes"
 	| "referenceLinks"
 	| "streamLinks"
+	| "trackTags"
 	| "discographyProgress"
 	| "discographyOrder"
 	| "userCollection"
@@ -48,6 +52,7 @@ const viewTitles: Record<View, string> = {
 	hideVotes: "Hide Votes",
 	referenceLinks: "External Reference Links",
 	streamLinks: "Suggested Streaming Links",
+	trackTags: "Track Genres and Descriptors (beta)",
 	discographyProgress: "Discography Progress",
 	discographyOrder: "Discography Section Order",
 	userCollection: "Music Collection",
@@ -62,6 +67,7 @@ const viewSubtitles: Record<View, string> = {
 	hideVotes: "Configure visibility",
 	referenceLinks: "Customize button colors",
 	streamLinks: "Customize streaming icon colors",
+	trackTags: "Choose when to load",
 	discographyProgress: "Choose overall coverage release types",
 	discographyOrder: "Arrange artist page sections",
 	userCollection: "Customize filters and columns",
@@ -258,6 +264,8 @@ function SettingsContent({
 			return <ReferenceLinksView onSettingsChange={onSettingsChange} />;
 		case "streamLinks":
 			return <StreamLinksView onSettingsChange={onSettingsChange} />;
+		case "trackTags":
+			return <TrackTagsView onSettingsChange={onSettingsChange} />;
 		case "hideRatings":
 			return <RatingVisibilityView onSettingsChange={onSettingsChange} />;
 		case "hideReviews":
@@ -342,6 +350,7 @@ function FeatureList({
 										key === "wikipedia" ||
 										key === "discogsSearch" ||
 										key === "streamLinks" ||
+										key === "trackTags" ||
 										key === "discographyProgress" ||
 										key === "discographyOrder" ||
 										key === "userCollection" ||
@@ -373,6 +382,20 @@ function FeatureList({
 					</div>
 				);
 			})}
+			<div style={styles.card}>
+				<button
+					type="button"
+					aria-expanded={expandedGroups.has("Debug Options")}
+					onClick={() => onToggleGroup("Debug Options")}
+					style={styles.groupHeader}
+				>
+					<span>Debug Options</span>
+					<span aria-hidden="true">
+						{expandedGroups.has("Debug Options") ? "⌄" : "›"}
+					</span>
+				</button>
+				{expandedGroups.has("Debug Options") && <DebugOptions />}
+			</div>
 		</main>
 	);
 }
@@ -386,36 +409,4 @@ function LoadingIndicator() {
 	);
 }
 
-export function Toggle({
-	checked,
-	onChange,
-	labelledBy,
-	disabled = false,
-}: Readonly<{
-	checked: boolean;
-	onChange: () => void;
-	labelledBy?: string;
-	disabled?: boolean;
-}>) {
-	return (
-		<button
-			type="button"
-			role="switch"
-			aria-labelledby={labelledBy}
-			aria-checked={checked}
-			disabled={disabled}
-			onClick={onChange}
-			style={{
-				...styles.toggle,
-				background: checked ? "#4286c4" : "#d0d0d0",
-			}}
-		>
-			<span
-				style={{
-					...styles.thumb,
-					transform: checked ? "translateX(18px)" : "translateX(2px)",
-				}}
-			/>
-		</button>
-	);
-}
+export { Toggle } from "./toggle";

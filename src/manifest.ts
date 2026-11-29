@@ -40,6 +40,7 @@ const hostsArray = [
 	"https://metal-archives.com/*",
 	"https://en.wikipedia.org/*",
 	"https://www.wikidata.org/*",
+	"https://nominatim.openstreetmap.org/*",
 ];
 
 const spotifyPageErrors = {
@@ -130,8 +131,23 @@ const sharedManifest = {
 			run_at: "document_start",
 		},
 		{
+			js: ["src/modules/track-tags/main.ts"],
+			css: ["src/modules/track-tags/track-tags.css"],
+			matches: [
+				"*://*.rateyourmusic.com/release/*",
+				"*://*.rateyourmusic.com/song/*",
+			],
+			run_at: "document_start",
+		},
+		{
 			js: ["src/modules/release-comments/main.ts"],
 			css: ["src/modules/release-comments/release-comments.css"],
+			matches: ["*://*.rateyourmusic.com/release/*"],
+			run_at: "document_start",
+		},
+		{
+			js: ["src/modules/release-theme/main.ts"],
+			css: ["src/modules/release-theme/release-theme.css"],
 			matches: ["*://*.rateyourmusic.com/release/*"],
 			run_at: "document_start",
 		},
@@ -144,6 +160,12 @@ const sharedManifest = {
 		{
 			js: ["src/modules/artist-top-releases/main.ts"],
 			css: ["src/modules/artist-top-releases/artist-top-releases.css"],
+			matches: ["*://*.rateyourmusic.com/artist/*"],
+			run_at: "document_start",
+		},
+		{
+			js: ["src/modules/artist-issue-ratings/main.ts"],
+			css: ["src/modules/artist-issue-ratings/artist-issue-ratings.css"],
 			matches: ["*://*.rateyourmusic.com/artist/*"],
 			run_at: "document_start",
 		},
@@ -210,6 +232,15 @@ const sharedManifest = {
 			matches: [
 				"*://*.rateyourmusic.com/collection*",
 				"*://*.rateyourmusic.com/film_collection*",
+			],
+			run_at: "document_start",
+		},
+		{
+			js: ["src/modules/wishlist-shuffle/main.ts"],
+			css: ["src/modules/wishlist-shuffle/wishlist-shuffle.css"],
+			matches: [
+				"*://*.rateyourmusic.com/collection/*",
+				"*://*.rateyourmusic.com/~*",
 			],
 			run_at: "document_start",
 		},
@@ -333,6 +364,7 @@ const ManifestV3 = {
 	permissions: [
 		...sharedManifest.permissions,
 		"offscreen",
+		"browsingData",
 		"webRequest",
 		"declarativeNetRequestWithHostAccess",
 	] satisfies chrome.runtime.ManifestPermissions[],

@@ -2,7 +2,9 @@ export const pages = {
 	streamLinks: "/release/",
 	descriptorLinks: "/release/",
 	trackTime: "/release/",
+	trackTags: ["/release/", "/song/"],
 	releaseComments: "/release/",
+	releaseTheme: "/release/",
 	releaseSubmission: "/releases/ac",
 	artistSubmission: "/artist/profile_ac",
 	coverArt: "/images/upload",
@@ -14,6 +16,7 @@ export const pages = {
 	discogsCarousel: "/release/",
 	streamLinkSubmission: "/submit_media_link",
 	userCollection: "/collection",
+	wishlistShuffle: ["/collection", "/~"],
 	filmCollection: "/film_collection",
 	userPage: "/~",
 	followStatus: ["/~", "/friends/", "/account/friends"],
@@ -26,6 +29,7 @@ export const pages = {
 	genreChartControls: "/genre/",
 	artistSearchHint: "/artist/",
 	artistTopReleases: "/artist/",
+	artistIssueRatings: "/artist/",
 	discographyProgress: "/artist/",
 	discographySort: "/artist/",
 	discographyFilters: "/artist/",
@@ -47,7 +51,9 @@ export const pageLabels: Record<PageKey, string> = {
 	streamLinks: "Suggested Streaming Links",
 	descriptorLinks: "Descriptor Links",
 	trackTime: "Release Length to Hours Conversion",
+	trackTags: "Track Genres and Descriptors (beta)",
 	releaseComments: "Load All Release Comments",
+	releaseTheme: "Cover-Based Release Themes (beta)",
 	releaseSubmission: "Release Submission Helper",
 	artistSubmission: "Artist Location Clear Buttons",
 	coverArt: "Cover Art Submission Helper",
@@ -59,6 +65,7 @@ export const pageLabels: Record<PageKey, string> = {
 	discogsCarousel: "Discogs Release Image Carousel",
 	streamLinkSubmission: "Media Links Submission Helper",
 	userCollection: "Music Collection Enhancements",
+	wishlistShuffle: "Wishlist Shuffle",
 	filmCollection: "Film Collection Enhancements",
 	userPage: "Profile Edit Boxes",
 	followStatus: "Follow Status",
@@ -71,6 +78,7 @@ export const pageLabels: Record<PageKey, string> = {
 	genreChartControls: "Genre Chart Controls",
 	artistSearchHint: "Artist Search Hint",
 	artistTopReleases: "Artist Top Main Releases",
+	artistIssueRatings: "Artist Issue Ratings",
 	discographyProgress: "Discography Progress",
 	discographySort: "Keep Discography Sorting",
 	discographyFilters: "Discography Filters",
@@ -89,20 +97,16 @@ export const pageLabels: Record<PageKey, string> = {
 export const featureGroups: readonly (readonly [string, readonly PageKey[]])[] =
 	[
 		["Search and navigation", ["searchBar", "searchFocus"]],
-		[
-			"Charts",
-			[
-				"genreChartControls",
-				"chartShortcuts",
-				"descriptorLinks",
-				"switchGenreDescriptor",
-			],
-		],
+		["Charts", ["genreChartControls", "chartShortcuts"]],
 		[
 			"Release Page",
 			[
 				"streamLinks",
+				"descriptorLinks",
+				"switchGenreDescriptor",
 				"trackTime",
+				"trackTags",
+				"releaseTheme",
 				"albumIdCopy",
 				"releaseComments",
 				"discogsCarousel",
@@ -118,6 +122,7 @@ export const featureGroups: readonly (readonly [string, readonly PageKey[]])[] =
 			"Library and user profiles",
 			[
 				"userCollection",
+				"wishlistShuffle",
 				"filmCollection",
 				"userPage",
 				"followStatus",
@@ -132,6 +137,7 @@ export const featureGroups: readonly (readonly [string, readonly PageKey[]])[] =
 			[
 				"artistSearchHint",
 				"artistTopReleases",
+				"artistIssueRatings",
 				"discographyProgress",
 				"discographySort",
 				"discographyFilters",
@@ -154,8 +160,12 @@ export const pageHints: Record<PageKey, string> = {
 		"Turns each descriptor tag into a clickable link to the RYM top charts filtered by that descriptor.",
 	trackTime:
 		"Reformats the tracklist total length from MM:SS to H:MM:SS when the total exceeds one hour.",
+	trackTags:
+		"Shows accepted track genres and descriptors on release and song pages. Choose automatic or on-demand loading; results are cached for one week.",
 	releaseComments:
 		"Loads all release comments in batches with a random 750-850 ms pause between requests. Click Stop loading to stop the loop.",
+	releaseTheme:
+		"Themes release pages using their cover-art colors, in light and dark modes.",
 	releaseSubmission:
 		"Pre-fills the release submission form with data found on the provided page.",
 	artistSubmission:
@@ -172,9 +182,11 @@ export const pageHints: Record<PageKey, string> = {
 	discogsCarousel:
 		"Adds an optional carousel of secondary Discogs release images to music release pages.",
 	streamLinkSubmission:
-		"Assists with converting Soundcloud and Bandcamp links to embed codes on the media link submission page.",
+		"Helps convert SoundCloud and Bandcamp links to embed codes and Tidal album links to a format RYM accepts.",
 	userCollection:
 		"Adds configurable filters, columns, and page-size controls to music collections.",
+	wishlistShuffle:
+		"Shuffles your wishlist from your profile or music collection.",
 	filmCollection:
 		"Adds configurable filters, columns, and page-size controls to film collections.",
 	userPage:
@@ -197,6 +209,8 @@ export const pageHints: Record<PageKey, string> = {
 	artistSearchHint: "Shows the artist's search hint below their name",
 	artistTopReleases:
 		"Adds a link to the artist's all-time top albums, EPs, mixtapes, and DJ mixes.",
+	artistIssueRatings:
+		"Shows your first rated issue and average rating for releases with multiple cataloged issues on artist pages.",
 	discographyProgress:
 		"Shows listening progress by release type and overall on artist pages. Configure which release types count toward overall coverage.",
 	discographySort:

@@ -1,36 +1,45 @@
 # Plan / open work
 
-- Upstream PR #218 (kknq's repo), "feat: autofind links when RYM's links
-  are voted down", from branch `autofind-unvoted-links` (pushed to
-  `origin`), opened 2026-11-14. Waiting on kknq's review; mergeable as of
-  2026-11-26. Commits: `7be8bdc` (search when no link is upvoted), `af87697`
-  (off switch), `8fcc689` (hide voted-down links), `7da623f` (narrows it all
-  to voted-down links, as the user and kknq agreed on 2026-11-26), and
-  `d043ea0`, a merge of `upstream/main` through #237 that fixed GitHub's
-  conflict (an import in `use-page-data.ts`). The user chose merging over
-  rebasing, since rebasing needs a force-push and kknq merges `main` into
-  their own branches too. The description suggests squashing on merge.
-  The branch itself wasn't run in Safari; the same code was tested from the
-  fork (`main` `f592956`). If kknq asks for changes, make them on that
-  branch (see `CLAUDE.md`, "Preparing an upstream PR") and port them back.
-  How it works now:
-  - A service is searched again only when every RYM link for it scores
-    below zero in the user's region for that service
-    (`getServicesWithOnlyDownvotedLinks` →
-    `PageData.servicesWithOnlyDownvotedLinks`). Unvoted and tied links are
-    kept.
-  - Found: the autofound link. Nothing found: the not-found icon. A search
-    that throws keeps RYM's link (carried over; the user didn't object).
-  - One "Link checks" checkbox, `StreamLinkSettings.searchDownvotedLinks`
-    (default on; anything but `false` reads as on). When off, `StreamLinks`
-    passes `skipLinkVotes`, so no votes load. The earlier
-    `searchUnvotedLinks`/`hideDownvotedLinks` keys never shipped (v2.2
-    predates them), so no migration.
-  - Still open: whether the extension's link choice (kknq's `getLinkData`)
-    differs from RYM's own buttons. On the beansclub page, compare with
-    the extension off and run
-    `JSON.parse(document.querySelector('#media_link_button_container_top').dataset.links).applemusic`.
-  Full history: `docs/archive/app-store-v2.2-and-vote-autofind-2026-11.md`.
+- Upstream sync to v3.4.0 (`upstream/main` `b304af5`, 2026-11-28), on
+  branch `sync-upstream-3.4.0` from `main` `785973e`. **Merged in the working
+  tree, not committed:** waiting for the user to test it in Safari. Brings
+  in track tags, cover-based release themes, wishlist shuffle, ratings for
+  artists' multiple cataloged issues, a debug-options popup section
+  (extensive logging), Tidal link conversion, Metal Archives and Discogs
+  fixes, and many suggested-link matching fixes (EP labels, `vol.`
+  spellings, expanded editions, trailing punctuation, bracketed artists,
+  Various Artists queries). It also contains PR #218, merged upstream on
+  2026-11-27. Resolutions:
+  - `page-settings.ts`: kept the fork's version. Upstream's two new
+    default-off features (`releaseTheme`, `trackTags`) went into
+    `page-enabled.ts`'s `defaultPageEnabled`.
+  - Spotify title matching: upstream's new rules (`normalizeSearchTitle`,
+    `isEpTitle`, `isEditionTitle`, `isExpandedTitle`,
+    `getSearchTitleSuffix`) were ported into the fork's
+    `spotify-search/title-match.ts`, so both the hidden page and Safari's
+    Web API path use them. An EP-label match counts as an edition, as
+    upstream only treats string equality as exact. The Safari API query
+    now uses upstream's `getAlbumSearchQuery` (drops "Various Artists"),
+    mirroring upstream's hidden-page change.
+  - Extensive logging (`debug-settings.ts`) and track tags'
+    load-on-demand moved from `storage` onto `stored-settings`, per the
+    2026-11-14 rule. The background can't message itself, so it reads the
+    logging flag through its own `createMirroredSettings` built on the
+    native helpers (`background/debug-settings.ts`). Background Spotify
+    logging went into a `reportResult` helper.
+  - YouTube keeps the fork's Data API search, wrapped in upstream's
+    `withSearchTitleVariants`. `volume-search.test.ts`'s YouTube fixtures
+    changed to Data API JSON. `spotify/search.test.ts` reads its request
+    as `SpotifySearchRequest`, because the fork's `BackgroundRequest` has
+    data-less members, which makes `Omit<…, "id">` lose `data`.
+  - `.gitignore`: both sides; `scripts/.venv/` also added to
+    `.git/info/exclude`.
+  Checks: Biome, `tsc`, 2379 tests pass, `npm run build:safari` builds,
+  no new top-level `dist/` files. ESLint shows only the two known errors
+  on `main`. No iCloud ` 2.` copies were made this time.
+  Next: the user tests in Safari, then commit the merge and merge it into
+  `main`. The App Store description needs bullets for the new features in
+  the next version's staged copy.
 
 - `EvenBetterRYM/` checkpoint commit before "Update to recommended settings"
   (2026-08-14, open — not yet resolved): while wrapping up the autofind-link

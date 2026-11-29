@@ -182,6 +182,16 @@ describe("searchSpotifyApi", () => {
 		});
 	});
 
+	test("leaves Various Artists out of the search query", async () => {
+		const { searchSpotifyApi } = await loadModule();
+		serveSearch([item("Compilation", ["Various Artists"], "v")]);
+		await searchSpotifyApi({ artist: "Various Artists", title: "Compilation" });
+		const searchCall = vi
+			.mocked(backgroundFetch)
+			.mock.calls.find(([request]) => request.data.url.includes("api.spotify"));
+		expect(searchCall?.[0].data.urlParameters?.q).toBe("Compilation");
+	});
+
 	test("reports not-found when nothing matches", async () => {
 		const { searchSpotifyApi } = await loadModule();
 		serveSearch([item("Other", ["Someone Else"], "a")]);
