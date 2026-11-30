@@ -56,9 +56,9 @@
     where Spotify found them. Wishlist shuffle and artist issue ratings
     work (2026-11-30).
   - The What's new button and the Safari changelog work (2026-11-30).
-  - Not yet tested: the two moved settings surviving a reload (extensive
-    logging, track tags' load-on-demand), track genres when on, and Tidal
-    link conversion (the user said they'd test it; no result reported).
+  - Also working (2026-11-30): the moved settings survive a reload
+    (checked after the simplify pass), track genres when on, and Tidal
+    link conversion. Nothing on the 3.4.0 list is left untested.
   - **Safari is currently set up to run the local build:** the App Store
     copy's appex was unregistered with `pluginkit -r` and the local
     `Debug-local` app registered. Switch back after testing with the
@@ -121,19 +121,24 @@
   Findings not applied are in `docs/alternatives.md` ("Simplify pass
   findings not applied").
 
-  Then a Safari retest with the most attention on YouTube autofind. Safari currently runs the local non-debug build
-  (switched 2026-11-30). Also finish the 3.4.0 "Not yet tested" list above, switch
-  Safari back, merge the branch into `main`, and archive it. Optional:
-  report the Safari Export bug to kknq. At submission: bump
-  `MARKETING_VERSION` to 2.4 in Xcode before `npm run build:safari`, and
-  set the date in `safari/changelog.html`. The App Store description needs bullets for the new
-  features in the next version's staged copy (the user hasn't said whether
-  to start a v2.4 copy before v2.3 clears review). Also offered, not
-  answered: archiving `autofind-unvoted-links`, now merged upstream.
+  The post-simplify Safari retest passed (saved cases green, YouTube
+  included). v2.4 (build 17) was submitted on 2026-11-30 (see `CLAUDE.md`).
+  After archiving, Safari's only registered copy is the App Store one
+  (2.3 until 2.4 is approved); the archive's stale registration was
+  removed again.
+
+  Next:
+  - When 2.4 is live, check that updating from the App Store opens the
+    changelog tab (the first real 3.3.0 to 2.4 drop).
+  - Fast-forward `main` to the branch (it's an ancestor) and archive the
+    branch. The user hasn't decided when.
+  - Optional: report the Safari Export bug to kknq.
+  - Offered, not answered: archiving `autofind-unvoted-links`, now
+    merged upstream.
 
 - Safari manifest version from Xcode (2026-11-30, committed as `9727b1b`
   on `sync-upstream-3.4.0`). Safari builds report the macOS
-  `MARKETING_VERSION` (2.3 today) instead of kknq's 3.4.1; details in
+  `MARKETING_VERSION` (2.4 since the submission) instead of kknq's 3.4.1; details in
   `CLAUDE.md`. Tested in Safari with local rebuilds: the update tab opened
   going from 3.4.1 to 3.5 and from 3.5 down to 2.3, so the App Store's
   3.3.0 to 2.4 drop should still show the page (a local rebuild, not an
