@@ -130,8 +130,6 @@
   Next:
   - When 2.4 is live, check that updating from the App Store opens the
     changelog tab (the first real 3.3.0 to 2.4 drop).
-  - Fast-forward `main` to the branch (it's an ancestor) and archive the
-    branch. The user hasn't decided when.
   - Optional: report the Safari Export bug to kknq.
   - Offered, not answered: archiving `autofind-unvoted-links`, now
     merged upstream.
