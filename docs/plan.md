@@ -51,12 +51,14 @@
     cover, or check `ebr-release-theme` on `<html>` and
     `--ebr-release-theme-accent` in the page console.
   - YouTube autofind: works after the keyless rework (entry below).
+  - Safari Spotify autofind on EPs, Various Artists and "Vol." titles:
+    covered by the user's 2026-11-30 saved-cases run on every service,
+    where Spotify found them. Wishlist shuffle and artist issue ratings
+    work (2026-11-30).
   - Not yet tested: the two moved settings surviving a reload (extensive
-    logging, track tags' load-on-demand), Safari Spotify autofind on an EP
-    / Various Artists / "Vol." title (watch for rate-limit errors, since
-    title variants multiply API calls), the other new features (track
-    genres when on, wishlist shuffle, artist issue ratings, Tidal link
-    conversion), and the What's new button.
+    logging, track tags' load-on-demand), track genres when on, Tidal
+    link conversion (the user is testing it), and the
+    What's new button.
   - **Safari is currently set up to run the local build:** the App Store
     copy's appex was unregistered with `pluginkit -r` and the local
     `Debug-local` app registered. Switch back after testing with the
@@ -105,13 +107,38 @@
     Spotify logs to export"). Unknown whether the user had clicked Clear
     or the relaunch reset `storage.local`; the user hasn't said.
   These are new features, so the next App Store version is a feature bump.
-  Next: confirm with the user whether "everything worked" also covered the
-  3.4.0 "Not yet tested" list above (asked 2026-11-30, unanswered), switch
+  Next: a `/simplify` pass before release (agreed 2026-11-30; nothing
+  simplified since `2080d45` on 2026-11-14, and the scope now includes
+  merge-conflict edits), then a Safari retest with the most attention
+  on YouTube autofind. Safari currently runs the local non-debug build
+  (switched 2026-11-30). Also finish the 3.4.0 "Not yet tested" list above, switch
   Safari back, merge the branch into `main`, and archive it. Optional:
   report the Safari Export bug to kknq. The App Store description needs bullets for the new
   features in the next version's staged copy (the user hasn't said whether
   to start a v2.4 copy before v2.3 clears review). Also offered, not
   answered: archiving `autofind-unvoted-links`, now merged upstream.
+
+- Safari changelog and footer What's new button (2026-11-30, committed
+  as `241414d` on `sync-upstream-3.4.0`; the user tested the release
+  build in Safari and everything looked good). Upstream's
+  changelog numbers versions 3.x while the App Store app is 2.x, so the
+  Safari build now ships `safari/changelog.html` instead (how it's swapped
+  in is in `CLAUDE.md`). The user chose a page in kknq's fuller style over
+  one generated from `whats-new.txt`, starting at 2.4 only, no backfill.
+  2.4's entries are kknq's 3.4.0/3.4.1 entries minus what 2.3 already
+  shipped (checked against 2.3's `whats-new.txt` and the upstream commits
+  after `app-store-v2.3-submission`), plus keyless YouTube, the Spotify
+  log export and the button. Reworded to a neutral voice; images still
+  load from kknq's femboy.beauty host. Date says "Not yet released".
+  The What's new button moved from the debug row to the footer (all
+  builds), and the footer's GitHub link now points at the fork (the user
+  agreed, 2026-11-30). The fork had GitHub Issues turned off (GitHub's
+  default for forks), so the App Store Support URL led nowhere; enabled
+  at the user's request on 2026-11-30 (the issues page now loads). The user
+  was advised to keep Donate (kknq's Ko-fi), no decision yet. Checked: Biome, tsc, ESLint, popup
+  tests pass; `npm run build` keeps kknq's page, `build:safari` ships the
+  Safari one, no new top-level `dist/` files. Still unknown whether the
+  page opens on its own after an App Store update in Safari.
 
 - Keyless YouTube autofind for Safari (2026-11-29, works in Safari,
   committed on `sync-upstream-3.4.0`). After kknq pointed out upstream never hits the Data API's
