@@ -37,11 +37,11 @@
   Checks: Biome, `tsc`, 2379 tests pass, `npm run build:safari` builds,
   no new top-level `dist/` files. ESLint shows only the two known errors
   on `main`. No iCloud ` 2.` copies were made this time.
-  Also on the branch, as its own `feat:` commit: a "📰 What's new" button
-  in the debug build's popup, beside "🛠️ Debug panel", that opens
+  Also on the branch: a "📰 What's new" button that opens
   `changelog.html` (path shared with the background's update listener in
   `src/shared/extension-pages.ts`). The user asked for it because the
-  changelog otherwise only opens on a version change.
+  changelog otherwise only opens on a version change. It started in the
+  debug row and moved to the footer for every build (entry below).
   Safari testing so far (local debug build, 2026-11-28):
   - Confirmed: track genres and release themes start switched off.
   - Release themes looked all greyscale on Nevertear (llwll). Not a
@@ -55,10 +55,10 @@
     covered by the user's 2026-11-30 saved-cases run on every service,
     where Spotify found them. Wishlist shuffle and artist issue ratings
     work (2026-11-30).
+  - The What's new button and the Safari changelog work (2026-11-30).
   - Not yet tested: the two moved settings surviving a reload (extensive
-    logging, track tags' load-on-demand), track genres when on, Tidal
-    link conversion (the user is testing it), and the
-    What's new button.
+    logging, track tags' load-on-demand), track genres when on, and Tidal
+    link conversion (the user said they'd test it; no result reported).
   - **Safari is currently set up to run the local build:** the App Store
     copy's appex was unregistered with `pluginkit -r` and the local
     `Debug-local` app registered. Switch back after testing with the
@@ -113,7 +113,9 @@
   on YouTube autofind. Safari currently runs the local non-debug build
   (switched 2026-11-30). Also finish the 3.4.0 "Not yet tested" list above, switch
   Safari back, merge the branch into `main`, and archive it. Optional:
-  report the Safari Export bug to kknq. The App Store description needs bullets for the new
+  report the Safari Export bug to kknq. At submission: bump
+  `MARKETING_VERSION` to 2.4 in Xcode before `npm run build:safari`, and
+  set the date in `safari/changelog.html`. The App Store description needs bullets for the new
   features in the next version's staged copy (the user hasn't said whether
   to start a v2.4 copy before v2.3 clears review). Also offered, not
   answered: archiving `autofind-unvoted-links`, now merged upstream.
@@ -147,8 +149,10 @@
   at the user's request on 2026-11-30 (the issues page now loads). The user
   was advised to keep Donate (kknq's Ko-fi), no decision yet. Checked: Biome, tsc, ESLint, popup
   tests pass; `npm run build` keeps kknq's page, `build:safari` ships the
-  Safari one, no new top-level `dist/` files. Still unknown whether the
-  page opens on its own after an App Store update in Safari.
+  Safari one, no new top-level `dist/` files. Local rebuilds open the
+  page on their own (version entry above); a real App Store update is
+  still unconfirmed. Rejected changelog designs are in
+  `docs/alternatives.md` ("Safari changelog versions").
 
 - Keyless YouTube autofind for Safari (2026-11-29, works in Safari,
   committed on `sync-upstream-3.4.0`). After kknq pointed out upstream never hits the Data API's

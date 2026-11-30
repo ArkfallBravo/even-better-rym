@@ -311,3 +311,24 @@ The popup's Export opens the log in a new tab in Safari (`popup/download-text.ts
 - **Copy to the clipboard** (not chosen). More likely to work in a popup, but the button would no longer do what its name says. Worth revisiting if the tab approach breaks.
 - **Route through the background's `download.ts` fallback** (not chosen). That injects a link into an RYM tab, and the popup may not have one open.
 - **Leave it to kknq** (not chosen as the only fix). Reporting it upstream is still optional.
+
+## Safari changelog versions (2026-11-30)
+
+kknq's `changelog.html` numbers versions 3.x, but the Safari app is 2.x.
+Chosen: a fork-maintained `safari/changelog.html` in kknq's fuller style
+(see `CLAUDE.md`). Not chosen:
+- **Generate the page from `whats-new.txt`.** One source for both, but the
+  user found the App Store notes too condensed to explain the changes, and
+  the file only holds the current version. Would come back if keeping two
+  write-ups per release becomes too much work.
+- **Keep kknq's page and add a "Safari 2.4 includes up to 3.4.1" line.**
+  Less work, but it still lists Chrome/Firefox-only items and misses
+  fork-only changes.
+- **Don't open the page on Safari at all**, relying on the App Store's
+  notes. Simplest, but there'd be no changelog in the extension.
+- **Number the Safari app to match upstream.** Ruled out: the fork's
+  releases don't line up one-to-one with kknq's, and fork-only changes need
+  their own numbers.
+- **Suggest a footer What's new button to kknq** instead of adding it in
+  the fork. Still possible as an upstream PR; the fork's button ships
+  either way.
