@@ -364,7 +364,7 @@ describe("App", () => {
 		expect(
 			links.map((link) => [link.textContent, link.getAttribute("href")]),
 		).toEqual([
-			["GitHub", "https://github.com/kknq/even-better-rym"],
+			["GitHub", "https://github.com/ArkfallBravo/even-better-rym"],
 			[
 				"RYM List",
 				"https://rateyourmusic.com/list/kknq/evenbetterrym-browser-extension/",
@@ -398,8 +398,7 @@ describe("App", () => {
 		});
 	});
 
-	test("opens the changelog from the what's new link in debug builds", async () => {
-		vi.stubEnv("VITE_DEBUG_TOOLS", "true");
+	test("opens the changelog from the what's new button", async () => {
 		await showApp();
 		await act(() => findButton("📰What's new").click());
 		expect(createTab).toHaveBeenCalledWith({

@@ -161,7 +161,7 @@ export function App() {
 			/>
 			<nav aria-label="External links" style={styles.externalLinks}>
 				<a
-					href="https://github.com/kknq/even-better-rym"
+					href="https://github.com/ArkfallBravo/even-better-rym"
 					target="_blank"
 					rel="noreferrer"
 					style={styles.externalLink}
@@ -189,6 +189,15 @@ export function App() {
 					<ExternalLinkIcon kind="kofi" />
 					Donate
 				</a>
+				<span aria-hidden="true">|</span>
+				<button
+					type="button"
+					onClick={() => openExtensionPage(changelogPagePath)}
+					style={styles.linkButton}
+				>
+					<span aria-hidden="true">📰</span>
+					What's new
+				</button>
 			</nav>
 			{hasDebugTools() && <DebugToolsLinks />}
 		</div>
@@ -201,19 +210,10 @@ function DebugToolsLinks() {
 			<button
 				type="button"
 				onClick={() => openExtensionPage(importCheckPagePath)}
-				style={styles.debugToolsLink}
+				style={styles.linkButton}
 			>
 				<span aria-hidden="true">🛠️</span>
 				Debug panel
-			</button>
-			<span aria-hidden="true">|</span>
-			<button
-				type="button"
-				onClick={() => openExtensionPage(changelogPagePath)}
-				style={styles.debugToolsLink}
-			>
-				<span aria-hidden="true">📰</span>
-				What's new
 			</button>
 		</nav>
 	);

@@ -52,7 +52,7 @@ export const styles = {
 		fontSize: 12,
 	} satisfies CSSProperties,
 
-	debugToolsLink: {
+	linkButton: {
 		display: "inline-flex",
 		alignItems: "center",
 		gap: 4,

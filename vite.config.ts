@@ -1,15 +1,31 @@
+import { copyFile } from "node:fs/promises";
 import path from "node:path";
 
 import preact from "@preact/preset-vite";
 import webExtension from "@samrum/vite-plugin-web-extension";
-import { defineConfig, loadEnv } from "vite";
+import { defineConfig, loadEnv, type Plugin } from "vite";
 import { getManifest } from "./src/manifest";
 import { importCheckPagePath } from "./src/shared/debug-tools";
+
+// Replaces upstream's changelog page with the Safari app's, keeping its file name.
+function safariChangelog(): Plugin {
+	return {
+		name: "safari-changelog",
+		apply: "build",
+		async writeBundle({ dir }) {
+			await copyFile(
+				path.resolve(__dirname, "safari/changelog.html"),
+				path.resolve(dir ?? "dist", "changelog.html"),
+			);
+		},
+	};
+}
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode, command }) => {
 	const env = loadEnv(mode, process.cwd(), "");
 	const debugToolsEnabled = env.VITE_DEBUG_TOOLS === "true";
+	const isSafariBuild = env.SAFARI_BUILD === "true";
 	const manifest = getManifest(
 		Number(env.MANIFEST_VERSION) || 3,
 		env.EXTENSION_DISPLAY_NAME || undefined,
@@ -35,6 +51,7 @@ export default defineConfig(({ mode, command }) => {
 		},
 		plugins: [
 			preact(),
+			...(isSafariBuild ? [safariChangelog()] : []),
 			webExtension({
 				manifest,
 				additionalInputs: {
