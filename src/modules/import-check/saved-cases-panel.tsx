@@ -139,13 +139,8 @@ async function runCase(
 	setResults: (update: (previous: CaseResults) => CaseResults) => void,
 ): Promise<void> {
 	const label = getCaseLabel(autofindCase);
-	const { artist, artistAlias, title, releaseType } = autofindCase;
-	const metadata = {
-		artist,
-		...(artistAlias ? { artistAlias } : {}),
-		title,
-		releaseType,
-	};
+	// Searched without the expected links, which would change the cache key.
+	const { expected: _expected, ...metadata } = autofindCase;
 	await runChecks(
 		services,
 		(service) => service.id,

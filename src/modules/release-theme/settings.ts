@@ -8,8 +8,10 @@
 //
 // ----------------------------------------------------------------------- //
 
-// Loaded on demand: stored-settings pulls in webextension-polyfill, which throws in vitest.
-const loadStoredSettings = () => import("~/shared/utils/stored-settings");
+import {
+	getStoredSetting,
+	setStoredSetting,
+} from "~/shared/utils/stored-settings";
 
 export type ReleaseBackgroundMode = "original" | "gradient" | "solid";
 
@@ -22,7 +24,6 @@ export const isReleaseBackgroundMode = (
 
 // Returns the saved background mode, defaulting to a gradient.
 export async function getBackgroundMode(): Promise<ReleaseBackgroundMode> {
-	const { getStoredSetting } = await loadStoredSettings();
 	const storedMode = await getStoredSetting<unknown>(backgroundModeKey);
 	if (isReleaseBackgroundMode(storedMode)) return storedMode;
 	return "gradient";
@@ -32,6 +33,5 @@ export async function getBackgroundMode(): Promise<ReleaseBackgroundMode> {
 export async function setBackgroundMode(
 	mode: ReleaseBackgroundMode,
 ): Promise<void> {
-	const { setStoredSetting } = await loadStoredSettings();
 	await setStoredSetting(backgroundModeKey, mode);
 }

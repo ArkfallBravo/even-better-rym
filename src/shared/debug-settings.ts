@@ -8,20 +8,17 @@
 //
 // ----------------------------------------------------------------------- //
 
-export const extensiveLoggingKey = "extensiveLogging";
+import { getStoredSetting, setStoredSetting } from "./utils/stored-settings";
 
-// Loaded on demand: stored-settings pulls in webextension-polyfill, which throws in vitest.
-const loadStoredSettings = () => import("./utils/stored-settings");
+export const extensiveLoggingKey = "extensiveLogging";
 
 // Returns whether extensive logging is on, throwing if it can't be read.
 export const getExtensiveLogging = async (): Promise<boolean> => {
-	const { getStoredSetting } = await loadStoredSettings();
 	return (await getStoredSetting<boolean>(extensiveLoggingKey)) === true;
 };
 
 // Saves whether extensive logging is on.
 export const setExtensiveLogging = async (enabled: boolean): Promise<void> => {
-	const { setStoredSetting } = await loadStoredSettings();
 	await setStoredSetting(extensiveLoggingKey, enabled);
 };
 

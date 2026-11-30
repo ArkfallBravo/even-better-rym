@@ -8,22 +8,18 @@
 //
 // ----------------------------------------------------------------------- //
 
-import browser from "webextension-polyfill";
-
 import { fetch } from "~/shared/utils/fetch";
 import type {
 	YouTubeResultsPageRequest,
 	YouTubeResultsPageResponse,
 } from "~/shared/utils/messaging";
 import { sendBackgroundMessage } from "~/shared/utils/messaging";
-
-// Checks whether the extension is running in Safari.
-const isSafari = (): boolean =>
-	browser.runtime.getURL("").startsWith("safari-web-extension://");
+import { isSafariExtension } from "~/shared/utils/platform";
 
 // Returns the HTML of YouTube's search results page for a query.
 export async function fetchResultsPage(query: string): Promise<string> {
-	if (!isSafari()) {
+	// Safari sends Sec-Fetch-Site: cross-site, which YouTube answers with no results.
+	if (!isSafariExtension()) {
 		return fetch({
 			url: "https://youtube.com/results",
 			urlParameters: { search_query: query },

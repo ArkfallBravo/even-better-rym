@@ -25,6 +25,7 @@ import type {
 	SpotifySearchRequest,
 	SpotifySearchResponse,
 } from "~/shared/utils/messaging";
+import { isSafariExtension } from "~/shared/utils/platform";
 import { createSerialQueue } from "~/shared/utils/serial-queue";
 import * as storage from "~/shared/utils/storage";
 import { isExtensiveLoggingEnabled } from "./debug-settings";
@@ -81,10 +82,6 @@ const saveFailure = async (
 	}
 };
 
-// Checks whether this is Safari, which refuses the hidden Spotify frame (frame-ancestors).
-const isSafariExtension = (): boolean =>
-	browser.runtime.getURL("").startsWith("safari-web-extension://");
-
 type NetworkDiagnostics = ReturnType<typeof spotifyNetworkDiagnostics>;
 
 // Searches Spotify's hidden search page, adding its network requests to errors.
@@ -107,7 +104,8 @@ const searchSpotifyPage = async (
 	};
 };
 
-// Searches Spotify through the Web API on Safari, else through the hidden search page.
+// Searches Spotify through the Web API on Safari, which refuses the hidden
+// search page (frame-ancestors), else through that page.
 const searchSpotify = (
 	data: SpotifySearchRequest["data"],
 	network: NetworkDiagnostics,

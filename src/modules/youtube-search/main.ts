@@ -10,6 +10,8 @@
 
 import browser from "webextension-polyfill";
 
+import { parseError } from "~/shared/utils/error";
+
 import { type FrameReply, type FrameTask, parseFrameTask } from "./messages";
 
 // YouTube returns no results to requests Safari marks as cross-site, so the
@@ -24,20 +26,27 @@ if (task) {
 // Fetches the results page for the task and posts it back to the extension.
 async function replyWithResultsPage({ id, query }: FrameTask): Promise<void> {
 	const extensionOrigin = browser.runtime.getURL("").replace(/\/$/, "");
-	let reply: FrameReply = { type: "ebr-youtube-result", id };
+	const reply: FrameReply = {
+		type: "ebr-youtube-result",
+		id,
+		...(await fetchResultsHtml(query)),
+	};
+	window.parent.postMessage(reply, extensionOrigin);
+}
+
+// Returns the HTML of YouTube's results page for a query, or why it failed.
+async function fetchResultsHtml(
+	query: string,
+): Promise<Pick<FrameReply, "html" | "error">> {
 	try {
 		const url = `/results?${new URLSearchParams({ search_query: query })}`;
 		// Keep YouTube's cookies: after a few cookieless searches YouTube
 		// answers with a cookie-setting redirect loop ("Load failed").
 		const response = await fetch(url, { credentials: "include" });
-		reply = response.ok
-			? { ...reply, html: await response.text() }
-			: { ...reply, error: `HTTP ${response.status}` };
+		return response.ok
+			? { html: await response.text() }
+			: { error: `HTTP ${response.status}` };
 	} catch (error: unknown) {
-		reply = {
-			...reply,
-			error: error instanceof Error ? error.message : String(error),
-		};
+		return { error: parseError(error).message };
 	}
-	window.parent.postMessage(reply, extensionOrigin);
 }

@@ -332,3 +332,25 @@ Chosen: a fork-maintained `safari/changelog.html` in kknq's fuller style
 - **Suggest a footer What's new button to kknq** instead of adding it in
   the fork. Still possible as an upstream PR; the fork's button ships
   either way.
+
+## Simplify pass findings not applied (2026-11-30)
+
+These came from the pre-2.4 `/simplify` review.
+
+- **Read the extensive-logging flag once per Spotify search.**
+  - Why not: `background/spotify-search.ts` reads it again after the search. kknq's test "stops saving when logging is disabled while a search is running" relies on that second read.
+  - What would bring it back: upstream dropping that behaviour.
+- **Post only `ytInitialData` (or the first video id) from the YouTube frame**, instead of the whole results page, which is copied through two message hops.
+  - Why not: it changes the frame protocol, and the cost was never measured.
+  - What would bring it back: YouTube autofind proving slow in Safari.
+- **One shared hidden-frame helper** covering the frame, id, timeout and cleanup in `tidal-credits/hidden-credits.ts`, `spotify-search/hidden-search.ts` and `background/youtube-results-page.ts`.
+  - Why not: a moderate refactor of existing code.
+  - What would bring it back: a fix needed in one of the three (for example, YouTube lacks Tidal's `frame.onerror`), or a fourth frame.
+- **Apply the "Various Artists" query rule once**, in a `search-matching` wrapper, instead of each service calling `getAlbumSearchQuery`.
+  - Why not: YouTube's `search.ts` is upstream's and sends the raw `artist title`, so this would change its query.
+  - What would bring it back: a VA miss on YouTube, or another service forgetting the rule.
+- **A compile-time Safari flag** (`import.meta.env` from `SAFARI_BUILD`) instead of the runtime `isSafariExtension()`. It would also gate the manifest's `youtube-search` entry, so Chrome and Firefox builds drop the Safari-only paths.
+  - What would bring it back: more Safari-only code paths.
+- **Merge the two `isExtensiveLoggingEnabled` functions** (shared and background) through a shared `readOrOff` helper.
+  - Why not: they read through different channels (the background can't message itself), and only their six-line try/catch is the same.
+  - What would bring it back: the background needing more settings, in which case build a background `getStoredSetting` instead.

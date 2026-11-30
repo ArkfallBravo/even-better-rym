@@ -107,10 +107,21 @@
     Spotify logs to export"). Unknown whether the user had clicked Clear
     or the relaunch reset `storage.local`; the user hasn't said.
   These are new features, so the next App Store version is a feature bump.
-  Next: a `/simplify` pass before release (agreed 2026-11-30; nothing
-  simplified since `2080d45` on 2026-11-14, and the scope now includes
-  merge-conflict edits), then a Safari retest with the most attention
-  on YouTube autofind. Safari currently runs the local non-debug build
+  The `/simplify` pass ran on 2026-11-30 (scope: everything since
+  `2080d45`, merge edits included). The user tested it in the debug
+  build (saved cases green, settings survive a reload):
+  - One shared `isSafariExtension()` in `shared/utils/platform.ts`.
+  - Static `stored-settings` imports in `shared/debug-settings.ts`,
+    `track-tags/settings.ts` and `release-theme/settings.ts`. The lazy
+    `import()` turned out not to be needed there (the suite passes
+    without it).
+  - The YouTube frame reply is now built by a returning helper.
+  - `runCase` drops `expected` with a rest spread.
+
+  Findings not applied are in `docs/alternatives.md` ("Simplify pass
+  findings not applied").
+
+  Then a Safari retest with the most attention on YouTube autofind. Safari currently runs the local non-debug build
   (switched 2026-11-30). Also finish the 3.4.0 "Not yet tested" list above, switch
   Safari back, merge the branch into `main`, and archive it. Optional:
   report the Safari Export bug to kknq. At submission: bump
