@@ -303,3 +303,11 @@ saturated segment instead would fix that. It's upstream's design, so it
 would be a suggestion or PR to kknq, not a fork change. Worth raising if
 coloured covers theme correctly and grey ones keep looking broken.
 
+
+## Exporting Spotify logs from the Safari popup (2026-11-30)
+
+The popup's Export opens the log in a new tab in Safari (`popup/download-text.ts`); the user chose to ship that.
+- **Blob link** (tried, failed). `URL.createObjectURL` plus `<a download>` opened a tab showing "WebKitBlobResource error 1", most likely because the popup had closed and freed the blob (inferred). Would come back if Safari keeps popups open while a download starts.
+- **Copy to the clipboard** (not chosen). More likely to work in a popup, but the button would no longer do what its name says. Worth revisiting if the tab approach breaks.
+- **Route through the background's `download.ts` fallback** (not chosen). That injects a link into an RYM tab, and the popup may not have one open.
+- **Leave it to kknq** (not chosen as the only fix). Reporting it upstream is still optional.

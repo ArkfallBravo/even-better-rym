@@ -68,8 +68,9 @@
     `com.EvenBetterRYM.debug`) so Safari lists it as a separate extension
     and no swapping is needed; its settings would start empty, since
     native settings are keyed by bundle id.
-  Upstream v3.4.1 (`5058eb0`) merged into the branch on 2026-11-29,
-  **staged but not committed, pending Safari testing**. It's more than
+  Upstream v3.4.1 (`5058eb0`) merged into the branch on 2026-11-29 and
+  committed after the user's Safari testing (`53e265e`; the Export fix
+  below is `a1813c9`). It's more than
   fixes: a release-theme background mode (original / gradient / solid),
   track tags' genres/descriptors/both choice, discography progress's
   "exclude hidden releases", discography filters moved to
@@ -104,8 +105,10 @@
     Spotify logs to export"). Unknown whether the user had clicked Clear
     or the relaunch reset `storage.local`; the user hasn't said.
   These are new features, so the next App Store version is a feature bump.
-  Next: finish testing, commit the merge, switch Safari back, merge the
-  branch into `main`, and archive it. The App Store description needs bullets for the new
+  Next: confirm with the user whether "everything worked" also covered the
+  3.4.0 "Not yet tested" list above (asked 2026-11-30, unanswered), switch
+  Safari back, merge the branch into `main`, and archive it. Optional:
+  report the Safari Export bug to kknq. The App Store description needs bullets for the new
   features in the next version's staged copy (the user hasn't said whether
   to start a v2.4 copy before v2.3 clears review). Also offered, not
   answered: archiving `autofind-unvoted-links`, now merged upstream.

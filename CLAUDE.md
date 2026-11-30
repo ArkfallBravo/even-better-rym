@@ -45,6 +45,8 @@ The Safari native app (`EvenBetterRYM/EvenBetterRYM.xcodeproj`) does **not** hav
 
 V2 (Safari) uses a persistent-page background (`background.scripts` + `persistent: false` — Safari on iOS/iPadOS requires `persistent: false` whenever `background.page`/`scripts` is used instead of `service_worker`, or App Store validation fails). V3 uses `background.service_worker`.
 
+Safari has no `browser.downloads`. The background's `download.ts` falls back to clicking a link injected into the RYM tab; the popup's `popup/download-text.ts` clicks a `data:` link, which Safari opens as a new tab instead of downloading (a blob link failed there with WebKitBlobResource error 1, seen 2026-11-30). Route any new upstream `browser.downloads` call through one of these.
+
 Safari-specific native settings persistence: content scripts/popup talk to the background script via `browser.runtime.sendMessage` (see `src/shared/utils/messaging.ts`), and the background script (`src/modules/background/index.ts`) proxies feature-toggle settings through `browser.runtime.sendNativeMessage` to `SafariWebExtensionHandler.swift` (`EvenBetterRYM/Shared (Extension)/`), which persists them via native `UserDefaults` rather than `storage.local` — this was a deliberate change (see `native-settings.ts`) so settings survive Safari's "clear web history" action, which wipes extension storage but not native UserDefaults.
 
 ### Rebuilding for Safari without opening the Xcode GUI
