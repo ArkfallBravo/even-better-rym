@@ -41,7 +41,7 @@ import { discogsSearch } from "./discogs-search";
 import { download } from "./download";
 import { backgroundFetch } from "./fetch";
 import { script } from "./script";
-import { spotifySearch } from "./spotify-search";
+import { clearSpotifySearchFailures, spotifySearch } from "./spotify-search";
 import { tidalCredits } from "./tidal-credits";
 import { wikipediaSearch } from "./wikipedia-search";
 import { youtubeResultsPage } from "./youtube-results-page";
@@ -113,6 +113,12 @@ const setSetting = async (key: PageKey, value: boolean): Promise<void> => {
 };
 
 void ensureSettings();
+
+const isClearSpotifyLogsMessage = (message: unknown): boolean =>
+	typeof message === "object" &&
+	message !== null &&
+	"type" in message &&
+	message.type === "clearSpotifySearchFailures";
 
 browser.runtime.onInstalled.addListener((details) => {
 	if (details.reason !== "update") return;
@@ -198,6 +204,15 @@ const getJsonSettingSetResponse = async (
 };
 
 browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
+	if (isClearSpotifyLogsMessage(message) && sender.id === browser.runtime.id) {
+		return clearSpotifySearchFailures().then(
+			() => ({ ok: true }),
+			(error: unknown) => {
+				console.error("EvenBetterRYM: could not clear Spotify logs", error);
+				return { ok: false };
+			},
+		);
+	}
 	// storageSet/settingsGetAll/settingsSet/jsonSettingGet/jsonSettingSet have
 	// no associated tab (e.g. sent from the popup), so they're handled before
 	// the tab-scoped messages below. Each has a .catch fallback: without one,

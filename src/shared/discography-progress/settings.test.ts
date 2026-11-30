@@ -1,10 +1,13 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import * as storedSettings from "~/shared/utils/stored-settings";
 import {
+	getExcludeHiddenReleases,
 	getHideZeroCoverage,
 	getSelectedTypes,
+	setExcludeHiddenReleases,
 	setHideZeroCoverage,
 	setSelectedTypes,
+	watchExcludeHiddenReleases,
 	watchHideZeroCoverage,
 	watchSelectedTypes,
 } from "./settings";
@@ -104,6 +107,36 @@ test("persists choices across artists", async () => {
 		"discography-progress.types",
 		["s", "l"],
 	);
+});
+
+test("excludes hidden releases from progress only when enabled", async () => {
+	expect(await getExcludeHiddenReleases()).toBe(false);
+	await setExcludeHiddenReleases(true);
+	expect(storedSettings.setStoredSetting).toHaveBeenCalledWith(
+		"discography-progress.exclude-hidden-releases",
+		true,
+	);
+	vi.mocked(storedSettings.getStoredSetting).mockResolvedValueOnce(true);
+	expect(await getExcludeHiddenReleases()).toBe(true);
+	await setExcludeHiddenReleases(false);
+	expect(storedSettings.setStoredSetting).toHaveBeenLastCalledWith(
+		"discography-progress.exclude-hidden-releases",
+		false,
+	);
+});
+
+test("watches changes to excluding hidden releases", () => {
+	const changed = vi.fn();
+	const stop = vi.fn();
+	vi.mocked(storedSettings.subscribeToStoredSetting).mockReturnValue(stop);
+	expect(watchExcludeHiddenReleases(changed)).toBe(stop);
+	const [key, listener] = vi.mocked(storedSettings.subscribeToStoredSetting)
+		.mock.calls[0];
+	expect(key).toBe("discography-progress.exclude-hidden-releases");
+	listener(true);
+	expect(changed).toHaveBeenCalledWith(true);
+	listener(undefined);
+	expect(changed).toHaveBeenLastCalledWith(false);
 });
 
 test("preserves saved mixtape and DJ mix choices", async () => {

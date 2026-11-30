@@ -16,6 +16,11 @@ import {
 	type SearchDiagnostic,
 	type SearchResult,
 } from "~/modules/spotify-search/messages";
+import {
+	clearSpotifyFailures,
+	getSpotifyFailures,
+	spotifyFailuresKey,
+} from "~/shared/spotify-diagnostics";
 import type {
 	SpotifySearchRequest,
 	SpotifySearchResponse,
@@ -37,6 +42,10 @@ type SearchFailure = {
 };
 
 const saveQueue = createSerialQueue();
+
+export const clearSpotifySearchFailures = (): Promise<void> =>
+	saveQueue(clearSpotifyFailures);
+
 const saveFailure = async (
 	requestId: string,
 	result: SearchResult,
@@ -61,12 +70,8 @@ const saveFailure = async (
 	try {
 		await saveQueue(async () => {
 			if (!(await isExtensiveLoggingEnabled())) return;
-			const history =
-				(await storage.get<SearchFailure[]>("spotifySearchFailures")) ?? [];
-			await storage.set(
-				"spotifySearchFailures",
-				[...history, failure].slice(-20),
-			);
+			const history = await getSpotifyFailures();
+			await storage.set(spotifyFailuresKey, [...history, failure].slice(-20));
 		});
 	} catch (error) {
 		console.error("[EvenBetterRYM Spotify] failed to save diagnostics", {
