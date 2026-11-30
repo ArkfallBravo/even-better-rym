@@ -6,6 +6,7 @@ import {
 } from "~/shared/debug-settings";
 import { getSpotifyFailures } from "~/shared/spotify-diagnostics";
 import { Toggle } from "./app";
+import { downloadText } from "./download-text";
 import { styles } from "./styles";
 
 export function DebugOptions() {
@@ -57,10 +58,7 @@ export function DebugOptions() {
 				return;
 			}
 			const text = `${JSON.stringify(failures, null, 2)}\n`;
-			await browser.downloads.download({
-				url: `data:text/plain;charset=utf-8,${encodeURIComponent(text)}`,
-				filename: "even-better-rym-spotify-logs.txt",
-			});
+			await downloadText(text, "even-better-rym-spotify-logs.txt");
 			setLogStatus("Spotify log download started.");
 		} catch (error) {
 			console.error("EvenBetterRYM: could not export Spotify logs", error);

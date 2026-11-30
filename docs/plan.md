@@ -68,10 +68,44 @@
     `com.EvenBetterRYM.debug`) so Safari lists it as a separate extension
     and no swapping is needed; its settings would start empty, since
     native settings are keyed by bundle id.
-  Next: merge upstream v3.4.1 (`5058eb0`, fetched 2026-11-29; fixes only,
-  and it doesn't touch the YouTube, manifest or messaging files), finish
-  testing, switch Safari back, merge the branch into `main`, and archive
-  it. The App Store description needs bullets for the new
+  Upstream v3.4.1 (`5058eb0`) merged into the branch on 2026-11-29,
+  **staged but not committed, pending Safari testing**. It's more than
+  fixes: a release-theme background mode (original / gradient / solid),
+  track tags' genres/descriptors/both choice, discography progress's
+  "exclude hidden releases", discography filters moved to
+  `src/shared/discography-filters/` (with `getFilters` and
+  `releases.ts`), Deezer/Tidal/search-matching fixes, and Export / Clear
+  Spotify logs buttons in the popup's debug section
+  (`shared/spotify-diagnostics.ts`). Resolutions:
+  - The four new settings moved from `storage` onto `stored-settings`
+    (release theme and track tags through a dynamic import, like the
+    existing track-tags setting). The shared discography-filters file got
+    the fork's `stored-settings` version plus upstream's `getFilters`; the
+    module's `settings.ts` is upstream's re-export. Upstream's two new
+    exclude-hidden-releases tests were rewritten for the `stored-settings`
+    mock.
+  - Background: upstream's `clearSpotifySearchFailures` check sits at the
+    top of the fork's listener. Spotify failure logs stay in `storage`,
+    since they're diagnostics, not settings.
+  - Checks: Biome, `tsc`, ESLint on the changed files, 2461 tests,
+    `build:safari` (no new top-level `dist/` files), debug app built.
+  - "Export Spotify logs" called `browser.downloads.download`, which
+    Safari doesn't have, so it showed "Could not export Spotify logs"
+    (confirmed in Safari, 2026-11-29). Fix, at the user's request:
+    `popup/download-text.ts` falls back to clicking a `data:` link with
+    `download` set. Safari ignores `download` there and opens the log in
+    a new tab, which can be saved with ⌘S; the user chose to ship it that
+    way (2026-11-30). A blob link was tried and failed (the tab showed
+    WebKitBlobResource error 1). The popup still says "Spotify log
+    download started.". Not yet raised with kknq.
+  - Safari-tested 2026-11-29/30: the user reported everything in the
+    v3.4.1 list working except Export, now fixed as above. Unexplained:
+    after one rebuild and relaunch, a saved Spotify log was gone ("No
+    Spotify logs to export"). Unknown whether the user had clicked Clear
+    or the relaunch reset `storage.local`; the user hasn't said.
+  These are new features, so the next App Store version is a feature bump.
+  Next: finish testing, commit the merge, switch Safari back, merge the
+  branch into `main`, and archive it. The App Store description needs bullets for the new
   features in the next version's staged copy (the user hasn't said whether
   to start a v2.4 copy before v2.3 clears review). Also offered, not
   answered: archiving `autofind-unvoted-links`, now merged upstream.
