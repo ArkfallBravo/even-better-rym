@@ -118,6 +118,16 @@
   to start a v2.4 copy before v2.3 clears review). Also offered, not
   answered: archiving `autofind-unvoted-links`, now merged upstream.
 
+- Safari manifest version from Xcode (2026-11-30, committed as `9727b1b`
+  on `sync-upstream-3.4.0`). Safari builds report the macOS
+  `MARKETING_VERSION` (2.3 today) instead of kknq's 3.4.1; details in
+  `CLAUDE.md`. Tested in Safari with local rebuilds: the update tab opened
+  going from 3.4.1 to 3.5 and from 3.5 down to 2.3, so the App Store's
+  3.3.0 to 2.4 drop should still show the page (a local rebuild, not an
+  App Store update). Safari opens the tab when it notices the new bundle,
+  before any relaunch; the earlier "no tab" runs quit Safari right after
+  and lost it.
+
 - Safari changelog and footer What's new button (2026-11-30, committed
   as `241414d` on `sync-upstream-3.4.0`; the user tested the release
   build in Safari and everything looked good). Upstream's
