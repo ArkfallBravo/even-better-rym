@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { copyFile } from "node:fs/promises";
 import path from "node:path";
 
@@ -5,6 +6,7 @@ import preact from "@preact/preset-vite";
 import webExtension from "@samrum/vite-plugin-web-extension";
 import { defineConfig, loadEnv, type Plugin } from "vite";
 import { getManifest } from "./src/manifest";
+import { readSafariAppVersion } from "./src/safari-app-version";
 import { importCheckPagePath } from "./src/shared/debug-tools";
 
 // Replaces upstream's changelog page with the Safari app's, keeping its file name.
@@ -30,6 +32,18 @@ export default defineConfig(({ mode, command }) => {
 		Number(env.MANIFEST_VERSION) || 3,
 		env.EXTENSION_DISPLAY_NAME || undefined,
 	);
+	if (isSafariBuild) {
+		// Safari reports the App Store version, not upstream's.
+		manifest.version = readSafariAppVersion(
+			readFileSync(
+				path.resolve(
+					__dirname,
+					"EvenBetterRYM/EvenBetterRYM.xcodeproj/project.pbxproj",
+				),
+				"utf8",
+			),
+		);
+	}
 	if (command === "serve") {
 		// The HMR loader uses extension APIs unavailable in the page world.
 		manifest.content_scripts = manifest.content_scripts?.filter(
