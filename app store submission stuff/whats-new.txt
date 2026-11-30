@@ -1,19 +1,21 @@
-Changed: EvenBetterRYM now looks for its own streaming link only when RYM's links for a service are voted down in your country. If it can't find one, it shows the not-found icon. You can turn this off in the extension popup.
+New: Track genres and descriptors (beta). See track tags on release and song pages. It's off by default, so turn it on in the extension popup to try it.
 
-New: Discography filters. Hide soundtracks, remixes and archival releases on artist pages.
+New: Cover-based release themes (beta). Color release pages from their cover art, with the cover itself, a gradient or a solid color as the background. Also off by default.
 
-New: Artist pages link to the artist's all-time top albums, EPs, mixtapes and DJ mixes.
+New: Shuffle your wishlist from its collection page or your profile.
 
-New: A Discogs button on release pages opens the matching issue on Discogs, or its master page if the issue isn't found.
+New: When you've cataloged several issues of a release, artist pages show your first rated issue and the average of your ratings.
 
-New: Click the Album ID on a release page to copy it.
+New: The changelog opens after each update, and the What's new button in the extension popup reopens it.
 
-Improved: The reference links on release pages have a new design.
+Improved: More accurate streaming suggestions for collaborations, various-artists releases, artist aliases, soundtracks, special editions and "Vol." titles.
 
-Improved: Wikipedia search tries other languages when no English article matches.
+Improved: YouTube suggestions no longer stop working when a daily search limit shared by every user runs out. They need youtube.com allowed for EvenBetterRYM in Safari's website settings.
 
-Improved: Your followers list shows which followers you follow back.
+Improved: Discography progress can leave out releases hidden by the discography filters.
 
-Improved: Suggested credits are listed in the order they first appear.
+Improved: Imports follow RYM's text formatting more closely, suggested credits are more careful with anonymous artists and reissues, and new Tidal album links are converted to a format RYM accepts when submitting media links.
 
-Fixed: Streaming searches for titles with non-Latin characters, the artist timeline's scaling, titles with several slashes in a row, and the Discogs image carousel on releases without cover art.
+Improved: Loading all release comments shows its progress.
+
+Fixed: Discogs country names, credits-only imports, Tidal, Bandcamp and Metal Archives imports, artist show maps, Hide Ratings with multiple cataloged issues, collection controls, descriptor chart links and the release ID's position.
