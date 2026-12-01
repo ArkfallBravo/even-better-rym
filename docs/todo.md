@@ -17,7 +17,8 @@
   in `import-check/autofind-cases.ts` (status in `plan.md`). Left:
   - Confirm on RYM the cases marked unconfirmed there: King Dude & Chelsea
     Wolfe's title and type, Ryuichi Sakamoto's artist vs alias, NØ MAN –
-    Café / Déjà Vu's type, DJ Sharpnel's title punctuation, and whether MJ
+    Café / Déjà Vu's type, DJ Sharpnel's title punctuation, Devil May Cry
+    5's full title (taken from its URL), and whether MJ
     Lenderman – Separate Ways and DIIV – ZIRP! exist (YouTube "found" a
     video for both, which proves nothing, since it returns its top hit).
   - Run every service, have the user check each result by hand, and fill
@@ -328,3 +329,11 @@
 - Decide whether the toolbar icon should apply the `discographyOrder` rule
   (on only with a custom section order). The background resolves it with
   `resolvePageEnabled(settingsCache, key)`, which defaults it to on.
+
+- Track genres/descriptors (`track-tags`, upstream code) don't work on one
+  release: rateyourmusic.com/release/album/various-artists/devil-may-cry-5/
+  (reported 2026-12-01; it works on other releases). What goes wrong (no
+  tags, or an error in the status line) wasn't recorded. Not investigated
+  yet. Get the status text and the console error first. Since
+  `track-tags` is kknq's code, ask before changing it; it may belong
+  upstream. It's also in the saved autofind cases.

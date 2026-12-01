@@ -190,6 +190,14 @@ export const AUTOFIND_CASES: AutofindCase[] = [
 		releaseType: "album",
 		expected: {},
 	},
+	{
+		// rateyourmusic.com/release/album/various-artists/devil-may-cry-5/
+		// Title taken from the URL; RYM may show a longer one.
+		artist: "Various Artists",
+		title: "Devil May Cry 5",
+		releaseType: "album",
+		expected: {},
+	},
 ];
 
 // Returns the label a case is shown and keyed under.
