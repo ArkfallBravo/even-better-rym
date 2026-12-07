@@ -40,7 +40,9 @@ export const AUTOFIND_CASES: AutofindCase[] = [
 				"https://music.apple.com/ca/album/the-world-of-monnom-black/1445493902",
 			bandcamp:
 				"https://monnomblack.bandcamp.com/album/the-world-of-monnom-black",
-			qobuz: "https://open.qobuz.com/album/wz5fvooarvnaa",
+			qobuz: "https://open.qobuz.com/album/p5kye3lyfkv3b",
+			soundcloud:
+				"https://soundcloud.com/monnom-black/sets/the-world-of-monnom-black",
 			spotify: "https://open.spotify.com/album/5Y7uhVhOPytsv5WxwzzUah",
 		},
 	},
@@ -197,6 +199,17 @@ export const AUTOFIND_CASES: AutofindCase[] = [
 		title: "Devil May Cry 5",
 		releaseType: "album",
 		expected: {},
+	},
+	{
+		// Artist and title from the Apple Music page; RYM's spelling unconfirmed.
+		// Apple Music autofind misses every release by this artist (user, 2026-12-07).
+		artist: "Vertigoaway",
+		title: "Wavelength of My Energy",
+		releaseType: "album",
+		expected: {
+			applemusic:
+				"https://music.apple.com/us/album/wavelength-of-my-energy/1753710351",
+		},
 	},
 ];
 

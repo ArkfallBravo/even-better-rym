@@ -4,6 +4,7 @@ import { RESOLVABLES } from "~/shared/services";
 import { fold } from "~/shared/utils/one-shot";
 
 import { type CheckResults, runChecks } from "./check-runner";
+import { DISCOGS_IMPORT_URL } from "./discogs-check";
 import { recallInput, rememberInput } from "./remembered-input";
 
 const DEFAULT_URLS: Record<string, string> = {
@@ -12,13 +13,12 @@ const DEFAULT_URLS: Record<string, string> = {
 	Bandcamp: "https://monnomblack.bandcamp.com/album/the-world-of-monnom-black",
 	Beatport:
 		"https://www.beatport.com/release/isarnian-bloodlines-d_b-counterfuture-hi-shock/4255009",
-	Discogs:
-		"https://www.discogs.com/master/1537555-Various-Artists-The-World-Of-Monnom-Black?srsltid=AfmBOoqjtXH5Zo59uIDBc5UoNflH_FzUyXm4oE1Tgbv8H5-GbVh9yEcA",
+	Discogs: DISCOGS_IMPORT_URL,
 	LiveMixtapes: "https://livemixtapes.com/mixtape/mgm-lett-uncursed",
 	Melon: "https://www.melon.com/album/detail.htm?albumId=13968146",
-	Qobuz: "https://open.qobuz.com/album/wz5fvooarvnaa",
+	Qobuz: "https://open.qobuz.com/album/p5kye3lyfkv3b",
 	Soundcloud:
-		"https://soundcloud.com/monnom-black/sets/the-world-of-monnom-black-iii",
+		"https://soundcloud.com/monnom-black/sets/the-world-of-monnom-black",
 	Spotify: "https://open.spotify.com/album/5Y7uhVhOPytsv5WxwzzUah",
 	YouTube: "https://www.youtube.com/watch?v=uv4hl-Q6O9Q",
 };
