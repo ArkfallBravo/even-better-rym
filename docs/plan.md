@@ -1,19 +1,134 @@
 # Plan / open work
 
-- v2.4 follow-ups (submitted 2026-11-30; the full writeup is in
-  `docs/archive/app-store-v2.4-submission-2026-11.md`).
-  - When 2.4 is live, check that the App Store update opens the
-    changelog tab. That's the first real 3.3.0-to-2.4 drop; local
-    rebuilds always opened it.
-  - Safari runs the App Store copy again. After the v2.4 archive, only
-    `/Applications` is registered (the archive's stale registration was
-    removed again). It stays 2.3 until 2.4 is approved.
+- Upstream sync to v3.4.2 for App Store v2.5 (started 2026-12-07), on
+  branch `sync-upstream-3.4.2` from `main` `91f9a70`, merging
+  `upstream/main` `e72f89c`. Committed 2026-12-07 after the user's Safari
+  testing passed: merge `7a38c79` (the footer rows went into it as part
+  of resolving the popup conflict), Discogs panel `9bae1fc`, test links
+  `f49085d`, then the docs; the Xcode repo's Debug bundle ID is committed
+  there. Not pushed, not merged into `main`. Brings in the chart date
+  filter (`chart-date-filter`), suggested rating from the track average
+  (`track-rating-average`, default off), a track-tags hiding button,
+  import-control tweaks, a Disclosures popup view, Hide Ratings now off by
+  default, and Discogs/Deezer/Qobuz/Tidal/suggested-link fixes.
+  Resolutions:
+  - `page-settings.ts`: kept the fork's version. `hideRatings` and
+    `trackRatingAverage` went into `page-enabled.ts`'s `defaultPageEnabled`
+    as `false`. Upstream's two new tests were rewritten for the fork's
+    `toggles` mock; its obsolete-switch tests stay dropped, as before.
+  - Spotify auth: upstream now validates the credentials inside
+    `requestToken`. The background's Web API path needs the request itself,
+    so `tokenRequest` became `getTokenRequest()`, which validates and
+    returns it; `requestToken` calls it.
+  - Popup footer: upstream's `<footer>` with the link group, then the
+    fork's 📰 What's new, then upstream's Disclosures. GitHub stays the
+    fork's. On one line it didn't fit in Safari's popup (user,
+    2026-12-07), so the footer is now a column of rows (user's design):
+    outside links (GitHub | RYM List | Donate), then extension pages
+    (What's new | Disclosures), then the debug row, always last and inside
+    the footer. Tested in `popup/app.test.tsx`; fits in Safari (user,
+    2026-12-07).
+  - Stream-links placement: `stream-links/app.tsx` is now upstream's
+    unchanged (user, 2026-12-07). The fork's iOS fix from `218d29b`
+    (2026-05) is dropped, since iOS is unsupported and the user doesn't
+    want macOS code shaped around it. On macOS this matches upstream's
+    placement. It differs from 2.4 only on releases without cover art
+    (upstream's code looks for a `.hide-for-small a[href^="buy"]` cover
+    link), where the links now go at the top of the cover column instead
+    of above the media buttons.
+  - No upstream setting writes `storage` directly, no new
+    `browser.downloads` calls, no version comparisons. The new
+    `runScript` call in `chart-date-filter` is awaited, which is harmless
+    with the fork's sync version.
+  - **Discogs now needs a key, and `.env` has one (2026-12-07).** Discogs
+    started answering keyless requests with 401 ("You must authenticate to
+    access this resource"; community reports date it to about 2026-12-01),
+    so the shipped 2.4's Discogs import, search and image carousel are
+    broken (the user confirmed the import's 401). Upstream's
+    `discogs/auth.ts` refuses to call Discogs without
+    `VITE_DISCOGS_KEY`/`VITE_DISCOGS_SECRET`. The user registered a Discogs
+    application for the Safari app and put its consumer key and secret in
+    `.env`. With them, curl got 200 from `/database/search` and
+    `/masters/1537555`, and all three of the debug panel's "Run all Discogs
+    checks" pass in Safari. Rate limits are per source IP (60/min
+    authenticated), per a mirror of Discogs' docs and an OpenAPI spec
+    (discogs.com blocks automated fetches), so the shared key doesn't pool
+    users' quota, unlike YouTube's.
+  - New debug-page Discogs panel (`import-check/discogs-panel.tsx`,
+    `discogs-check.ts`, tested), user's request 2026-12-07: runs the
+    carousel and reference-link searches; "Run all Discogs checks" adds
+    the Discogs import of Monnom Black (`importDiscogsRelease`). Its
+    default release (Sarah Davachi, LMXIIICD, from upstream's test fixture)
+    is real: Discogs release 38269599. The shared `search-status.tsx` renders results for it and
+    the search panel. Without a key it shows "credentials are missing",
+    not the 401, since the new code doesn't call Discogs keyless.
+  - **Debug builds have their own bundle ID** (2026-12-07, user's choice,
+    uncommitted in the Xcode repo): the macOS targets' Debug configuration
+    uses `com.EvenBetterRYM.debug` / `.debug.Extension`, and
+    `ViewController.swift` derives the extension ID from the app's. Found
+    because both copies ran on chart pages at once: files loaded only from
+    the App Store copy's folder, so every debug-only file (all features'
+    new `main-*.js`, the whole date filter) failed with "You do not have
+    permission". Both copies are now registered and Safari lists them
+    separately; the user enables one at a time. RYM-page testing from
+    before this partly saw 2.4, so it was redone (next entry). Confirm the
+    Release ID in the next archive.
+  - Safari retest on the separate debug extension (user, 2026-12-07):
+    chart date filter, track rating average, track-tags hide button,
+    import controls, Disclosures, Hide Ratings default, stream-link
+    placement all work. Saved autofind cases: Monnom Black's Apple Music
+    and Spotify PASS; Bandcamp MISSED (Bandcamp search now returns a bot
+    challenge, see `todo.md`; not this merge); Qobuz returned
+    `p5kye3lyfkv3b` instead of the expected `wz5fvooarvnaa`, and upstream
+    changed Qobuz matching in this sync (`qobuz/search.ts` now filters
+    cards by title, artist and track count). **Not a regression** (user,
+    2026-12-07): `p5kye3lyfkv3b` is The World of Monnom Black and
+    `wz5fvooarvnaa` is The World of Monnom Black II, so autofind is right
+    and the expected link was wrong. It came from the gitignored
+    `e2e/urls.json` (2026-07-28) and was copied into `import-panel.tsx`
+    and `autofind-cases.ts`.
+  - The chart date filter's earlier on-and-off failures on some chart URLs
+    were the two-copies problem above (its files exist only in the debug
+    build), not a bug; it works on plain `/charts/`, all-time and filtered
+    chart URLs.
+  Checks: Biome and ESLint on the changed files (only the known
+  `timeline/graph.ts:389` error), `tsc`, 2556 tests at the last full run
+  (the popup footer test came after; the popup suite passes),
+  `build:safari` (no new top-level `dist/` files). Next:
+  - The Monnom Black Qobuz link is now `p5kye3lyfkv3b` in
+    `autofind-cases.ts`, `import-panel.tsx` and `e2e/urls.json` (user's
+    go-ahead, 2026-12-07; uncommitted, goes with the Vertigoaway commit).
+    The import panel's SoundCloud default was Vol. III
+    (`the-world-of-monnom-black-iii`); it's now the user's
+    `soundcloud.com/monnom-black/sets/the-world-of-monnom-black` in
+    `import-panel.tsx` and `e2e/urls.json`.
+  - Bandcamp: ship 2.5 first (user, 2026-12-07), then fix Bandcamp's bot
+    challenge as 2.5.1, with the fix also sent upstream as a PR (it hits
+    kknq too). Tracked in `todo.md`.
+  - Before the release build, list iCloud's ` 2`/` 3` copies under
+    `dist/` (and `src/`) with a `find` scoped to those folders, show the
+    user, then delete. Never combine `-delete` with `-prune`: `-delete`
+    implies `-depth`, which disables `-prune` (this deleted 589 files under
+    `node_modules` on 2026-12-07).
+  - v2.5 release steps: Xcode bump to 2.5 build 18 before `build:safari`;
+    a 2.5 section in `safari/changelog.html` (mention Hide Ratings now
+    starting off, and Discogs working again after Discogs started requiring
+    authentication); `whats-new.txt`; description bullets for the chart
+    date filter and the track-average rating; compare the gh-pages privacy
+    policy with the new Disclosures text (artist/title sent to third
+    parties, Nominatim for the shows map); confirm the archive's bundle ID
+    is `com.EvenBetterRYM`; tag `app-store-v2.5-submission`; then switch
+    Safari back to the App Store copy.
+
+- v2.4 follow-ups (submitted 2026-11-30, live 2026-12-01; the full
+  writeup is in `docs/archive/app-store-v2.4-submission-2026-11.md`).
+  - Whether the App Store update to 2.4 opened the changelog tab is
+    unknown (the user didn't notice, 2026-12-07). Watch for it on the 2.5
+    update instead.
+  - Donate stays in the popup footer (the user's 2026-12-07 footer rows
+    keep it).
   - Open, not decided by the user:
-    - keep Donate (recommended)
     - report the Safari Export bug to kknq
-    - give the debug build its own bundle id (e.g.
-      `com.EvenBetterRYM.debug`, whose native settings would start
-      empty)
     - archive `autofind-unvoted-links`, now merged upstream
   - Unexplained, not followed up:
     - Release themes looked all greyscale on Nevertear (llwll). Likely
@@ -24,10 +139,10 @@
     extension get a timeout error telling them to allow it, and nothing
     falls back.
 
-- Saved autofind cases panel (2026-11-29). Committed on
-  `sync-upstream-3.4.0`; the user confirmed the panel works in Safari.
-  Only YouTube-only runs so far (24 of 25 found a video, all still
-  unchecked; "!!! – !!!" found none). DJ Sharpnel – Yonderdome Decade was
+- Saved autofind cases panel (2026-11-29). On `main` since v2.4; the user
+  confirmed the panel works in Safari. Full runs on every service on
+  2026-11-30 and 2026-12-07 (results in the 3.4.2 entry above); apart
+  from Monnom Black, results are still unchecked. DJ Sharpnel – Yonderdome Decade was
   added as a `dj mix` case (user, 2026-11-29); YouTube has several uploads
   of it, so it has no single expected YouTube link. The `todo.md` item's first
   half: a "Saved autofind cases" section on the import-check page.
@@ -35,7 +150,8 @@
     alias, title, release type, per-service `expected` link, or `null` for
     "not on this service"; a missing service means unchecked). Seeded with
     the pool from the tests and the panel. Only Monnom Black has checked
-    links (Apple Music, Bandcamp, Qobuz, Spotify, from `import-panel.tsx`).
+    links (Apple Music, Bandcamp, Qobuz, Spotify, from `import-panel.tsx`),
+    plus Vertigoaway's Apple Music link (added 2026-12-07).
     Its YouTube import link is a video picked for the import check, not
     necessarily autofind's answer, so it was left out.
   - `autofind-verdict.ts`: `judgeResult` gives PASS / WRONG LINK / MISSED
@@ -140,11 +256,11 @@
   search, reference-links redesign and more, merged into `main`. Writeup:
   `docs/archive/upstream-sync-3.4-2026-11.md`.
 - App Store v2.3 (build 16, 2026-11-26): the voted-down autofind and the
-  upstream sync through #237, submitted (in review as of 2026-11-26) and tagged
+  upstream sync through #237, shipped and tagged
   `app-store-v2.3-submission` on `9d507c7`. Writeup:
   `docs/archive/app-store-v2.3-submission-2026-11.md`.
 - App Store v2.4 (build 17, 2026-11-30): upstream 3.4.0/3.4.1, keyless
   Safari YouTube search, the Safari changelog and App Store version
-  number, and the 2026-11-30 simplify pass; submitted and tagged
+  number, and the 2026-11-30 simplify pass; live since 2026-12-01, tagged
   `app-store-v2.4-submission` on `763ced7`. Writeup:
   `docs/archive/app-store-v2.4-submission-2026-11.md`.

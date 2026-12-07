@@ -1,5 +1,21 @@
 # Todo
 
+- Find why Apple Music autofind misses every Vertigoaway release (user,
+  2026-12-07). Their Wavelength of My Energy is a saved case in
+  `import-check/autofind-cases.ts` with the expected Apple Music link.
+  The debug panel's saved-cases run found that exact link (2026-12-07), so
+  the search itself works with the case's artist/title; compare with what
+  the RYM release page passes (artist name, title, release type).
+
+- Bandcamp autofind finds nothing for any saved case (all 28 "none",
+  debug build, 2026-12-07). curl of `bandcamp.com/search?q=…&item_type=a`
+  returns a 3 KB "Client Challenge" page, so Bandcamp now puts a bot check
+  in front of search; `bandcamp/search.ts` (unchanged by the 3.4.2 sync)
+  just sees no `.result-info`. Unchecked whether Safari's own request gets
+  the challenge too, and since when. Affects upstream as well. Ships as
+  2.5.1 after 2.5 (user, 2026-12-07); build the fix from `upstream/main`
+  and send it to kknq as a PR too.
+
 - Saved autofind cases, shared by vitest and the import-check panel
   (decided 2026-11-29). The user sends release links over time. For each,
   run every `SEARCHABLES` service's search, record the responses as offline
@@ -30,14 +46,6 @@
   the extension off and run
   `JSON.parse(document.querySelector('#media_link_button_container_top').dataset.links).applemusic`.
   Carried over from PR #218, merged upstream on 2026-11-27.
-
-- Unregister the v2.1 archive's leftover extension registration (seen
-  2026-11-14 after submitting): `pluginkit -mAvvv -i
-  com.EvenBetterRYM.Extension` lists `DerivedData/.../ArchiveIntermediates/
-  EvenBetterRYM (macOS)/InstallationBuildProductsLocation/Applications/
-  EvenBetterRYM.app` next to the App Store copy. Offered to run `pluginkit
-  -r`/`lsregister -u` on it; the user hasn't answered yet. See the
-  "unchecked every time Safari relaunches" gotcha in `CLAUDE.md`.
 
 - When App Store v2.1 goes live: record it as live in `CLAUDE.md`
   ("Shipped versions"), and check in the updated App Store copy that the

@@ -354,3 +354,19 @@ These came from the pre-2.4 `/simplify` review.
 - **Merge the two `isExtensiveLoggingEnabled` functions** (shared and background) through a shared `readOrOff` helper.
   - Why not: they read through different channels (the background can't message itself), and only their six-line try/catch is the same.
   - What would bring it back: the background needing more settings, in which case build a background `getStoredSetting` instead.
+
+## Upstream 3.4.2 sync choices (2026-12-07)
+
+- **Keep the fork's iOS stream-links placement** on top of upstream's (a three-step version: buy-link cover, desktop cover column, then the visible `#media_link_button_container_top`). Built, tested, then dropped for upstream's `stream-links/app.tsx` unchanged.
+  - Why not: iOS is unsupported, and the user doesn't want macOS code shaped around it. On macOS the result was identical to upstream's, so the extra step only cost sync conflicts.
+  - What would bring it back: shipping the iOS app again (the code is `218d29b`'s mobile branch).
+- **Popup footer: shorten labels or move What's new to the header** instead of splitting the footer into rows.
+  - Why not: the user preferred rows grouped by kind (outside links, extension pages, debug), which reads cleanly and costs about one feature row of height.
+  - What would bring it back: the footer needing to shrink again.
+- **Use kknq's Discogs key** (readable inside their published builds) or **a personal access token**.
+  - Why not: kknq's key is their app's identity, used without permission, and they could rotate it and break Safari users; a personal token is tied to the user's own Discogs account and would ship in the bundle. Rate limits are per IP, so sharing gains nothing.
+  - What would bring it back: kknq offering a shared key.
+- **A small server that holds the Discogs secret** and makes the requests, so the secret never ships in the bundle (Discogs' docs say not to disclose it).
+  - Why not: much bigger change, and upstream ships the secret the same way.
+  - What would bring it back: Discogs revoking the key after someone extracts it.
+- **Swap `pluginkit`/`lsregister` registrations to test local builds** (the old workflow): replaced by giving the Debug configuration its own bundle ID, because Safari kept loading files from the App Store copy while injecting the debug build's scripts.
