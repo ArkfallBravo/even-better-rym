@@ -1,0 +1,15 @@
+Fixed: Discogs imports, the Discogs image carousel and the Discogs reference link work again, after Discogs started requiring authentication in early December.
+
+New: Chart date filter. Choose a month, a day or a custom date range on chart pages, and on genre pages with Genre Chart Controls enabled.
+
+New: Suggested rating from your track ratings, rounded to the nearest half-star and applied with a button. It's off by default, so turn it on in the extension popup to try it.
+
+New: The Disclosures button in the extension popup explains what the extension sends to third-party services.
+
+Changed: Hide Ratings is now off by default. If you used it without ever changing its switch, turn it back on in the extension popup.
+
+Improved: Show or hide loaded track genres and descriptors with a button.
+
+Improved: Simpler import controls, with redesigned advanced options and a checkbox to select all imported details.
+
+Improved: More reliable streaming suggestions, including release type matching.

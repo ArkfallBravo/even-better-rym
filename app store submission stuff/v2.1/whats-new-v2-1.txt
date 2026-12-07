@@ -1,0 +1,3 @@
+Fixed: Spotify links are found automatically again on release pages.
+
+Fixed: The toolbar icon now shows whether EvenBetterRYM's features are on for the current page: green when they're on, red when they're all turned off.

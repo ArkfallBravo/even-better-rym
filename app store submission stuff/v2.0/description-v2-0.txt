@@ -1,0 +1,36 @@
+Release Submission Helper
+Adds a "Step 0: Import" panel to the release submission form. Paste a link from Apple Music, Spotify, Bandcamp, Deezer, Tidal, Qobuz, Discogs, Beatport, Traxsource, NTS Radio, Mixcloud, SoundCloud, YouTube and more to fill in the title, artists, tracklist, date, label and format, with optional cover art download. After an import, pick the RYM artist link for each release and track artist, or use plain text, with undo and redo. Suggested credits, including guest artists, come from the service's own credit data for you to review, edit and add. Bonus tracks are tagged automatically.
+Quick-fill buttons add [unknown artist], (No Label) or n/a, clear dates, labels and track lengths, convert the tracklist to sentence or title case, and credit Filed Under artists or selected text as featured or remixer.
+
+Attempt to Add Streaming Links
+Adds a row of streaming service icons below the release art. Full-opacity icons link to media links already on RYM, "found" icons link to matches found automatically, and faded icons mean nothing was found.
+
+Search Bar Shortcuts and Focus
+Search queries in RYM's markup format (e.g. [Artist67], [Album42], [Genre]) go straight to that page. Press / anywhere to jump to the search bar.
+
+Chart Shortcuts
+On chart pages, keyboard shortcuts apply the top genre or descriptor match as an include or exclude filter, toggle sub-genre, "must contain all" and rating-source options, and update the chart. Every shortcut can be rebound, given extra combos or reset from the extension popup, a combo already in use is flagged, and changes apply to open chart pages right away.
+
+Genre and Descriptor Tools
+Descriptor tags link to their top charts. Genre pages get chart controls, and film chart genres link to their film genre pages. Links switch between a release's genre and descriptor pages, and vote history pages get a searchable genre or descriptor selector.
+
+Hide Ratings, Reviews, Comments and Votes
+Hide ratings everywhere or only on releases you haven't rated, with separate options for friends' and track ratings. Review content, comment boxes on release pages, and user votes on genre and descriptor pages can be hidden too, each with settings for which pages it applies to.
+
+Release Page Extras
+Summarizes a release's rating distribution as a user reception meter, loads every release comment with one button, shows release lengths over an hour as H:MM:SS, adds WhoSampled and Wikipedia buttons with customizable colors, and offers an optional carousel of Discogs release images.
+
+Cover Art and Media Link Helpers
+Download a release's highest-resolution cover art from a link and pre-fill the source field, convert Bandcamp and SoundCloud links to embed codes, fine-tune image crops in 10 and 50 pixel steps, and filter the "Media Link You Know" list.
+
+Collections
+Adds one-click filters by ownership status and rating (plus release type and format for music), a search filter, configurable columns, a Recent view and page-size controls to music and film collections.
+
+User Profiles and Lists
+Adds inline Edit buttons to your profile sections and shows whether another user follows you. List comments are wider, easier to read, and get a bigger editor with top and bottom buttons.
+
+Artist Pages
+Adds a timeline of each member's active years, color-coded by role and marking uncertain dates, alongside the discography, a map of concert locations, the artist's search hint below their name, and clear buttons for locations when editing an artist.
+
+Settings That Stay Put
+Every feature can be turned on or off from the extension popup. Feature toggles and most preferences are saved by the app itself, so clearing Safari's history doesn't reset them.

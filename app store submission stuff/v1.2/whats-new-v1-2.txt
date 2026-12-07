@@ -1,0 +1,3 @@
+New: Chart Shortcuts are now fully customizable. Rebind any shortcut to a new key combo, add or remove multiple combos per action, and reset everything back to the defaults, all from the extension popup. A combo already in use by another action is flagged instead of silently overwritten, and changes take effect immediately on any chart page you already have open.
+
+Fixed: Qobuz autofind search failing for artist/title pairs containing a slash.

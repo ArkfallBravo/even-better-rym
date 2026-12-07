@@ -1,0 +1,55 @@
+EvenBetterRYM adds quality-of-life features to RateYourMusic. Every feature can be turned on or off in the extension's popup.
+
+RELEASE PAGES
+• Streaming links: a row of streaming service icons below the cover art. When RYM has no link for a service, or its links are voted down in your country, EvenBetterRYM searches for the release itself and marks what it finds. Icon colors are customizable.
+• Reference links: WhoSampled, Wikipedia (trying other languages when there's no English article) and Discogs, which opens the matching issue or its master page.
+• Click the Album ID to copy it.
+• A carousel of the release's other Discogs images.
+• A user reception meter summarizing the rating distribution.
+• Total length shown as H:MM:SS when it's over an hour.
+• Load all release comments at once.
+• Track genres and descriptors on release and song pages (beta).
+• Release themes colored from the cover art (beta).
+• A suggested release rating from the average of your track ratings, applied with one click.
+
+RELEASE SUBMISSION
+• Import: paste a URL from a supported service to fill in the title, artists, tracklist, date, label, catalog number and suggested credits, with optional cover art download.
+• Cover art: download the highest-resolution art from a service URL and fill in the source.
+• Media links: convert SoundCloud and Bandcamp links to embed codes, and Tidal album links to a format RYM accepts.
+• Image cropper: +/- 10 and 50 pixel controls.
+
+ARTIST PAGES
+• Discography progress: how much of a discography you've rated or marked as listened, by release type and overall, optionally leaving out filtered releases.
+• Discography filters: hide soundtracks, remixes and archival releases.
+• Your first rated issue and average rating when you've cataloged several issues of a release.
+• Arrange discography sections in your preferred order, and keep your chosen sort when showing all releases.
+• A link to the artist's all-time top albums, EPs, mixtapes and DJ mixes.
+• Artist timeline: members' active periods and the discography on one chart.
+• A map of concert locations.
+• The artist's search hint below their name.
+• Clear buttons for locations when editing an artist profile.
+
+CHARTS AND GENRES
+• Chart shortcuts: keyboard shortcuts to include or exclude the top genre or descriptor match, toggle "include sub-genres" and "must contain all", and update the chart.
+• Chart date filter: pick a month, day or custom date range with a calendar.
+• Chart controls on music and film genre pages.
+• Descriptor tags link to their top charts.
+• Links to switch between a release's genre and descriptor pages.
+
+SEARCH
+• Search bar shortcuts: [Artist67], [Album42] and other RYM markup shortcuts go straight to that page.
+• Press / to focus the search bar.
+
+PROFILES, LISTS AND COLLECTIONS
+• Collection filters, columns and page-size controls for music and film.
+• Shuffle your wishlist.
+• Edit your favorite artists and other comments in place on your profile.
+• Follow status: see who follows you on profiles, in your friends list and beside friends' activity, and which followers you follow back.
+• Wider, easier-to-read list comments with a larger editor.
+• Vote history navigation and a searchable genre or descriptor selector.
+• Filters and search for the "Media Link You Know" list.
+
+HIDE THINGS
+• Hide ratings, reviews, comment boxes, or votes on genre and descriptor pages, with per-page settings.
+
+Settings are stored on your device, so they survive clearing Safari's history.

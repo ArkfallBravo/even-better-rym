@@ -1,0 +1,16 @@
+New: Suggested credits on import. Importing from Apple Music, Spotify, Deezer, Tidal, Qobuz, Discogs, or Bandcamp now suggests the release's credits, including guest artists, for you to review, edit, and add.
+New: After an import, pick the RYM artist link for each release artist and track artist, or put them in as plain text or leave them out, with undo, redo, and reset.
+New: Imports from Traxsource, NTS Radio, Mixcloud, Tidal, and Deezer.
+New: Bonus tracks are recognized and tagged on import.
+New: Buttons to convert the tracklist to sentence case or title case.
+New: Hide Reviews and Hide Comment Boxes, alongside a reworked Hide Ratings.
+New: Hide vote percentages and counts on genre and descriptor votes, and switch between voting pages.
+New: Buttons to clear the release and recording dates on the submission form.
+New: Follow status on user profiles, a "Load all comments" button on release pages, and larger, easier-to-read list comments.
+New: Press / to jump straight to the search bar.
+New: A Recent view in collection view options.
+Improved: Image cropping, and redesigned WhoSampled and Wikipedia buttons whose colors can be customized.
+Improved: Chart shortcut bindings and ratings, reviews, and vote visibility settings now survive Safari's "Clear History".
+Fixed: Apple Music links no longer leave a blank tab behind, and automatically found links use your preferred region.
+Fixed: Apple Music search now checks both the artist and the title instead of accepting the first result.
+Fixed: Hide Ratings on label and classifier pages, page sizes on tag pages, Discogs imports, Tidal label imports, and unknown join and leave dates in artist timelines.

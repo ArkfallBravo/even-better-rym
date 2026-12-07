@@ -1,0 +1,1 @@
+Improved: In the Release Submission Helper, inserting an artist link into a track title now appends it to the title's existing list of linked artists, formatted with RYM's standard commas and ampersand, instead of pasting raw text wherever the cursor happens to be.

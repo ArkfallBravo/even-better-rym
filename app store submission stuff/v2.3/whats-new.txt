@@ -1,0 +1,19 @@
+Changed: EvenBetterRYM now looks for its own streaming link only when RYM's links for a service are voted down in your country. If it can't find one, it shows the not-found icon. You can turn this off in the extension popup.
+
+New: Discography filters. Hide soundtracks, remixes and archival releases on artist pages.
+
+New: Artist pages link to the artist's all-time top albums, EPs, mixtapes and DJ mixes.
+
+New: A Discogs button on release pages opens the matching issue on Discogs, or its master page if the issue isn't found.
+
+New: Click the Album ID on a release page to copy it.
+
+Improved: The reference links on release pages have a new design.
+
+Improved: Wikipedia search tries other languages when no English article matches.
+
+Improved: Your followers list shows which followers you follow back.
+
+Improved: Suggested credits are listed in the order they first appear.
+
+Fixed: Streaming searches for titles with non-Latin characters, the artist timeline's scaling, titles with several slashes in a row, and the Discogs image carousel on releases without cover art.
