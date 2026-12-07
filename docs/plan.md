@@ -24,7 +24,6 @@
     keep it).
   - Open, not decided by the user:
     - report the Safari Export bug to kknq
-    - archive `autofind-unvoted-links`, now merged upstream
   - Unexplained, not followed up:
     - Release themes looked all greyscale on Nevertear (llwll). Likely
       that cover's first `.color_bar` segment; try a clearly coloured
