@@ -17,6 +17,11 @@
       chart-filter-textfields module from May)? Both are the user's call.
     - GitHub also has `timeline-integration` (last commit 2026-03-11,
       "update modules folder"), which has no local branch; not looked into.
+  - 29 new iCloud ` 2` copies appeared after the 2026-12-07 commits (17
+    under `src/`, including two `* 2.test.ts` files vitest would run; 11
+    in the App Store version folders; 1 in `docs/archive/`). All are
+    byte-identical to their originals. The list was shown to the user;
+    delete those exact paths once the user says so.
   - The user switches Safari back to the App Store copy (untick the DEBUG
     extension, tick the App Store one in Safari → Settings → Extensions).
   - When 2.5 is live (check with the iTunes lookup in `CLAUDE.md`), record
@@ -113,7 +118,13 @@
   "recommended settings" update. It was reverted on 2026-11-06, and the
   target is now 12.0, the lowest the installed Xcode builds (see `CLAUDE.md`,
   "Shipped versions"). The rest of the update and the plist cleanup remain
-  open.
+  open. One data point (2026-12-07): an unsigned Release build of the app
+  had both the generated keys (`ITSAppUsesNonExemptEncryption`, bundle ID)
+  and the hand-written `macOS (App)/Info.plist`'s
+  `SFSafariWebExtensionConverterVersion` in its Info.plist. So Xcode
+  merges the two files rather than one replacing the other, which makes
+  the combination less harmful than the "conflicting" wording above
+  suggests. What wrote the stray copy is still unexplained.
 
 ## Archived initiatives
 
