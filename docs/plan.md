@@ -2,9 +2,21 @@
 
 - v2.5 follow-ups (submitted 2026-12-07; the full writeup is in
   `docs/archive/app-store-v2.5-submission-2026-12.md`).
-  - Not pushed yet: the main repo's `main` (fast-forwarded to the 3.4.2
-    sync), the `app-store-v2.5-submission` tag, and the Xcode repo's three
-    commits (`07e38ff`, `7cb0240`, `adc1c66`). Push when the user says so.
+  - Pushed 2026-12-07: `main`, the `app-store-v2.5-submission` tag (the
+    user ran both pushes), and the Xcode repo's `master`. Later docs
+    commits on `main` may still be unpushed; check `git status -sb`.
+  - Branch cleanup (2026-12-07, user's request): six finished branches
+    archived (listed in `CLAUDE.md`), all `refs/archive/*` pushed to
+    GitHub, where they're kept but not listed, and the 14 GitHub branch
+    copies of archived branches deleted (details in `CLAUDE.md`). Open,
+    waiting on the user:
+    - Archive `windows-shortcut-modifier` (2 unmerged commits: Alt instead
+      of Control for chart shortcuts on non-Mac; possibly moot since
+      shortcuts became customizable, unchecked) and
+      `enhancing-chart-search-panel` (an unfinished, never-merged
+      chart-filter-textfields module from May)? Both are the user's call.
+    - GitHub also has `timeline-integration` (last commit 2026-03-11,
+      "update modules folder"), which has no local branch; not looked into.
   - The user switches Safari back to the App Store copy (untick the DEBUG
     extension, tick the App Store one in Safari → Settings → Extensions).
   - When 2.5 is live (check with the iTunes lookup in `CLAUDE.md`), record
