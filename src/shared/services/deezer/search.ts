@@ -3,6 +3,7 @@ import { fetch } from "~/shared/utils/fetch";
 import {
 	getSearchArtists,
 	getSearchTitleVariants,
+	isAlternateSearchTitle,
 	isEpTitle,
 	isExpandedTitle,
 	isSoundtrackTitle,
@@ -18,6 +19,7 @@ type DeezerSearchResponse = {
 		link: string;
 		title: string;
 		artist: { name: string };
+		record_type?: string;
 	}[];
 	total?: number;
 	next?: string;
@@ -161,8 +163,22 @@ export const search: SearchFunction = async ({
 	) =>
 		normalizeSearchText(artist) === "various artists" ||
 		artistNames.has(normalizeSearchArtist(candidate.artist.name));
+	const isMatchingType = (candidate: DeezerAlbum) =>
+		!(releaseType === "album" || releaseType === "ep") ||
+		candidate.record_type !== "single";
+	const collaborators = new Set(
+		getSearchArtists(artist, artistAlias).flatMap((name) =>
+			normalizeSearchText(name).split(" & ").map(normalizeSearchArtist),
+		),
+	);
+	const hasMatchingCollaborator = (candidate: DeezerAlbum) =>
+		artist.includes(" & ") &&
+		collaborators.has(normalizeSearchArtist(candidate.artist.name));
 	const findAlbum = (results: DeezerSearchResponse) => {
-		const albums = results.data?.filter(isMatchingArtist) ?? [];
+		const albums =
+			results.data?.filter(
+				(candidate) => isMatchingType(candidate) && isMatchingArtist(candidate),
+			) ?? [];
 		return (
 			albums.find(
 				(candidate) => normalizeSearchTitle(candidate.title) === albumTitle,
@@ -171,7 +187,13 @@ export const search: SearchFunction = async ({
 				isEpTitle(candidate.title, title, releaseType),
 			) ??
 			albums.find((candidate) => isExpandedTitle(candidate.title, title)) ??
-			albums.find((candidate) => isSoundtrackTitle(candidate.title, title))
+			albums.find((candidate) => isSoundtrackTitle(candidate.title, title)) ??
+			results.data?.find(
+				(candidate) =>
+					isMatchingType(candidate) &&
+					(isMatchingArtist(candidate) || hasMatchingCollaborator(candidate)) &&
+					isAlternateSearchTitle(candidate.title, title),
+			)
 		);
 	};
 	const album = await searchQueries(
@@ -187,13 +209,17 @@ export const search: SearchFunction = async ({
 	const artistAlbums = await searchArtistAlbums(
 		artist,
 		(candidate) =>
+			isMatchingType(candidate) &&
 			artistNames.has(normalizeSearchArtist(candidate.artist.name)) &&
 			normalizeSearchTitle(candidate.title) === albumTitle,
 		(candidate) =>
+			isMatchingType(candidate) &&
 			isMatchingArtist(candidate) &&
 			isEpTitle(candidate.title, title, releaseType),
 		(candidate) =>
-			isMatchingArtist(candidate) && isExpandedTitle(candidate.title, title),
+			isMatchingType(candidate) &&
+			isMatchingArtist(candidate) &&
+			isExpandedTitle(candidate.title, title),
 	);
 	if (artistAlbums.exact) return toUrl(artistAlbums.exact.link);
 

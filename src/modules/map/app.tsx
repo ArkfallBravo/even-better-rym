@@ -65,7 +65,6 @@ function createMarker(point: CityPoint, index: number) {
 		circle.cy.baseVal.value = cy;
 		circle.setAttribute("stroke-width", String(strokeW));
 	} catch (error) {
-		// TODO: Decide whether SVG DOM property failures should be reported.
 		console.warn("Failed to set SVG marker DOM properties", error);
 	}
 
@@ -104,7 +103,7 @@ function removePreRenderedMarkers(root: HTMLDivElement): void {
 	);
 	for (const group of preGroups) {
 		try {
-			group.innerHTML = "";
+			group.replaceChildren();
 		} catch (error) {
 			console.warn("Failed to clear pre-rendered marker group", error);
 			group.remove();
@@ -118,27 +117,29 @@ function removePreRenderedMarkers(root: HTMLDivElement): void {
 	}
 }
 
-async function appendCityPoints(
+function appendCityPoints(
 	cities: readonly (string | CityPoint)[],
 	points: CityPoint[],
 	isActive: () => boolean,
 ): Promise<void> {
-	for (const city of cities) {
+	return cities.reduce<Promise<void>>(async (previous, city) => {
+		// Keep lookups sequential to respect the geocoder's rate limit.
+		await previous;
 		if (!isActive()) return;
 		if (typeof city !== "string") {
 			points.push(city);
-			continue;
+			return;
 		}
 
 		const cached = await getCachedCity(city);
 		if (cached) {
 			points.push(cached);
-			continue;
+			return;
 		}
 
 		const geocoded = await geocodeCity(city);
 		if (geocoded) points.push(geocoded);
-	}
+	}, Promise.resolve());
 }
 
 function renderMarkers(
@@ -146,7 +147,7 @@ function renderMarkers(
 	points: readonly CityPoint[],
 	overlay: HTMLDivElement | null,
 ): void {
-	markerGroup.innerHTML = "";
+	markerGroup.replaceChildren();
 	for (const [index, point] of points.entries()) {
 		markerGroup.appendChild(createMarker(point, index));
 	}
@@ -184,7 +185,7 @@ function loadMapEffect(
 
 	fillMapContainer(svg);
 	const markerGroup = getMarkerGroup(svg);
-	markerGroup.innerHTML = "";
+	markerGroup.replaceChildren();
 
 	let active = true;
 	loadMapMarkers(cities, markerGroup, overlay, () => active);
@@ -205,59 +206,80 @@ export default function MapApp({ cities = [] }: Readonly<Props>) {
 	);
 
 	return (
-		<div
-			class="rymmt-small-map-wrapper"
-			style={{
-				position: "relative",
-				width: "100%",
-				height: "0",
-				paddingBottom: "55%",
-				overflow: "hidden",
-				borderRadius: "3px",
-			}}
-		>
+		<>
 			<div
-				class="rymmt-small-map-root"
-				ref={containerRef}
+				class="rymmt-small-map-wrapper"
 				style={{
-					position: "absolute",
-					top: "0",
-					left: "0",
+					position: "relative",
 					width: "100%",
-					height: "100%",
-				}}
-				dangerouslySetInnerHTML={{ __html: mapHtml }}
-			/>
-			<div
-				class="rymmt-map-loading-overlay"
-				ref={overlayRef}
-				style={{
-					display: "none",
-					position: "absolute",
-					top: "0",
-					right: "0",
-					bottom: "0",
-					left: "0",
-					flexDirection: "column",
-					alignItems: "center",
-					justifyContent: "center",
-					zIndex: 10,
+					height: "0",
+					paddingBottom: "55%",
+					overflow: "hidden",
 					borderRadius: "3px",
 				}}
 			>
 				<div
-					class="rymmt-map-loading-content"
+					class="rymmt-small-map-root"
+					ref={containerRef}
 					style={{
-						display: "flex",
+						position: "absolute",
+						top: "0",
+						left: "0",
+						width: "100%",
+						height: "100%",
+					}}
+					dangerouslySetInnerHTML={{ __html: mapHtml }}
+				/>
+				<div
+					class="rymmt-map-loading-overlay"
+					ref={overlayRef}
+					style={{
+						display: "none",
+						position: "absolute",
+						top: "0",
+						right: "0",
+						bottom: "0",
+						left: "0",
 						flexDirection: "column",
 						alignItems: "center",
-						gap: "12px",
+						justifyContent: "center",
+						zIndex: 10,
+						borderRadius: "3px",
 					}}
 				>
-					<Loader width="48" height="48" />
-					<div class="rymmt-map-loading-text">Building map...</div>
+					<div
+						class="rymmt-map-loading-content"
+						style={{
+							display: "flex",
+							flexDirection: "column",
+							alignItems: "center",
+							gap: "12px",
+						}}
+					>
+						<Loader width="48" height="48" />
+						<div class="rymmt-map-loading-text">Building map...</div>
+					</div>
 				</div>
 			</div>
-		</div>
+			<div
+				class="rymmt-map-attribution"
+				style={{
+					margin: "4px 0 1.5em",
+					fontSize: "11px",
+					lineHeight: 1.3,
+					textAlign: "center",
+				}}
+			>
+				Geocoding:{" "}
+				<a
+					href="https://www.openstreetmap.org/copyright"
+					target="_blank"
+					rel="noreferrer"
+					style={{ textDecoration: "underline" }}
+				>
+					© OpenStreetMap contributors
+				</a>
+			</div>
+		</>
 	);
 }

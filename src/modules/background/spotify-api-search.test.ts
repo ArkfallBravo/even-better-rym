@@ -19,7 +19,7 @@ import { backgroundFetch } from "./fetch";
 vi.mock("./fetch", () => ({ backgroundFetch: vi.fn() }));
 vi.mock("~/shared/utils/storage", () => ({ get: vi.fn(), set: vi.fn() }));
 vi.mock("~/shared/services/spotify/auth", () => ({
-	tokenRequest: { url: "https://accounts.spotify.com/api/token" },
+	getTokenRequest: () => ({ url: "https://accounts.spotify.com/api/token" }),
 }));
 
 const NOW = 1_800_000_000_000;

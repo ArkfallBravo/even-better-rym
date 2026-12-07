@@ -48,6 +48,82 @@ const result = (
 	});
 
 describe("Tidal search", () => {
+	beforeEach(() => {
+		vi.mocked(fetch).mockReset();
+		vi.mocked(requestToken).mockReset().mockResolvedValue({
+			access_token: "test-token",
+			expires_in: 3600,
+			token_type: "Bearer",
+		});
+	});
+
+	test("finds Re/Invent without requiring spaces around the slash", async () => {
+		vi.mocked(fetch).mockResolvedValueOnce(
+			result([
+				{ id: "wrong", title: "Re/Invent", artist: "Another Artist" },
+				{ id: "541445330", title: "Re/Invent", artist: "errorz0ne" },
+			]),
+		);
+		await expect(
+			search({
+				artist: "errorz0ne",
+				title: "Re / Invent",
+				releaseType: "single",
+			}),
+		).resolves.toBe("https://tidal.com/browse/album/541445330");
+	});
+
+	test("finds the named Calamity game soundtrack", async () => {
+		vi.mocked(fetch).mockResolvedValueOnce(
+			result([
+				{
+					id: "wrong",
+					title:
+						"The Tale of a Cruel World (Calamity Original Game Soundtrack)",
+					artist: "Another Artist",
+				},
+				{
+					id: "187456550",
+					title:
+						"The Tale of a Cruel World (Calamity Original Game Soundtrack)",
+					artist: "DM Dokuro",
+				},
+			]),
+		);
+		await expect(
+			search({ artist: "DM Dokuro", title: "The Tale of a Cruel World" }),
+		).resolves.toBe("https://tidal.com/browse/album/187456550");
+	});
+
+	test("finds NAD by its Arabic title and collaborative artists", async () => {
+		vi.mocked(fetch).mockResolvedValueOnce(
+			result([
+				{ id: "wrong", title: "ناض", artist: "Another Artist" },
+				{ id: "wrong-title", title: "ناض Remix", artist: "Basma" },
+				{
+					id: "551793645",
+					title: "ناض",
+					artist: ["Temir Alcy", "Basma"],
+				},
+			]),
+		);
+		await expect(
+			search({ artist: "Basma & Temir Alcy", title: "NAD (ناض)" }),
+		).resolves.toBe("https://tidal.com/browse/album/551793645");
+	});
+
+	test("rejects unrelated artists and altered bilingual titles", async () => {
+		vi.mocked(fetch).mockResolvedValue(
+			result([
+				{ id: "wrong-artist", title: "ناض", artist: "Another Artist" },
+				{ id: "wrong-title", title: "ناض Remix", artist: "Basma" },
+			]),
+		);
+		await expect(
+			search({ artist: "Basma & Temir Alcy", title: "NAD (ناض)" }),
+		).resolves.toBeUndefined();
+	});
+
 	test("finds The Dead Don't Die with Tidal's Original Score suffix", async () => {
 		vi.mocked(fetch).mockResolvedValueOnce(
 			result([
@@ -273,15 +349,6 @@ describe("Tidal search", () => {
 		).resolves.toBe(
 			`https://tidal.com/browse/album/${standard ? "1" : "251353160"}`,
 		);
-	});
-
-	beforeEach(() => {
-		vi.mocked(fetch).mockReset();
-		vi.mocked(requestToken).mockReset().mockResolvedValue({
-			access_token: "test-token",
-			expires_in: 3600,
-			token_type: "Bearer",
-		});
 	});
 
 	test("retries GTA V's service title spelling without confusing its volumes", async () => {

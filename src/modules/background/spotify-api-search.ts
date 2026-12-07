@@ -20,7 +20,7 @@ import {
 	getSearchArtists,
 	normalizeSearchText,
 } from "~/shared/services/search-matching";
-import { tokenRequest } from "~/shared/services/spotify/auth";
+import { getTokenRequest } from "~/shared/services/spotify/auth";
 import type {
 	SearchItem,
 	SearchResponse,
@@ -93,7 +93,7 @@ async function getToken(): Promise<string> {
 	if (cachedToken && Date.now() < cachedToken.expiresAt) {
 		return cachedToken.value;
 	}
-	const token = await fetchSpotifyJson<TokenResponse>(tokenRequest);
+	const token = await fetchSpotifyJson<TokenResponse>(getTokenRequest());
 	cachedToken = {
 		value: token.access_token,
 		expiresAt: Date.now() + token.expires_in * 1000 - TOKEN_EXPIRY_MARGIN_MS,

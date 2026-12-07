@@ -146,7 +146,10 @@ let features: Record<PageKey, boolean>;
 beforeEach(() => {
 	vi.resetAllMocks();
 	features = Object.fromEntries(
-		Object.keys(pages).map((key) => [key, key !== "hideReviews"]),
+		Object.keys(pages).map((key) => [
+			key,
+			!["hideRatings", "hideReviews"].includes(key),
+		]),
 	) as Record<PageKey, boolean>;
 	vi.mocked(getAllModulesEnabled).mockResolvedValue(features);
 	vi.mocked(setModuleEnabled).mockResolvedValue();
@@ -189,6 +192,30 @@ async function showApp() {
 }
 
 describe("App", () => {
+	test("opens the Discogs disclaimer in a separate Disclosures view", async () => {
+		await showApp();
+		expect(container.querySelector("main")?.textContent).not.toContain(
+			"This application uses Discogs’ API",
+		);
+		const disclosures = findButton("Disclosures");
+		expect(disclosures.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
+		await act(() => disclosures.click());
+		expect(container.querySelector("header")?.textContent).toContain(
+			"Disclosures",
+		);
+		expect(container.querySelector("main")?.textContent).toContain(
+			"This application uses Discogs’ API but is not affiliated with, sponsored or endorsed by Discogs. ‘Discogs’ is a trademark of Zink Media, LLC.",
+		);
+		await act(() =>
+			container
+				.querySelector<HTMLButtonElement>('[aria-label="Back"]')
+				?.click(),
+		);
+		expect(container.querySelector("header")?.textContent).toContain(
+			"EvenBetterRYM",
+		);
+	});
+
 	test("exports saved Spotify logs even when logging is disabled", async () => {
 		const logs = [
 			{ requestId: "test", diagnostics: [{ stage: "error", details: "ć" }] },
@@ -383,6 +410,18 @@ describe("App", () => {
 		]);
 	});
 
+	test("puts outside links, then extension pages, then debug tools on their own footer rows", async () => {
+		vi.stubEnv("VITE_DEBUG_TOOLS", "true");
+		await showApp();
+		const rows = [...(container.querySelector("footer")?.children ?? [])];
+		expect(rows.map((row) => row.getAttribute("aria-label"))).toEqual([
+			"External links",
+			"Extension pages",
+			"Debug tools",
+		]);
+		expect(rows[1]?.textContent).toBe("📰What's new|Disclosures");
+	});
+
 	test("hides the debug panel link in builds without debug tools", async () => {
 		vi.stubEnv("VITE_DEBUG_TOOLS", "");
 		await showApp();
@@ -436,7 +475,7 @@ describe("App", () => {
 	});
 
 	test.each([
-		["hideRatings", true, false],
+		["hideRatings", false, true],
 		["hideReviews", false, true],
 	] as const)("persists %s changes and offers a dismissible reload notice", async (key, initial, next) => {
 		await showApp();

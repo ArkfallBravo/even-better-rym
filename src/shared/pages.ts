@@ -2,6 +2,7 @@ export const pages = {
 	streamLinks: "/release/",
 	descriptorLinks: "/release/",
 	trackTime: "/release/",
+	trackRatingAverage: "/release/",
 	trackTags: ["/release/", "/song/"],
 	releaseComments: "/release/",
 	releaseTheme: "/release/",
@@ -42,6 +43,7 @@ export const pages = {
 	hideReviews: "/",
 	hideCommentBoxes: "/release/",
 	chartShortcuts: "/charts/",
+	chartDateFilter: "/charts/",
 	imageCropper: "/admin/imaq/crop",
 } as const;
 
@@ -51,6 +53,7 @@ export const pageLabels: Record<PageKey, string> = {
 	streamLinks: "Suggested Streaming Links",
 	descriptorLinks: "Descriptor Links",
 	trackTime: "Release Length to Hours Conversion",
+	trackRatingAverage: "Suggested Rating Based on Track Average",
 	trackTags: "Track Genres and Descriptors (beta)",
 	releaseComments: "Load All Release Comments",
 	releaseTheme: "Cover-Based Release Themes (beta)",
@@ -91,13 +94,14 @@ export const pageLabels: Record<PageKey, string> = {
 	hideReviews: "Hide Reviews",
 	hideCommentBoxes: "Hide Comment Boxes",
 	chartShortcuts: "Chart Shortcuts",
+	chartDateFilter: "Chart Date Filter",
 	imageCropper: "Image Cropper Controls",
 };
 
 export const featureGroups: readonly (readonly [string, readonly PageKey[]])[] =
 	[
 		["Search and navigation", ["searchBar", "searchFocus"]],
-		["Charts", ["genreChartControls", "chartShortcuts"]],
+		["Charts", ["genreChartControls", "chartShortcuts", "chartDateFilter"]],
 		[
 			"Release Page",
 			[
@@ -105,6 +109,7 @@ export const featureGroups: readonly (readonly [string, readonly PageKey[]])[] =
 				"descriptorLinks",
 				"switchGenreDescriptor",
 				"trackTime",
+				"trackRatingAverage",
 				"trackTags",
 				"releaseTheme",
 				"albumIdCopy",
@@ -160,6 +165,8 @@ export const pageHints: Record<PageKey, string> = {
 		"Turns each descriptor tag into a clickable link to the RYM top charts filtered by that descriptor.",
 	trackTime:
 		"Reformats the tracklist total length from MM:SS to H:MM:SS when the total exceeds one hour.",
+	trackRatingAverage:
+		"Shows your track-rating average and a suggested release rating rounded to the nearest half-star, with a button to apply it. Unrated tracks count as zero.",
 	trackTags:
 		"Shows accepted track genres and descriptors on release and song pages. Choose automatic or on-demand loading; results are cached for one week.",
 	releaseComments:
@@ -232,6 +239,8 @@ export const pageHints: Record<PageKey, string> = {
 	hideCommentBoxes: "Hides comment boxes on release pages.",
 	chartShortcuts:
 		"Adds keyboard shortcuts for applying genre/descriptor matches, toggling sub-genre and 'must contain all' options, and updating the chart to chart pages.",
+	chartDateFilter:
+		"Adds month, day and custom date ranges to chart and genre-page date controls.",
 	imageCropper: "Adds +/- 10 and 50 pixel controls to the image crop editor.",
 };
 

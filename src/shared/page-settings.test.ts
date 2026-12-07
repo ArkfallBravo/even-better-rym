@@ -79,6 +79,29 @@ test("enables follow status independently of the old user-page module", async ()
 	expect(await getModuleEnabled("followStatus")).toBe(true);
 });
 
+test("disables Hide Ratings by default but preserves a saved switch", async () => {
+	expect(await getModuleEnabled("hideRatings")).toBe(false);
+
+	toggles.set("hideRatings", true);
+	expect(await getModuleEnabled("hideRatings")).toBe(true);
+	expect((await getAllModulesEnabled()).hideRatings).toBe(true);
+});
+
+test("track rating averages are opt-in and honor the saved switch", async () => {
+	const callback = vi.fn();
+	expect(await getModuleEnabled("trackRatingAverage")).toBe(false);
+	expect((await getAllModulesEnabled()).trackRatingAverage).toBe(false);
+	await runModule("trackRatingAverage", callback);
+	expect(callback).not.toHaveBeenCalled();
+	await setModuleEnabled("trackRatingAverage", true);
+	expect(await getModuleEnabled("trackRatingAverage")).toBe(true);
+	expect((await getAllModulesEnabled()).trackRatingAverage).toBe(true);
+	await runModule("trackRatingAverage", callback);
+	expect(callback).toHaveBeenCalledOnce();
+	await setModuleEnabled("trackRatingAverage", false);
+	expect(await getModuleEnabled("trackRatingAverage")).toBe(false);
+});
+
 test("can toggle follow status independently of profile editing", async () => {
 	toggles.set("userPage", false);
 	await setModuleEnabled("followStatus", true);
@@ -105,7 +128,7 @@ test("retains other module settings and defaults", async () => {
 	const enabled = await getAllModulesEnabled();
 	expect(enabled.searchFocus).toBe(false);
 	expect(enabled.hideReviews).toBe(false);
-	expect(enabled.hideRatings).toBe(true);
+	expect(enabled.hideRatings).toBe(false);
 	expect(await getModuleEnabled("hideCommentBoxes")).toBe(false);
 	expect(await getModuleEnabled("releaseTheme")).toBe(false);
 	expect((await getAllModulesEnabled()).releaseTheme).toBe(false);
