@@ -8,15 +8,14 @@
 //
 // ----------------------------------------------------------------------- //
 
-import type { ComponentChild } from "preact";
 import { useState } from "preact/hooks";
 
 import { SEARCHABLES } from "~/shared/services";
-import { fold } from "~/shared/utils/one-shot";
 
 import { type CheckResults, runChecks } from "./check-runner";
 import { recallInput, rememberInput } from "./remembered-input";
 import { type SearchResult, searchOne } from "./search-check";
+import { renderSearchStatus } from "./search-status";
 
 const DEFAULT_ARTIST = "Violent Magic Orchestra";
 const DEFAULT_TITLE = "Death Rave";
@@ -80,27 +79,10 @@ export function SearchPanel() {
 			<ul>
 				{Object.entries(results).map(([name, status]) => (
 					<li key={name}>
-						{name}: {renderStatus(status)}
+						{name}: {renderSearchStatus(status)}
 					</li>
 				))}
 			</ul>
 		</section>
 	);
 }
-
-const renderStatus = fold<Error, SearchResult, ComponentChild>(
-	() => "…",
-	() => "…",
-	(error) => `FAIL — ${error.message}`,
-	(result) =>
-		"notFound" in result ? (
-			"NOT FOUND"
-		) : (
-			<>
-				PASS —{" "}
-				<a href={result.url} target="_blank" rel="noreferrer">
-					{result.url}
-				</a>
-			</>
-		),
-);
