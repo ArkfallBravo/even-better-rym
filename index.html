@@ -40,16 +40,32 @@
 </head>
 <body>
   <h1>Privacy Policy</h1>
-  <p class="updated">Last updated: July 26, 2026</p>
+  <p class="updated">Last updated: December 7, 2026</p>
 
   <p>EvenBetterRYM is a browser extension that adds quality-of-life improvements to RateYourMusic.com.</p>
 
   <h2>Summary</h2>
-  <p><strong>EvenBetterRYM does not collect, store, or transmit any user data.</strong></p>
+  <p><strong>EvenBetterRYM doesn't collect your data.</strong> The developer runs no servers, uses no analytics or tracking, and never receives anything from the extension. To provide some features, the extension contacts third-party services directly from your browser, as described below.</p>
 
-  <h2>Details</h2>
-  <p>The extension runs entirely on your device. It does not operate any servers, does not use analytics or tracking of any kind, and does not send your browsing activity, account information, or any other personal data anywhere.</p>
-  <p>Any requests the extension makes to third-party services (such as streaming platforms, for linking release pages to matching tracks/albums) are made directly from your browser to that service, using only the information needed to perform the lookup you initiated. EvenBetterRYM itself does not see, log, or store the results of those requests.</p>
+  <h2>What stays on your device</h2>
+  <p>Your settings, cached search results and any diagnostic logs you turn on are stored only on your device, in Safari's extension storage and the app's own settings. Nothing is uploaded. You can clear saved Spotify search logs from the extension's Debug Options; other diagnostic logs stay in Safari's extension storage until you clear your Safari history.</p>
+
+  <h2>What the extension sends to third-party services</h2>
+  <p>Some features send information about the page you're viewing straight from your browser to another service. That service sees your IP address, like any website you visit.</p>
+  <p>Automatically, when you open a page:</p>
+  <ul>
+    <li><strong>Suggested Streaming Links</strong> sends the current release's artist and title to streaming services such as Apple Music, Spotify, Bandcamp, Deezer, Qobuz, Tidal, SoundCloud and YouTube. The YouTube search runs on youtube.com in a hidden frame, so YouTube receives your youtube.com cookies with each search, as it would for any visit to youtube.com. Turning off Suggested Streaming Links in the extension popup stops these searches.</li>
+    <li><strong>Artist Location Map</strong> sends the names of concert cities that aren't in its built-in list to OpenStreetMap's Nominatim service. Results are cached on your device.</li>
+    <li><strong>RateYourMusic features</strong>, such as track genres and descriptors, load pages from rateyourmusic.com using your existing RYM session.</li>
+  </ul>
+  <p>Only when you click:</p>
+  <ul>
+    <li><strong>Search Wikipedia</strong> sends the release's artist and title to Wikipedia and Wikidata.</li>
+    <li><strong>Search on Discogs</strong> and <strong>View Discogs images</strong> send the release's artist, title, label or catalogue number to Discogs.</li>
+    <li><strong>Search WhoSampled</strong> opens WhoSampled with the artist and title in the link.</li>
+    <li><strong>Import</strong> sends the link you paste to the service it belongs to.</li>
+  </ul>
+  <p>Each service handles these requests under its own privacy policy. The extension popup's Disclosures page lists the third-party notices.</p>
 
   <h2>Contact</h2>
   <p>If you have questions about this policy, please open an issue on the <a href="https://github.com/ArkfallBravo/even-better-rym">GitHub repository</a>.</p>
