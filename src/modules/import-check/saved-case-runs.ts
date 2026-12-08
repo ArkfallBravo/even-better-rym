@@ -20,7 +20,7 @@ import {
 } from "./search-check";
 
 // The error kind a service gets when it declines a request for coming too fast.
-export const DECLINED_ERROR_KIND = "HTTP 503";
+const DECLINED_ERROR_KIND = "HTTP 503";
 // The only service whose search sends requests to MusicBrainz.
 const MUSICBRAINZ_CALLER_ID: ServiceId = "bandcamp";
 

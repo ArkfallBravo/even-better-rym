@@ -9,7 +9,7 @@
 // ----------------------------------------------------------------------- //
 
 import type { ComponentChild } from "preact";
-import { useState } from "preact/hooks";
+import { type StateUpdater, useState } from "preact/hooks";
 
 import { SEARCHABLES } from "~/shared/services";
 import type { Searchable, Service, ServiceId } from "~/shared/services/types";
@@ -198,18 +198,19 @@ async function runCase(
 			}
 		},
 		(update) =>
-			setResults((previous) => {
-				const caseResults = previous[label] ?? {};
-				return {
-					...previous,
-					[label]:
-						typeof update === "function"
-							? update(caseResults)
-							: { ...caseResults, ...update },
-				};
-			}),
+			setResults((previous) => ({
+				...previous,
+				[label]: applyCaseUpdate(previous[label] ?? {}, update),
+			})),
 	);
 }
+
+// Applies a results update to one case's stored results.
+const applyCaseUpdate = (
+	current: CheckResults<TimedSearchResult>,
+	update: StateUpdater<CheckResults<TimedSearchResult>>,
+): CheckResults<TimedSearchResult> =>
+	typeof update === "function" ? update(current) : { ...current, ...update };
 
 // Lists how many times each kind of error came up since the last "Run all".
 function ErrorTally({ kinds }: { kinds: string[] }) {

@@ -12,7 +12,7 @@ import type { ReleaseIssue } from "~/shared/release-data";
 import { Discogs } from "~/shared/services/discogs";
 import type { createDiscogsSearch } from "~/shared/services/discogs/search";
 
-import type { SearchResult } from "./search-check";
+import { type SearchResult, toSearchResult } from "./search-check";
 
 export const DISCOGS_IMPORT_URL =
 	"https://www.discogs.com/master/1537555-Various-Artists-The-World-Of-Monnom-Black?srsltid=AfmBOoqjtXH5Zo59uIDBc5UoNflH_FzUyXm4oE1Tgbv8H5-GbVh9yEcA";
@@ -38,9 +38,6 @@ const toReleaseIssue = (fields: DiscogsFields): ReleaseIssue => ({
 	format: "",
 	year: undefined,
 });
-
-const toSearchResult = (url: string | undefined): SearchResult =>
-	url === undefined ? { notFound: true } : { url };
 
 // Imports the saved Discogs release the way the add-release page's Import does.
 export const importDiscogsRelease = async (): Promise<SearchResult> => {

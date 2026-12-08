@@ -27,6 +27,7 @@ import type {
 	TokenResponse,
 } from "~/shared/services/spotify/codecs";
 import { parseError } from "~/shared/utils/error";
+import { parseRetryAfterMs } from "~/shared/utils/http-error";
 import type { FetchRequest } from "~/shared/utils/messaging";
 import * as storage from "~/shared/utils/storage";
 
@@ -148,15 +149,14 @@ function hasArtist(item: SearchItem, searchedArtists: string[]): boolean {
 	);
 }
 
-// Returns when to retry after a 429, from its Retry-After seconds or a default.
+// Returns when to retry after a 429, from its Retry-After or a default.
 export function retryAtFrom(
 	retryAfter: string | undefined,
 	now: number,
 ): number {
-	const seconds = Number(retryAfter);
-	const waitSeconds =
-		Number.isFinite(seconds) && seconds > 0 ? seconds : DEFAULT_RETRY_SECONDS;
-	return now + waitSeconds * 1000;
+	const waitMs = parseRetryAfterMs(retryAfter, now) ?? 0;
+	// A zero or unreadable wait falls back to the default.
+	return now + (waitMs > 0 ? waitMs : DEFAULT_RETRY_SECONDS * 1000);
 }
 
 // Returns the error shown while Spotify is rate-limiting searches.

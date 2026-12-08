@@ -201,7 +201,7 @@ test("skips a Bandcamp page that no longer exists, checking each with HEAD only"
 	vi.mocked(fetch)
 		.mockResolvedValueOnce(kingDudeSearch)
 		.mockResolvedValueOnce(kingDudeLinks)
-		.mockRejectedValueOnce(new Error("HTTP 404"))
+		.mockRejectedValueOnce(new HttpError("HTTP 404", 404))
 		.mockResolvedValueOnce("");
 	await expect(searchMusicBrainz(kingDudeMetadata)).resolves.toBe(
 		kingDudeArtistPage,
@@ -213,8 +213,8 @@ test("falls back to a full download when a HEAD request can't tell", async () =>
 	vi.mocked(fetch)
 		.mockResolvedValueOnce(kingDudeSearch)
 		.mockResolvedValueOnce(kingDudeLinks)
-		.mockRejectedValueOnce(new Error("HTTP 405"))
-		.mockRejectedValueOnce(new Error("HTTP 404"))
+		.mockRejectedValueOnce(new HttpError("HTTP 405", 405))
+		.mockRejectedValueOnce(new HttpError("HTTP 404", 404))
 		.mockResolvedValueOnce("");
 	await expect(searchMusicBrainz(kingDudeMetadata)).resolves.toBe(
 		kingDudeArtistPage,
@@ -359,7 +359,7 @@ test("skips the link lookup when no release matches", async () => {
 test("waits 1 s before retrying when a decline doesn't say how long", async () => {
 	vi.mocked(sleep).mockClear();
 	vi.mocked(fetch)
-		.mockRejectedValueOnce(new Error("HTTP 503: Service Unavailable"))
+		.mockRejectedValueOnce(new HttpError("HTTP 503: Service Unavailable", 503))
 		.mockResolvedValueOnce(JSON.stringify({ releases: [] }));
 	await expect(
 		searchMusicBrainz({ artist: "DIIV", title: "ZIRP!" }),
@@ -384,7 +384,7 @@ test("waits as long as a decline's Retry-After asks before retrying", async () =
 
 test("keeps retrying through a burst of nine declines", async () => {
 	for (let declines = 0; declines < 9; declines++) {
-		vi.mocked(fetch).mockRejectedValueOnce(new Error("HTTP 503"));
+		vi.mocked(fetch).mockRejectedValueOnce(new HttpError("HTTP 503", 503));
 	}
 	vi.mocked(fetch).mockResolvedValueOnce(JSON.stringify({ releases: [] }));
 	await expect(
@@ -395,7 +395,7 @@ test("keeps retrying through a burst of nine declines", async () => {
 
 test("gives up after MusicBrainz declines ten times, counting each", async () => {
 	for (let declines = 0; declines < 10; declines++) {
-		vi.mocked(fetch).mockRejectedValueOnce(new Error("HTTP 503"));
+		vi.mocked(fetch).mockRejectedValueOnce(new HttpError("HTTP 503", 503));
 	}
 	const declinedBefore = getDeclinedRequestCount();
 	await expect(
@@ -406,7 +406,7 @@ test("gives up after MusicBrainz declines ten times, counting each", async () =>
 });
 
 test("doesn't retry other errors", async () => {
-	vi.mocked(fetch).mockRejectedValueOnce(new Error("HTTP 400"));
+	vi.mocked(fetch).mockRejectedValueOnce(new HttpError("HTTP 400", 400));
 	await expect(
 		searchMusicBrainz({ artist: "DIIV", title: "ZIRP!" }),
 	).rejects.toThrow("HTTP 400");

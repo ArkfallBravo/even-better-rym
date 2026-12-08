@@ -101,11 +101,8 @@ export const findMatchingReleases = (
 	releases: MusicBrainzRelease[],
 	metadata: Parameters<SearchFunction>[0],
 ): MusicBrainzRelease[] => {
-	const { title, releaseType } = metadata;
+	const { artist, title, releaseType } = metadata;
 	const normalizedTitle = normalizeSearchTitle(title);
-	const artist = isVariousArtists(metadata.artist)
-		? "Various Artists"
-		: metadata.artist;
 	const byArtist = releases.filter((release) =>
 		hasMatchingArtists(release, artist, metadata.artistAlias),
 	);
@@ -129,6 +126,10 @@ export const findBandcampAlbumUrls = (
 		.map((relation) => relation.url?.resource ?? "")
 		.filter((url) => BANDCAMP_ALBUM_REGEX.test(url));
 
+// Checks whether an error is the server's answer with the given status.
+const hasStatus = (error: unknown, status: number): boolean =>
+	error instanceof HttpError && error.status === status;
+
 // Asks for a page and reports whether it exists, is gone (404), or couldn't be told.
 const checkPage = async (
 	url: string,
@@ -138,9 +139,7 @@ const checkPage = async (
 		await fetch({ url, method });
 		return "exists";
 	} catch (error) {
-		const isGone =
-			error instanceof Error && error.message.startsWith("HTTP 404");
-		return isGone ? "gone" : "unknown";
+		return hasStatus(error, 404) ? "gone" : "unknown";
 	}
 };
 
@@ -166,9 +165,6 @@ const waitForRequestSlot = async (): Promise<void> => {
 	lastRequestAt = Date.now();
 };
 
-const isDeclined = (error: unknown): boolean =>
-	error instanceof Error && error.message.startsWith("HTTP 503");
-
 // Returns how long a declined request asks to be waited out, or the default when it doesn't say.
 const getRetryDelayMs = (error: unknown): number =>
 	(error instanceof HttpError
@@ -189,8 +185,9 @@ const getJson = <T>(path: string, parameters: Record<string, string>) =>
 				});
 				return JSON.parse(response) as T;
 			} catch (error) {
-				if (isDeclined(error)) recordDeclinedRequest();
-				if (!isDeclined(error) || attempt >= MAX_ATTEMPTS) throw error;
+				const isDeclined = hasStatus(error, 503);
+				if (isDeclined) recordDeclinedRequest();
+				if (!isDeclined || attempt >= MAX_ATTEMPTS) throw error;
 				await sleep(getRetryDelayMs(error));
 			}
 		}
