@@ -1,5 +1,160 @@
 # Plan / open work
 
+- Bandcamp autofind behind Bandcamp's bot check (2026-12-07/08), for 2.5.1
+  and as a PR to kknq. Status: tested by the user in Safari (three "Run
+  all" passes plus a real RYM page) and **committed on `main`** on
+  2026-12-08 (`8c540d2` fallback, `5e91509` fetch, `17cca0a` panel
+  timing/re-runs, `75f8c8d` cache keys, `0695389` saved-case links). Not
+  yet done: committing and pushing the upstream branch, the PR, the
+  privacy policy, 2.5.1. The third "Run all" had no errors and 7 of 7
+  hand-checked Bandcamp cases right except Monnom Black ("none"); Apple
+  Music still reports ~0.01 s, so it may have another cache layer
+  (unchecked).
+  - Root cause: Bandcamp now answers the extension's search requests with
+    a 3,036-byte "Client Challenge" page (HTTP 200). Confirmed in Safari
+    2026-12-08 from the debug background page, with `credentials` both
+    `omit` and `include`; a normal Safari tab gets 18 `.result-info`
+    results, so the markup is unchanged. curl gets 403 even on Bandcamp's
+    homepage, so curl results say nothing about browsers. Not found:
+    since when. kknq has no issue/PR about it (checked 2026-12-08).
+  - Ruled out (user agreed after discussion): anything that gets the
+    extension past the check: unchallenged endpoints, running the
+    challenge script in a hidden frame, or carrying the user's clearance
+    cookie into scripted searches. Claude Code's safety check blocked the
+    endpoint probing. A click-through "search on Bandcamp" link is not an
+    acceptable fix (user).
+  - Design: `bandcamp/search.ts` parses each search page with
+    `parseSearchPage`, which throws `BandcampChallengeError` on the
+    challenge title, so `withSearchTitleVariants` stops after one request
+    (60–160 ms in Safari, measured 2026-12-08). `search` then falls back
+    to `bandcamp/musicbrainz.ts`'s `searchMusicBrainz`: a release search
+    (`release:"T" AND artist:"A"`, just `release:"T"` for Various
+    Artists, limit 25), kept only on a strict `normalizeSearchTitle` match
+    and when the RYM artist (or alias) is credited, either as one name
+    ("Mumford & Sons") or as every " & " part; then up to 5 `/release/<id>?inc=url-rels` lookups, returning
+    the first `*.bandcamp.com/album/` link. Other Bandcamp errors don't
+    fall back. Requests are serialized (`createSerialQueue`), spaced 1.1 s
+    apart, and a 503 is retried twice after 3 s. User-Agent:
+    `EvenBetterRYM/<manifest version> ( <issues URL> )`; the polyfill is
+    imported lazily, since loading it at module level broke
+    `volume-search.test.ts` under vitest.
+  - MusicBrainz facts (docs, 2026-12-08): about 1 request a second per IP,
+    503 beyond it (the prototype still hit 24 503s at 1.1 s spacing); a
+    User-Agent naming the app and a contact is required; free for
+    non-commercial use (the app is free); core data CC0. It sends
+    `Access-Control-Allow-Origin: *` and its preflight allows a
+    `User-Agent` header. WebKit dropped `User-Agent` from its forbidden
+    headers in 2017 (Chrome still drops it), and Safari sends a custom
+    one: a background-page fetch to httpbin.org/headers echoed
+    `EvenBetterRYM-test/0.1` back (2026-12-08). Rate limit is fine at
+    page-load pace (user).
+  - Contact URL: the fork uses `ArkfallBravo/even-better-rym/issues`
+    (approved by the user); the upstream branch uses
+    `kknq/even-better-rym/issues`. The user insists kknq isn't put on the
+    line without being told: the PR description must say the contact
+    points at kknq's repo and ask if that's OK.
+  - Decided for now (user on the fence): when Bandcamp is blocked and
+    MusicBrainz has no link, the icon shows plain "not found", not the
+    `Failed` badge. The PR description must state this decision.
+  - Coverage (prototype `prototypes/musicbrainz-coverage/`, before the
+    strict matching): 24 of 27 saved cases matched a release, 8 had a
+    Bandcamp link, ~6 plausibly right. The Devil May Cry 5 fan-cover false
+    positive is acceptable (no official release); a false positive chosen
+    over a real link would not be. Strict title matching should drop the
+    Monnom Black volume II/III matches (unit-tested, not yet run live).
+  - Where the code is: upstream branch `fix/bandcamp-musicbrainz-search`
+    in the worktree `prototypes/upstream-bandcamp/` (node_modules
+    symlinked to the main checkout's), patch also at
+    `prototypes/bandcamp-musicbrainz.patch`; the fork copy is applied in
+    the main checkout with file headers added. Fork-only: the saved-cases
+    panel now times each result, tallies error kinds across a run and its
+    re-runs, and has "Re-run declined (N)" for HTTP 503 results
+    (`import-check/saved-case-runs.ts`); "Copy results" appends each
+    result's time.
+  - First Safari "Run all" (2026-12-08, before the changes below): 5 right
+    Bandcamp links (Death Rave, King Dude & Chelsea Wolfe, NØ MAN, Sarah
+    Davachi, DIIV), no wrong ones; Monnom Black now "none" instead of a
+    wrong volume; DMC5's fan cover gone. Lost Avith Ortega (MusicBrainz
+    title "…(Original Soundtrack)"). Bandcamp times mostly 2–4 s, worst
+    12–23 s; one "HTTP 503" ("!!!"), which "Re-run declined" cleared.
+  - Since then: `findMatchingReleases` also accepts `isEpTitle`,
+    `isExpandedTitle` and `isSoundtrackTitle` forms (in that order, after
+    exact titles), in both copies; "Copy results" is now
+    `{ errors: {kind: count}, cases: {...} }` (fork only).
+  - Second Safari "Run all" (2026-12-08, with those changes): no errors at
+    all; 6 right Bandcamp links (Avith Ortega back; King Dude & Chelsea
+    Wolfe now the label's `notjustreligiousmusic` page for the same
+    release), no wrong ones. Bandcamp times 0.2–8.7 s, worst Sakamoto
+    13.3 s and Svartidauði 20.4 s (both with several MusicBrainz
+    matches). Found in passing: "Run all" doesn't clear versioned cache
+    keys (`applemusic-search-v2`, `deezer-search-v3`, `tidal-search-v2`),
+    because `isSearchCacheKey` only accepts names ending in `-search`, so
+    those three services show cached results (0.00 s). Bandcamp's
+    `bandcamp-search` key is cleared, so its results are fresh. Fixed
+    2026-12-08 (fork only): `isSearchCacheKey` also accepts a `-vN`
+    suffix, with a test that failed first.
+  - Hand-checked Bandcamp links (all already on RYM, so their RYM pages
+    show RYM's link and don't exercise autofind) were added to seven
+    saved cases on 2026-12-08. King Dude & Chelsea Wolfe expects the
+    artist's page, but MusicBrainz also lists the label's page for the
+    same release and the second run picked that one, so it would grade
+    WRONG LINK; the user hasn't chosen between preferring artist pages
+    and allowing several accepted links.
+  - A real RYM page without a Bandcamp link (the user's example, Melting
+    Pot Records' "The Reckoning EP",
+    `meltingpot-records.bandcamp.com/album/the-reckoning-ep-digipot70`)
+    found nothing: MusicBrainz has neither that URL (`/ws/2/url` lookup:
+    Not Found) nor a "The Reckoning" release on Melting Pot. That's the
+    coverage limit, not a bug. The icon ended faint ("not found", no
+    failed badge), so the content-script path (custom User-Agent, lazy
+    polyfill import) ran without errors. A positive find from a real RYM
+    page is still unchecked.
+  - The label page MusicBrainz lists for King Dude & Chelsea Wolfe
+    (`notjustreligiousmusic.bandcamp.com/album/njrm-002-…`) is a Bandcamp
+    404, yet MusicBrainz doesn't mark the link ended. So the artist page
+    is the right expected link, and MusicBrainz links can be dead.
+    Album pages aren't behind the bot check (Safari background fetch,
+    2026-12-08: the label page 404, 49 KB, title "Bandcamp"; the artist
+    page 200, 303 KB, the album's title). So `searchMusicBrainz` now
+    requests each Bandcamp album link in order (`findBandcampAlbumUrls`,
+    `isLiveBandcampPage`) and skips one that answers 404; any other
+    failure keeps the link. Costs one album-page download per link
+    returned. In both copies, with tests.
+  - Googling like the user's userscript was ruled out for autofind:
+    automated Google searches break Google's terms and hit its "unusual
+    traffic" check. Paid search APIs (Google Programmable Search, Brave)
+    would share one quota across all users; prices/quotas not checked.
+  - The fork's `fetch` (`shared/utils/fetch.ts`) used to resend every
+    error response through the background, so each MusicBrainz 503 sent
+    two back-to-back requests. The user worried that resend may rescue
+    other services (e.g. a service refusing the RYM page's origin but
+    accepting the extension's; never measured), so it now skips the
+    resend only for 429 and 503 and keeps it for every other error
+    (decided 2026-12-08). `formatHttpError` (`shared/utils/http-error.ts`)
+    gives both paths the same "HTTP 503: …" text. Upstream's `fetch` goes
+    straight to the background, so the PR branch doesn't need this. The
+    `todo.md` item about the double-fire stays open for the non-rate-limit
+    statuses until measured.
+  - For the PR description: the challenge and the custom User-Agent were
+    only confirmed in Safari; MDN says Chrome silently drops a custom
+    `User-Agent` in `fetch`, so Chrome users likely send Chrome's own UA
+    to MusicBrainz.
+  - Real autofind runs in the RYM content script, where the fork's `fetch`
+    tries a direct cross-origin fetch first (with the custom User-Agent
+    and a CORS preflight) and the polyfill import is a dynamic chunk; the
+    debug panel runs as an extension page. So the test must include real
+    RYM release pages, not just "Run all".
+  - Next: user tests "Run all" and a couple of real RYM release pages in
+    the debug build; then commit both, push the upstream branch with
+    `-u origin`, open the PR (stating the points above), update the gh-pages privacy policy to list MusicBrainz
+    as an automatic request (show the user the wording first), and ship
+    2.5.1. Later: efficiency pass (e.g. Bandcamp only on the first search
+    of the day; fewer lookups).
+  - Note: with the worktree inside `prototypes/`, a bare `npx vitest run`
+    from the main checkout also runs the worktree's tests (and one Tidal
+    test fails there, resolving `~` to the main checkout's `src`). Use
+    `npx vitest run --dir src`.
+
 - v2.5 follow-ups (submitted 2026-12-07; the full writeup is in
   `docs/archive/app-store-v2.5-submission-2026-12.md`).
   - Pushed 2026-12-07: `main`, the `app-store-v2.5-submission` tag (the
@@ -74,8 +229,9 @@
     Apple Music regions and Qobuz's `open.` vs locale URLs match; Bandcamp
     keeps its artist subdomain and SoundCloud its full path.
   - `search-cache.ts`: "Run all" first removes every `["<name>-search", …]`
-    key from `storage.local` (only Bandcamp and Spotify searches are
-    `withCache`-wrapped), so results aren't an hour stale.
+    or versioned `["<name>-search-vN", …]` key from `storage.local` (every
+    service's search is `withCache`-wrapped since the 3.4.x syncs), so
+    results aren't an hour stale.
   - Cases run one at a time, services in parallel, with no pause between
     cases. Every service starts ticked (YouTube was unticked while its
     search used the Data API's daily quota). "Copy results" copies `{case: {service: url |

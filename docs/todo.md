@@ -1,20 +1,27 @@
 # Todo
 
+- Bring the user's "Click on track or album name to google it" userscript
+  into the extension as a feature (user, 2026-12-08). The user found a
+  Bandcamp link autofind misses (Melting Pot Records' "The Reckoning EP")
+  by googling the release with it and taking the first Bandcamp result.
+  Click-only: the user opens the search, so it isn't automated searching
+  (automating it was ruled out as breaking Google's terms). Two UI ideas,
+  undecided: a magnifying-glass button in the streaming-links bar that
+  searches the album, or making the release title itself the search link
+  (as the userscript does; it also covers track names). The script lives
+  in the user's `../Userscripts` repo (installed copy: the `BACKUP COPY`
+  version, see `CLAUDE.md`); read it before designing. It edits
+  `.album_title`, which once deleted the `[AlbumNNN]` box and can hide
+  the reference-link buttons, so a built-in version should leave the
+  title's text nodes intact. A new click-only request to Google means a
+  privacy-policy line. Needs a `PageKey` toggle like other modules.
+
 - Find why Apple Music autofind misses every Vertigoaway release (user,
   2026-12-07). Their Wavelength of My Energy is a saved case in
   `import-check/autofind-cases.ts` with the expected Apple Music link.
   The debug panel's saved-cases run found that exact link (2026-12-07), so
   the search itself works with the case's artist/title; compare with what
   the RYM release page passes (artist name, title, release type).
-
-- Bandcamp autofind finds nothing for any saved case (all 28 "none",
-  debug build, 2026-12-07). curl of `bandcamp.com/search?q=…&item_type=a`
-  returns a 3 KB "Client Challenge" page, so Bandcamp now puts a bot check
-  in front of search; `bandcamp/search.ts` (unchanged by the 3.4.2 sync)
-  just sees no `.result-info`. Unchecked whether Safari's own request gets
-  the challenge too, and since when. Affects upstream as well. Ships as
-  2.5.1 after 2.5 (user, 2026-12-07); build the fix from `upstream/main`
-  and send it to kknq as a PR too.
 
 - Saved autofind cases, shared by vitest and the import-check panel
   (decided 2026-11-29). The user sends release links over time. For each,
@@ -205,7 +212,12 @@
   inconsistent across attempts (which of the two requests' errors surfaces,
   or whether a rate limit gets hit on the second call, can vary run to
   run). Fix: return/throw immediately on a non-ok direct-fetch response
-  instead of falling through.
+  instead of falling through. Partly done 2026-12-08: 429 and 503 are no
+  longer resent. The user held back the rest because the resend may be
+  rescuing other services' searches (e.g. a 403 to the RYM page's origin
+  that the extension's own request gets past). Before changing it, log
+  each direct error response whose background resend then succeeds, and
+  run the saved cases.
 
 - Tidal's `requestToken()` (`src/shared/services/tidal/auth.ts`) fetches a
   fresh OAuth token on every single search call, with no caching —
@@ -341,7 +353,11 @@
 - Track genres/descriptors (`track-tags`, upstream code) don't work on one
   release: rateyourmusic.com/release/album/various-artists/devil-may-cry-5/
   (reported 2026-12-01; it works on other releases). What goes wrong (no
-  tags, or an error in the status line) wasn't recorded. Not investigated
-  yet. Get the status text and the console error first. Since
+  tags, or an error in the status line) wasn't recorded. On 2026-12-07 the
+  user saw `EvenBetterRYM: could not load track genres and descriptors`
+  in the console on both v2.4 and a debug build, so it predates 2.5; the
+  error object logged after it (and the status line text) are still
+  needed. Not investigated yet. Get the status text and the console error
+  first. Since
   `track-tags` is kknq's code, ask before changing it; it may belong
   upstream. It's also in the saved autofind cases.
