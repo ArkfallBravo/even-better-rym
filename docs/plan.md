@@ -23,9 +23,18 @@
   site answering again minutes later); that archive also held 35 iCloud
   copies from `dist/` (see `todo.md`). `dist/` was rebuilt and cleaned
   with `prototypes/icloud-dupes/clean-dist-duplicates.sh` (all 82 copies
-  identical, deleted). Not yet done: a fresh archive, checked before
-  upload, then submit, set the changelog date and tag
-  `app-store-v2.5.1-submission`; kknq's answer on #286. The third "Run all" had no errors and 7 of 7
+  identical, deleted). Build 19 was then submitted with its changelog
+  entry still reading "Not yet released"; the user pulled it from review
+  and **build 20 was submitted on 2026-12-08**, dated "8 December 2026"
+  (the user's rule: date an entry the day it's finalized, built and sent
+  for review). Its archive (15:37) was checked after upload: 2.5.1 (20),
+  manifest matching `dist/`, dated changelog, no copies. To stop this
+  recurring, a release `build:safari` now fails unless the newest
+  `safari/changelog.html` entry is for the Xcode version and has a date
+  (`src/safari-changelog-entry.ts`; debug builds skip it). Still open:
+  push the `app-store-v2.5.1-submission` tag, a stale `ArchiveIntermediates`
+  `pluginkit` entry (the user hasn't said whether to remove it), recording
+  2.5.1 as live, kknq's answer on #286. The third "Run all" had no errors and 7 of 7
   hand-checked Bandcamp cases right except Monnom Black ("none"); Apple
   Music still reports ~0.01 s, so it may have another cache layer
   (unchecked).
@@ -341,10 +350,9 @@
   - When 2.5 is live (check with the iTunes lookup in `CLAUDE.md`), record
     it in `CLAUDE.md`'s "Shipped versions", and watch whether the App
     Store update opens the changelog tab (never confirmed for 2.4).
-  - Next release: the Bandcamp bot-challenge fix as 2.5.1, also sent
-    upstream as a PR (`todo.md`). Its upload is the first with
-    `ITSAppUsesNonExemptEncryption = NO`, so App Store Connect shouldn't
-    ask the export compliance question; check that it doesn't.
+  - 2.5.1 was the first upload with `ITSAppUsesNonExemptEncryption = NO`,
+    so App Store Connect shouldn't have asked the export compliance
+    question; whether it did is unconfirmed (ask the user).
 
 - v2.4 follow-ups (submitted 2026-11-30, live 2026-12-01; the full
   writeup is in `docs/archive/app-store-v2.4-submission-2026-11.md`).
