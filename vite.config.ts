@@ -1,10 +1,21 @@
+// ----------------------------------------------------------------------- //
+//
+// MODULE  : vite.config.ts
+//
+// PURPOSE : Build and test configuration for the extension
+//
+// CREATED : 9/26/2024
+//
+// ----------------------------------------------------------------------- //
+
 import { readFileSync } from "node:fs";
 import { copyFile } from "node:fs/promises";
 import path from "node:path";
 
 import preact from "@preact/preset-vite";
 import webExtension from "@samrum/vite-plugin-web-extension";
-import { defineConfig, loadEnv, type Plugin } from "vite";
+import { loadEnv, type Plugin } from "vite";
+import { configDefaults, defineConfig } from "vitest/config";
 import { getManifest } from "./src/manifest";
 import { readSafariAppVersion } from "./src/safari-app-version";
 import { importCheckPagePath } from "./src/shared/debug-tools";
@@ -87,6 +98,10 @@ export default defineConfig(({ mode, command }) => {
 			alias: {
 				"~": path.resolve(__dirname, "./src"),
 			},
+		},
+		test: {
+			// Upstream-based worktrees live there, and their tests resolve "~" to this checkout.
+			exclude: [...configDefaults.exclude, "prototypes/**"],
 		},
 	};
 });

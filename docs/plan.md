@@ -150,10 +150,9 @@
     as an automatic request (show the user the wording first), and ship
     2.5.1. Later: efficiency pass (e.g. Bandcamp only on the first search
     of the day; fewer lookups).
-  - Note: with the worktree inside `prototypes/`, a bare `npx vitest run`
-    from the main checkout also runs the worktree's tests (and one Tidal
-    test fails there, resolving `~` to the main checkout's `src`). Use
-    `npx vitest run --dir src`.
+  - Fixed 2026-12-08: vitest skips `prototypes/**` (`vite.config.ts`), so
+    the worktree's tests no longer run, and fail, in the main checkout's
+    pre-commit hook.
 
 - v2.5 follow-ups (submitted 2026-12-07; the full writeup is in
   `docs/archive/app-store-v2.5-submission-2026-12.md`).
