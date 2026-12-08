@@ -1,0 +1,1 @@
+Fixed: Suggested Bandcamp links work again. Bandcamp started blocking the extension's searches in early December, so when it does, the extension now finds the release on MusicBrainz and uses the Bandcamp link listed there. These links can take a few seconds to appear, and releases MusicBrainz doesn't link to Bandcamp won't get one.

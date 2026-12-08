@@ -11,7 +11,15 @@
   pushed to `origin` and opened as kknq/even-better-rym#286 on
   2026-12-08 (body: `prototypes/upstream-bandcamp-pr-body.md`; asks kknq
   about the contact URL and the "not found" choice; Chrome/Firefox
-  untested). Not yet done: kknq's answer, the privacy policy, 2.5.1. The third "Run all" had no errors and 7 of 7
+  untested). 2.5.1 prepared 2026-12-08: Xcode bumped to 2.5.1 build 19,
+  a 2.5.1 changelog section ("Not yet released"), `app store submission
+  stuff/v2.5.1/` (2.5's description unchanged, new What's New), release
+  `build:safari` checked (2.5.1, no DEBUG, no import-check page, Discogs
+  key in, `dist/` matches the Xcode references), privacy policy MusicBrainz
+  sentence drafted in the `prototypes/gh-pages/` worktree. Not yet done:
+  the user's OK on the texts, publishing the policy, archive and submit,
+  then set the changelog date and tag `app-store-v2.5.1-submission`;
+  kknq's answer on #286. The third "Run all" had no errors and 7 of 7
   hand-checked Bandcamp cases right except Monnom Black ("none"); Apple
   Music still reports ~0.01 s, so it may have another cache layer
   (unchecked).
@@ -36,10 +44,13 @@
     (`release:"T" AND artist:"A"`, just `release:"T"` for Various
     Artists, limit 25), kept only on a strict `normalizeSearchTitle` match
     and when the RYM artist (or alias) is credited, either as one name
-    ("Mumford & Sons") or as every " & " part; then up to 5 `/release/<id>?inc=url-rels` lookups, returning
-    the first `*.bandcamp.com/album/` link. Other Bandcamp errors don't
-    fall back. Requests are serialized (`createSerialQueue`), spaced 1.1 s
-    apart, and a 503 is retried twice after 3 s. User-Agent:
+    ("Mumford & Sons") or as every " & " part; then one release-group
+    browse (`/release?release-group=<id>&inc=url-rels`) per matched
+    album, returning the first `*.bandcamp.com/album/` link whose page
+    answers a `HEAD` (or `GET`, when HEAD can't tell) without a 404. Other
+    Bandcamp errors don't fall back. Requests are serialized
+    (`createSerialQueue`), spaced 1.1 s apart, and a 503 is retried up to
+    10 times after its Retry-After (default 1 s). User-Agent:
     `EvenBetterRYM/<manifest version> ( <issues URL> )`; the polyfill is
     imported lazily, since loading it at module level broke
     `volume-search.test.ts` under vitest.
