@@ -4,9 +4,14 @@
   and as a PR to kknq. Status: tested by the user in Safari (three "Run
   all" passes plus a real RYM page) and **committed on `main`** on
   2026-12-08 (`8c540d2` fallback, `5e91509` fetch, `17cca0a` panel
-  timing/re-runs, `75f8c8d` cache keys, `0695389` saved-case links). Not
-  yet done: committing and pushing the upstream branch, the PR, the
-  privacy policy, 2.5.1. The third "Run all" had no errors and 7 of 7
+  timing/re-runs, `75f8c8d` cache keys, `0695389` saved-case links). The
+  upstream branch is committed as `851d584` (2026-12-08: browse, 10
+  attempts, HEAD check; no `HttpError`/Retry-After, since upstream's
+  `fetch` throws plain errors, and no decline counter), with the PR text
+  pushed to `origin` and opened as kknq/even-better-rym#286 on
+  2026-12-08 (body: `prototypes/upstream-bandcamp-pr-body.md`; asks kknq
+  about the contact URL and the "not found" choice; Chrome/Firefox
+  untested). Not yet done: kknq's answer, the privacy policy, 2.5.1. The third "Run all" had no errors and 7 of 7
   hand-checked Bandcamp cases right except Monnom Black ("none"); Apple
   Music still reports ~0.01 s, so it may have another cache layer
   (unchecked).
