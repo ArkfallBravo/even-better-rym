@@ -222,7 +222,36 @@
       no errors, all 6 previously found Bandcamp links found (Monnom
       Black still "none"), 40 declines but never more than 4 in a row
       for one search, total Bandcamp time 100 s (vs 119 s with the 3 s
-      wait), slowest case 8.7 s (Svartidauði).
+      wait), slowest case 8.7 s (Svartidauði). Committed `22c943c`.
+    - `Retry-After` (checked 2026-12-08, 25 paced shell requests, 11
+      declined): every 503 carried `Retry-After: 1`, which the 1.1 s
+      retry already matches, so reading it would change nothing. Its
+      `x-ratelimit-who` header blamed `global` (7) or `search-shed` (4),
+      never our IP: MusicBrainz's own rate-limit doc
+      (`wiki.musicbrainz.org/MusicBrainz_API/Rate_Limiting`) has a
+      global 300-requests-a-second cap. So the declines are MusicBrainz
+      load, not our pace, and slowing down wouldn't reduce them.
+    - Dead-page check now asks with `HEAD` first (fork only, not yet
+      tested in Safari): `checkPage` returns exists / gone (404) /
+      unknown, and only "unknown" falls back to the full `GET`, so a
+      server that mishandles HEAD costs one extra request but can't
+      lose the 404 check. `FetchRequest.method` gained `"HEAD"`.
+      Bandcamp answers HEAD properly (Safari background console,
+      2026-12-08): 404 for the dead King Dude label page in 255 ms, 200
+      for the artist page in 415 ms.
+    - Retry-After honoured anyway, for futureproofing (user): the fork's
+      `fetch` now throws `HttpError` (`shared/utils/http-error.ts`) with
+      the status and `Retry-After` from either path (status 0, no answer,
+      stays a plain `Error`), `parseRetryAfterMs` reads seconds or a
+      date, and `getJson` sleeps that long (default 1 s) before the next
+      request slot. Caveat: MusicBrainz's 503s send no
+      `Access-Control-Expose-Headers`, and the extension has no
+      MusicBrainz host permission, so browsers likely hide `Retry-After`
+      from it and the 1 s default applies (inferred from CORS rules, not
+      checked in Safari). Two older Retry-After parsers
+      (`background/spotify-api-search.ts` `retryAtFrom`, seconds only;
+      kknq's `artist-discography.ts` `retryAt`) could move onto
+      `parseRetryAfterMs`; not done.
       From now on only the fork gets changes until the PR is prepared
       (user), then port to the upstream worktree in one go.
   - For the PR description: the challenge and the custom User-Agent were
@@ -234,12 +263,31 @@
     and a CORS preflight) and the polyfill import is a dynamic chunk; the
     debug panel runs as an extension page. So the test must include real
     RYM release pages, not just "Run all".
-  - Next: user tests "Run all" and a couple of real RYM release pages in
-    the debug build; then commit both, push the upstream branch with
-    `-u origin`, open the PR (stating the points above), update the gh-pages privacy policy to list MusicBrainz
-    as an automatic request (show the user the wording first), and ship
-    2.5.1. Later: efficiency pass (e.g. Bandcamp only on the first search
-    of the day; fewer lookups).
+  - Safari "Run all" with the HEAD check and Retry-After (2026-12-08):
+    no errors, same 6 Bandcamp links, 19 declines (vs 40 the run
+    before), total Bandcamp time 79 s (vs 100 s; 160 s before the speed
+    work). Declines vary run to run with MusicBrainz's load, so the HEAD
+    saving can't be separated from them in one run. Not yet committed.
+  - Next:
+    1. Commit the HEAD check and Retry-After handling (fork).
+    2. Open a few real RYM pages without a Bandcamp link in the debug
+       build: a real page makes only 2–3 MusicBrainz requests, so
+       declines (and times) there are probably far lower than "Run all"
+       shows (inference). Still unchecked: a positive find on a real
+       page.
+    3. When the user says to prepare the PR: port everything to the
+       upstream worktree in one pass (minus fork-only debug pieces and
+       headers; upstream's background `fetch` doesn't return
+       `retryAfter`, so the Retry-After part needs that too or gets
+       dropped), push with `-u origin`, open the PR stating the points
+       above.
+    4. Update the gh-pages privacy policy (MusicBrainz automatic
+       request, plus the Bandcamp album-page HEAD check); show the user
+       the wording first. Then ship 2.5.1.
+    - Speed ideas not taken: caching misses (hides newly added
+      MusicBrainz links until expiry), starting MusicBrainz alongside
+      Bandcamp's search or skipping Bandcamp's search for the day once
+      blocked (each saves ~0.1 s).
   - Fixed 2026-12-08: vitest skips `prototypes/**` (`vite.config.ts`), so
     the worktree's tests no longer run, and fail, in the main checkout's
     pre-commit hook.

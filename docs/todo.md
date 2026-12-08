@@ -1,5 +1,12 @@
 # Todo
 
+- Move the two older Retry-After parsers onto `parseRetryAfterMs`
+  (`shared/utils/http-error.ts`, added 2026-12-08 for MusicBrainz, reads
+  seconds or a date): `background/spotify-api-search.ts`'s `retryAtFrom`
+  (seconds only, 60 s default) and `shared/artist-discography.ts`'s
+  `retryAt` (kknq's code, so ask before touching; 1-minute floor, 5-minute
+  default). Each keeps its own default and floor.
+
 - Bring the user's "Click on track or album name to google it" userscript
   into the extension as a feature (user, 2026-12-08). The user found a
   Bandcamp link autofind misses (Melting Pot Records' "The Reckoning EP")
