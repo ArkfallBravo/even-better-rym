@@ -11,6 +11,7 @@
 import { beforeEach, expect, test, vi } from "vitest";
 
 import { fetch } from "~/shared/utils/fetch";
+import { HttpError } from "~/shared/utils/http-error";
 import { sleep } from "~/shared/utils/sleep";
 import type { MusicBrainzRelease } from "./musicbrainz";
 import {
@@ -180,34 +181,55 @@ const kingDudeSearch = JSON.stringify({
 	],
 });
 
-test("skips a Bandcamp page that no longer exists", async () => {
+const kingDudeMetadata = {
+	artist: "King Dude & Chelsea Wolfe",
+	title: "Sing More Songs Together...",
+};
+const kingDudeArtistPage =
+	"https://kingdude.bandcamp.com/album/king-dude-chelsea-wolfe-sing-more-songs-together";
+const kingDudeLabelPage =
+	"https://notjustreligiousmusic.bandcamp.com/album/njrm-002-king-dude-chelsea-wolfe-sing-more-songs-together";
+
+// Returns the method of each request made to a Bandcamp page.
+const bandcampPageMethods = () =>
+	vi
+		.mocked(fetch)
+		.mock.calls.filter(([request]) => request.url.includes("bandcamp.com"))
+		.map(([request]) => request.method);
+
+test("skips a Bandcamp page that no longer exists, checking each with HEAD only", async () => {
 	vi.mocked(fetch)
 		.mockResolvedValueOnce(kingDudeSearch)
 		.mockResolvedValueOnce(kingDudeLinks)
 		.mockRejectedValueOnce(new Error("HTTP 404"))
-		.mockResolvedValueOnce("<html>album page</html>");
-	await expect(
-		searchMusicBrainz({
-			artist: "King Dude & Chelsea Wolfe",
-			title: "Sing More Songs Together...",
-		}),
-	).resolves.toBe(
-		"https://kingdude.bandcamp.com/album/king-dude-chelsea-wolfe-sing-more-songs-together",
+		.mockResolvedValueOnce("");
+	await expect(searchMusicBrainz(kingDudeMetadata)).resolves.toBe(
+		kingDudeArtistPage,
 	);
+	expect(bandcampPageMethods()).toEqual(["HEAD", "HEAD"]);
 });
 
-test("keeps a Bandcamp link when checking its page fails for another reason", async () => {
+test("falls back to a full download when a HEAD request can't tell", async () => {
 	vi.mocked(fetch)
 		.mockResolvedValueOnce(kingDudeSearch)
 		.mockResolvedValueOnce(kingDudeLinks)
+		.mockRejectedValueOnce(new Error("HTTP 405"))
+		.mockRejectedValueOnce(new Error("HTTP 404"))
+		.mockResolvedValueOnce("");
+	await expect(searchMusicBrainz(kingDudeMetadata)).resolves.toBe(
+		kingDudeArtistPage,
+	);
+	expect(bandcampPageMethods()).toEqual(["HEAD", "GET", "HEAD"]);
+});
+
+test("keeps a Bandcamp link when neither check can tell", async () => {
+	vi.mocked(fetch)
+		.mockResolvedValueOnce(kingDudeSearch)
+		.mockResolvedValueOnce(kingDudeLinks)
+		.mockRejectedValueOnce(new Error("Load failed"))
 		.mockRejectedValueOnce(new Error("Load failed"));
-	await expect(
-		searchMusicBrainz({
-			artist: "King Dude & Chelsea Wolfe",
-			title: "Sing More Songs Together...",
-		}),
-	).resolves.toBe(
-		"https://notjustreligiousmusic.bandcamp.com/album/njrm-002-king-dude-chelsea-wolfe-sing-more-songs-together",
+	await expect(searchMusicBrainz(kingDudeMetadata)).resolves.toBe(
+		kingDudeLabelPage,
 	);
 });
 
@@ -334,7 +356,7 @@ test("skips the link lookup when no release matches", async () => {
 	expect(fetch).toHaveBeenCalledTimes(1);
 });
 
-test("retries at the normal request spacing when MusicBrainz declines a request", async () => {
+test("waits 1 s before retrying when a decline doesn't say how long", async () => {
 	vi.mocked(sleep).mockClear();
 	vi.mocked(fetch)
 		.mockRejectedValueOnce(new Error("HTTP 503: Service Unavailable"))
@@ -343,9 +365,21 @@ test("retries at the normal request spacing when MusicBrainz declines a request"
 		searchMusicBrainz({ artist: "DIIV", title: "ZIRP!" }),
 	).resolves.toBeUndefined();
 	expect(fetch).toHaveBeenCalledTimes(2);
+	expect(sleep).toHaveBeenCalledWith(1000);
 	for (const [waitMs] of vi.mocked(sleep).mock.calls) {
 		expect(waitMs).toBeLessThanOrEqual(1100);
 	}
+});
+
+test("waits as long as a decline's Retry-After asks before retrying", async () => {
+	vi.mocked(sleep).mockClear();
+	vi.mocked(fetch)
+		.mockRejectedValueOnce(new HttpError("HTTP 503", 503, "5"))
+		.mockResolvedValueOnce(JSON.stringify({ releases: [] }));
+	await expect(
+		searchMusicBrainz({ artist: "DIIV", title: "ZIRP!" }),
+	).resolves.toBeUndefined();
+	expect(sleep).toHaveBeenCalledWith(5000);
 });
 
 test("keeps retrying through a burst of nine declines", async () => {

@@ -9,6 +9,7 @@
 // ----------------------------------------------------------------------- //
 
 import { fetch } from "~/shared/utils/fetch";
+import { HttpError, parseRetryAfterMs } from "~/shared/utils/http-error";
 import { createSerialQueue } from "~/shared/utils/serial-queue";
 import { sleep } from "~/shared/utils/sleep";
 
@@ -28,8 +29,10 @@ const API_ROOT = "https://musicbrainz.org/ws/2";
 const CONTACT_URL = "https://github.com/ArkfallBravo/even-better-rym/issues";
 // MusicBrainz declines (HTTP 503) clients averaging over one request a second.
 const REQUEST_INTERVAL_MS = 1100;
-// Declines come in bursts, and each retry waits only for the next request slot.
+// Declines come in bursts, and each retry waits only as long as MusicBrainz asks.
 const MAX_ATTEMPTS = 10;
+// MusicBrainz's own Retry-After on its 503s, used when the header can't be read.
+const DEFAULT_RETRY_AFTER_MS = 1000;
 const SEARCH_LIMIT = 25;
 // MusicBrainz's largest page for a browse request.
 const BROWSE_LIMIT = 100;
@@ -44,6 +47,7 @@ export type MusicBrainzRelease = {
 
 type ReleaseSearchResponse = { releases?: MusicBrainzRelease[] };
 type ReleaseLookupResponse = { relations?: { url?: { resource: string } }[] };
+type PageCheck = "exists" | "gone" | "unknown";
 type ReleaseGroupBrowseResponse = {
 	releases?: (MusicBrainzRelease & ReleaseLookupResponse)[];
 	"release-count"?: number;
@@ -125,15 +129,29 @@ export const findBandcampAlbumUrls = (
 		.map((relation) => relation.url?.resource ?? "")
 		.filter((url) => BANDCAMP_ALBUM_REGEX.test(url));
 
+// Asks for a page and reports whether it exists, is gone (404), or couldn't be told.
+const checkPage = async (
+	url: string,
+	method: "HEAD" | "GET",
+): Promise<PageCheck> => {
+	try {
+		await fetch({ url, method });
+		return "exists";
+	} catch (error) {
+		const isGone =
+			error instanceof Error && error.message.startsWith("HTTP 404");
+		return isGone ? "gone" : "unknown";
+	}
+};
+
 // Checks that a Bandcamp page still exists; MusicBrainz keeps some links after Bandcamp removes the page.
 const isLiveBandcampPage = async (url: string): Promise<boolean> => {
-	try {
-		await fetch({ url, method: "GET" });
-		return true;
-	} catch (error) {
-		// Only a 404 proves the page is gone; any other failure keeps the link.
-		return !(error instanceof Error && error.message.startsWith("HTTP 404"));
-	}
+	// A HEAD request skips downloading the page; the full GET is the fallback when HEAD can't tell.
+	const headCheck = await checkPage(url, "HEAD");
+	const check =
+		headCheck === "unknown" ? await checkPage(url, "GET") : headCheck;
+	// Only a 404 proves the page is gone; any other failure keeps the link.
+	return check !== "gone";
 };
 
 // Imported on first use, since loading the polyfill outside an extension throws.
@@ -151,7 +169,13 @@ const waitForRequestSlot = async (): Promise<void> => {
 const isDeclined = (error: unknown): boolean =>
 	error instanceof Error && error.message.startsWith("HTTP 503");
 
-// Fetches one MusicBrainz response, one request at a time, retrying at the next request slot when it declines.
+// Returns how long a declined request asks to be waited out, or the default when it doesn't say.
+const getRetryDelayMs = (error: unknown): number =>
+	(error instanceof HttpError
+		? parseRetryAfterMs(error.retryAfter, Date.now())
+		: undefined) ?? DEFAULT_RETRY_AFTER_MS;
+
+// Fetches one MusicBrainz response, one request at a time, retrying after the wait a decline asks for.
 const getJson = <T>(path: string, parameters: Record<string, string>) =>
 	queue(async () => {
 		for (let attempt = 1; ; attempt++) {
@@ -167,6 +191,7 @@ const getJson = <T>(path: string, parameters: Record<string, string>) =>
 			} catch (error) {
 				if (isDeclined(error)) recordDeclinedRequest();
 				if (!isDeclined(error) || attempt >= MAX_ATTEMPTS) throw error;
+				await sleep(getRetryDelayMs(error));
 			}
 		}
 	});

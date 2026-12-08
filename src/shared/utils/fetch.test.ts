@@ -1,7 +1,18 @@
+// ----------------------------------------------------------------------- //
+//
+// MODULE  : fetch.test.ts
+//
+// PURPOSE : Tests for the direct-then-background fetch helper
+//
+// CREATED : 10/28/2026
+//
+// ----------------------------------------------------------------------- //
+
 import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { backgroundFetch } from "~/modules/background/fetch";
 import { fetch } from "./fetch";
+import { HttpError } from "./http-error";
 import { sendBackgroundMessage } from "./messaging";
 
 vi.mock("./messaging", () => ({ sendBackgroundMessage: vi.fn() }));
@@ -84,6 +95,70 @@ describe("fetch", () => {
 
 		await expect(fetch({ url: "https://example.com" })).resolves.toBe("album");
 		expect(sendBackgroundMessage).toHaveBeenCalledTimes(1);
+	});
+
+	test("passes on a direct rate limit's status and Retry-After", async () => {
+		vi.stubGlobal(
+			"fetch",
+			vi
+				.fn()
+				.mockResolvedValue(
+					new Response("", { status: 503, headers: { "Retry-After": "2" } }),
+				),
+		);
+
+		const error = await fetch({ url: "https://example.com" }).catch(
+			(caught: unknown) => caught,
+		);
+		expect(error).toBeInstanceOf(HttpError);
+		expect(error).toMatchObject({ status: 503, retryAfter: "2" });
+	});
+
+	test("passes on a background error's status and Retry-After", async () => {
+		vi.stubGlobal(
+			"fetch",
+			vi.fn().mockRejectedValue(new TypeError("Load failed")),
+		);
+		vi.mocked(sendBackgroundMessage).mockResolvedValue({
+			id: "request-1",
+			type: "fetch",
+			data: {
+				body: "",
+				status: 503,
+				statusText: "Service Unavailable",
+				retryAfter: "3",
+				error: "HTTP 503: Service Unavailable",
+			},
+		});
+
+		const error = await fetch({ url: "https://example.com" }).catch(
+			(caught: unknown) => caught,
+		);
+		expect(error).toBeInstanceOf(HttpError);
+		expect(error).toMatchObject({ status: 503, retryAfter: "3" });
+	});
+
+	test("reports a background request that got no answer as a plain error", async () => {
+		vi.stubGlobal(
+			"fetch",
+			vi.fn().mockRejectedValue(new TypeError("Load failed")),
+		);
+		vi.mocked(sendBackgroundMessage).mockResolvedValue({
+			id: "request-1",
+			type: "fetch",
+			data: {
+				body: "",
+				status: 0,
+				statusText: "Network error",
+				error: "Load failed",
+			},
+		});
+
+		const error = await fetch({ url: "https://example.com" }).catch(
+			(caught: unknown) => caught,
+		);
+		expect(error).not.toBeInstanceOf(HttpError);
+		expect(error).toMatchObject({ message: "Load failed" });
 	});
 
 	test("falls back to the background when the direct request can't be made", async () => {

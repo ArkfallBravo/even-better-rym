@@ -8,7 +8,7 @@
 //
 // ----------------------------------------------------------------------- //
 
-import { formatHttpError } from "./http-error";
+import { formatHttpError, HttpError } from "./http-error";
 import type {
 	FetchRequest,
 	FetchResponse,
@@ -44,7 +44,11 @@ export const fetch = async (data: FetchRequest["data"]): Promise<string> => {
 		});
 		if (direct.ok) return await direct.text();
 		if (RATE_LIMIT_STATUSES.has(direct.status)) {
-			rateLimitError = new Error(formatHttpError(direct));
+			rateLimitError = new HttpError(
+				formatHttpError(direct),
+				direct.status,
+				direct.headers.get("retry-after") ?? undefined,
+			);
 		}
 	} catch {
 		// fall through to background fetch
@@ -57,8 +61,14 @@ export const fetch = async (data: FetchRequest["data"]): Promise<string> => {
 		type: "fetch",
 		data,
 	});
-	if (response.data.error) throw new Error(response.data.error);
-	return response.data.body;
+	const { error, status, retryAfter, body } = response.data;
+	if (error) {
+		// Status 0 means the request never got an answer.
+		throw status > 0
+			? new HttpError(error, status, retryAfter)
+			: new Error(error);
+	}
+	return body;
 };
 
 /**
