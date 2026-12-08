@@ -352,9 +352,6 @@
   - When 2.5 is live (check with the iTunes lookup in `CLAUDE.md`), record
     it in `CLAUDE.md`'s "Shipped versions", and watch whether the App
     Store update opens the changelog tab (never confirmed for 2.4).
-  - 2.5.1 was the first upload with `ITSAppUsesNonExemptEncryption = NO`,
-    so App Store Connect shouldn't have asked the export compliance
-    question; whether it did is unconfirmed (ask the user).
 
 - v2.4 follow-ups (submitted 2026-11-30, live 2026-12-01; the full
   writeup is in `docs/archive/app-store-v2.4-submission-2026-11.md`).
