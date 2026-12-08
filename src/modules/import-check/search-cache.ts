@@ -8,6 +8,9 @@
 //
 // ----------------------------------------------------------------------- //
 
+// A search cache's name, like "spotify-search" or a versioned "deezer-search-v3".
+const SEARCH_CACHE_NAME_REGEX = /-search(?:-v\d+)?$/;
+
 // Checks whether a storage key holds a cached service search result.
 export function isSearchCacheKey(key: string): boolean {
 	if (!key.startsWith("[")) {
@@ -16,7 +19,7 @@ export function isSearchCacheKey(key: string): boolean {
 	try {
 		const parsed = JSON.parse(key) as unknown;
 		const name = Array.isArray(parsed) ? (parsed as unknown[])[0] : undefined;
-		return typeof name === "string" && name.endsWith("-search");
+		return typeof name === "string" && SEARCH_CACHE_NAME_REGEX.test(name);
 	} catch {
 		return false;
 	}

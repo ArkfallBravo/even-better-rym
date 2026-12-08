@@ -21,6 +21,17 @@ describe("isSearchCacheKey", () => {
 		expect(isSearchCacheKey(key)).toBe(true);
 	});
 
+	test("matches a versioned search cache's key", () => {
+		for (const name of [
+			"applemusic-search-v2",
+			"deezer-search-v3",
+			"tidal-search-v2",
+		]) {
+			const key = JSON.stringify([name, [{ artist: "A", title: "B" }]]);
+			expect(isSearchCacheKey(key)).toBe(true);
+		}
+	});
+
 	test("ignores other cached results", () => {
 		const key = JSON.stringify(["bandcamp-resolve-v6", ["https://a.com"]]);
 		expect(isSearchCacheKey(key)).toBe(false);
