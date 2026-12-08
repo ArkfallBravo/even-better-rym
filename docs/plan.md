@@ -135,6 +135,96 @@
     straight to the background, so the PR branch doesn't need this. The
     `todo.md` item about the double-fire stays open for the non-rate-limit
     statuses until measured.
+  - Speed investigation (2026-12-08, before the PR; user: "without
+    sacrificing accuracy"). Prototype `prototypes/bandcamp-speed/`
+    (`compare.run.ts`, run with `npx vitest run --root . --config
+    prototypes/bandcamp-speed/vitest.config.ts`; results in
+    `results.txt`) ran all 27 saved cases from the shell with the
+    product's matching code, pacing and retry rules. It compared the
+    committed per-release lookups (`/release/<id>?inc=url-rels`, up to 5)
+    against one browse per matched release group
+    (`/release?release-group=<id>&inc=url-rels&limit=100`), taking links
+    only from releases `findMatchingReleases` kept, in its order.
+    - Same Bandcamp candidates, in the same order, on 27 of 27 cases.
+    - After the search: lookups 46 requests, 7 of them 503s, 66 s total;
+      browse 25 requests, 4 503s, 36 s. Svartidauði 7.5 s → 1.1 s, Sarah
+      Davachi 7.5 s → 1.1 s, DIIV 3.4 s → 1.0 s.
+    - No case had more than 5 matches or a release group over 100
+      releases, so the lookup cap and browse paging never mattered here.
+      Browse would check every match, which could only add finds.
+    - 503s were common even at 1.1 s spacing: 11 of 71 requests, each
+      costing the 3 s retry wait. That's the next lever (retry delay),
+      unmeasured. Album-page checks can't be timed from the shell (curl
+      and Node get 403 from Bandcamp).
+    - Implemented 2026-12-08 (user chose it), in both copies, not yet
+      committed or tested in Safari: `searchMusicBrainz` walks the
+      matched releases in order, and `createLinksLoader` browses a
+      release's group the first time one of its releases is needed
+      (`browseReleaseGroup` pages by 100 until every matched release in
+      that group is in). A matched release the browse leaves out (or one
+      with no group id) gets the old single lookup, so nothing can be
+      lost. `MAX_RELEASE_LOOKUPS` is gone: every match is checked. Tests
+      cover one browse for several editions (ignoring an unmatched
+      edition's link), paging, and the lookup fallback.
+    - First Safari "Run all" with it: same 6 Bandcamp links, total
+      Bandcamp time 150 s vs 160 s the run before. Multi-edition cases
+      much faster (Svartidauði 20.1 → 7.3 s, DIIV 8.8 → 2.5 s), but
+      single-request cases slower ([KRTM] 2.2 → 8.6 s with only the
+      search), presumably MusicBrainz 503s retried after 3 s, which the
+      error tally doesn't show since it only counts final failures.
+      Sakamoto stays at 13–14 s every run, unexplained.
+    - So the fork now counts declined requests (fork only, debug use):
+      `bandcamp/musicbrainz-declines.ts` keeps a running count that
+      `getJson` bumps on each 503, `searchTimed` records the difference
+      per search, the panel shows "(5.40 s, 2 declined)", and Copy
+      results adds a `declinedRequests` total (summed over the current
+      results, so a re-run replaces its case's earlier count).
+    - Retry wait (user leaning towards dropping it, or making it equal
+      to the normal spacing): `getJson` already waits for the 1.1 s
+      request slot before every attempt, so `RETRY_DELAY_MS = 0` gives
+      a retry exactly the normal spacing. Undecided; next step is a run
+      with the decline counter.
+    - Run with the counter (3 s retry wait): Bandcamp results had 20
+      declined requests across 15 of 27 cases, about 60 s of retry
+      waiting out of 119 s total Bandcamp time; cases with no declines
+      took 0.25–4.4 s. (The copied total said 45: the first counter
+      also charged Bandcamp's declines to the other services running
+      beside it. Fixed: only Bandcamp's search records them.)
+    - About 20 declines in roughly 50 MusicBrainz requests is far more
+      than the shell prototype's 11 in 71. Hypothesis, unverified:
+      MusicBrainz isn't in the manifest's host permissions, so each
+      request (custom `User-Agent` header, cross-origin) costs a CORS
+      preflight `OPTIONS` too, possibly doubling what MusicBrainz counts
+      against the 1-a-second limit. Shell test running
+      (`prototypes/bandcamp-speed/preflight.run.ts`, results in
+      `preflight-results.txt`): same requests with and without an
+      `OPTIONS` first, alternating which goes first per case. Result
+      (`preflight-summary.txt`, one run, 3 s retry wait): plain 10 of 58
+      GETs declined; with preflights 14 of 62, and none of the 62
+      `OPTIONS` declined. Not the doubling the hypothesis predicts, so
+      preflights probably aren't what MusicBrainz is counting, and
+      adding a MusicBrainz host permission likely wouldn't help much.
+      MusicBrainz declines about 1 in 6 requests even from the shell at
+      1.1 s spacing; why Safari runs see more is still unknown.
+    - Retry wait dropped (user, 2026-12-08), in both copies: a declined
+      request is retried at the next 1.1 s request slot, no extra 3 s.
+      Test checks no wait exceeds 1,100 ms. Safari "Run all" with it:
+      Bandcamp total 88 s (vs 119 s), but 39 declines (vs 20) and 6
+      searches failed outright with "HTTP 503" after all 3 attempts
+      were declined (Death Rave, DIIV and NØ MAN among them, so three
+      hand-checked links lost); two "Re-run declined" passes recovered
+      them. Quick retries seem to land inside the same throttled
+      window, so dropping the wait trades lost links for speed, which
+      breaks the user's "without sacrificing accuracy". User's call:
+      keep no wait and raise `MAX_ATTEMPTS` from 3 to 10 (fork only so
+      far), so a request rides out a burst of up to 9 declines; worst
+      case about 11 s per request before it fails. Safari "Run all":
+      no errors, all 6 previously found Bandcamp links found (Monnom
+      Black still "none"), 40 declines but never more than 4 in a row
+      for one search, total Bandcamp time 100 s (vs 119 s with the 3 s
+      wait), slowest case 8.7 s (Svartidauði).
+      From now on only the fork gets changes until the PR is prepared
+      (user), then port to the upstream worktree in one go.
   - For the PR description: the challenge and the custom User-Agent were
     only confirmed in Safari; MDN says Chrome silently drops a custom
     `User-Agent` in `fetch`, so Chrome users likely send Chrome's own UA
