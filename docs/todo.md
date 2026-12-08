@@ -1,5 +1,22 @@
 # Todo
 
+- Keep iCloud's duplicate files out of the shipped bundle. iCloud copies
+  `dist/` files that a build rewrites while it's syncing (`main 2.js`,
+  `index-XPtd7CBR 2.js`): about 40 to 80 reappear 20 to 60 s after
+  `npm run build:safari` (watched 2026-12-08), some stale. Xcode bundles
+  the whole folder, so the 2.1 to 2.4 archives shipped 41 to 76 of them
+  (approved anyway), 2.5's had none, and the first 2.5.1 archive had 35.
+  Until fixed, run `prototypes/icloud-dupes/clean-dist-duplicates.sh dist
+  300` after `build:safari` and archive once it reports no copies: it
+  deletes only copies byte-identical to their original (`cmp`) and keeps
+  and lists the rest. On 2026-12-08 all 82 copies were identical. The
+  user wants any automatic version event-driven, not polling: run on new
+  files only. `fswatch` (Homebrew, not installed) as a LaunchAgent with
+  install/uninstall scripts was offered for the whole repo; the user said
+  "maybe later" (2026-12-08). launchd's own `WatchPaths` isn't recursive,
+  so it would miss copies in subfolders. Lasting fix: build somewhere iCloud doesn't
+  sync (e.g. a `dist.nosync` output the Xcode references point at).
+
 - Move `shared/artist-discography.ts`'s Retry-After parser `retryAt` onto
   `parseRetryAfterMs` (`shared/utils/http-error.ts`, reads seconds or a
   date), keeping its 1-minute floor and 5-minute default. It's kknq's code,

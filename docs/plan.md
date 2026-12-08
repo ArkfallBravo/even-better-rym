@@ -16,10 +16,16 @@
   stuff/v2.5.1/` (2.5's description unchanged, new What's New), release
   `build:safari` checked (2.5.1, no DEBUG, no import-check page, Discogs
   key in, `dist/` matches the Xcode references), privacy policy MusicBrainz
-  sentence drafted in the `prototypes/gh-pages/` worktree. Not yet done:
-  the user's OK on the texts, publishing the policy, archive and submit,
-  then set the changelog date and tag `app-store-v2.5.1-submission`;
-  kknq's answer on #286. The third "Run all" had no errors and 7 of 7
+  sentence published (gh-pages `f50dfb4`, live). Committed and pushed:
+  `main` `d5eaec3`, Xcode repo `97151a2`. The first archive (14:40) failed
+  to upload because Apple's developer services answered the code-signing
+  step with a 503 maintenance page (not listed on Apple's status feed,
+  site answering again minutes later); that archive also held 35 iCloud
+  copies from `dist/` (see `todo.md`). `dist/` was rebuilt and cleaned
+  with `prototypes/icloud-dupes/clean-dist-duplicates.sh` (all 82 copies
+  identical, deleted). Not yet done: a fresh archive, checked before
+  upload, then submit, set the changelog date and tag
+  `app-store-v2.5.1-submission`; kknq's answer on #286. The third "Run all" had no errors and 7 of 7
   hand-checked Bandcamp cases right except Monnom Black ("none"); Apple
   Music still reports ~0.01 s, so it may have another cache layer
   (unchecked).
