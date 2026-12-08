@@ -1,3 +1,14 @@
+// ----------------------------------------------------------------------- //
+//
+// MODULE  : fetch.ts
+//
+// PURPOSE : Cross-origin requests from content scripts and extension pages
+//
+// CREATED : 2/14/2021
+//
+// ----------------------------------------------------------------------- //
+
+import { formatHttpError } from "./http-error";
 import type {
 	FetchRequest,
 	FetchResponse,
@@ -6,11 +17,16 @@ import type {
 } from "./messaging";
 import { sendBackgroundMessage } from "./messaging";
 
+// Statuses that mean "too many requests", where resending at once only makes it worse.
+const RATE_LIMIT_STATUSES = new Set([429, 503]);
+
 export const fetch = async (data: FetchRequest["data"]): Promise<string> => {
 	// Try a direct fetch from the content script first. On iOS Safari, the
 	// background page can't reach external APIs even with host permissions, so
 	// we use direct CORS fetches when the API supports it (most do). Fall back
-	// to the background path for APIs that don't allow cross-origin access.
+	// to the background path for APIs that don't allow cross-origin access or
+	// answer the direct request with an error, except a rate limit.
+	let rateLimitError: Error | undefined;
 	try {
 		const url = new URL(data.url);
 		if (data.urlParameters) {
@@ -20,15 +36,21 @@ export const fetch = async (data: FetchRequest["data"]): Promise<string> => {
 				}
 			}
 		}
-		const response = await globalThis.fetch(url.toString(), {
+		const direct = await globalThis.fetch(url.toString(), {
 			method: data.method,
 			headers: data.headers,
 			credentials: data.credentials,
 			body: data.body,
 		});
-		if (response.ok) return await response.text();
+		if (direct.ok) return await direct.text();
+		if (RATE_LIMIT_STATUSES.has(direct.status)) {
+			rateLimitError = new Error(formatHttpError(direct));
+		}
 	} catch {
 		// fall through to background fetch
+	}
+	if (rateLimitError) {
+		throw rateLimitError;
 	}
 
 	const response = await sendBackgroundMessage<FetchRequest, FetchResponse>({

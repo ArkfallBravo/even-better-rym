@@ -8,6 +8,7 @@
 //
 // ----------------------------------------------------------------------- //
 
+import { formatHttpError } from "~/shared/utils/http-error";
 import type { FetchRequest, FetchResponse } from "~/shared/utils/messaging";
 
 export const backgroundFetch = async ({
@@ -42,7 +43,7 @@ export const backgroundFetch = async ({
 				...(response.ok
 					? {}
 					: {
-							error: `HTTP ${response.status}${response.statusText ? `: ${response.statusText}` : ""}`,
+							error: formatHttpError(response),
 						}),
 			},
 		};
