@@ -26,9 +26,10 @@ import { type AutofindVerdict, judgeResult } from "./autofind-verdict";
 import { type CheckResults, runChecks } from "./check-runner";
 import {
 	findDeclinedKeys,
-	formatDurationSuffix,
+	formatTimingSuffix,
 	getErrorKind,
 	searchTimed,
+	sumDeclinedRequests,
 	type TimedSearchResult,
 	tallyErrorKinds,
 } from "./saved-case-runs";
@@ -254,7 +255,7 @@ function renderStatus(
 	expected: AutofindCase["expected"][ServiceId],
 	status: OneShot<Error, TimedSearchResult>,
 ): ComponentChild {
-	const duration = formatDurationSuffix(status);
+	const duration = formatTimingSuffix(status);
 	return fold<Error, TimedSearchResult, ComponentChild>(
 		() => "…",
 		() => "…",
@@ -277,7 +278,7 @@ function renderStatus(
 	)(status);
 }
 
-// Copies the run as JSON: the error tally, then each case's link, "none" or error, with its time.
+// Copies the run as JSON: the error tally, declined MusicBrainz requests, then each case's results with their timing.
 async function copyResults(run: CopiedRun): Promise<void> {
 	const cases = Object.fromEntries(
 		Object.entries(run.results).map(([label, caseResults]) => [
@@ -291,8 +292,13 @@ async function copyResults(run: CopiedRun): Promise<void> {
 		]),
 	);
 	const errors = Object.fromEntries(tallyErrorKinds(run.errorKinds));
+	const declinedRequests = sumDeclinedRequests(
+		Object.values(run.results).flatMap((caseResults) =>
+			Object.values(caseResults),
+		),
+	);
 	await navigator.clipboard.writeText(
-		JSON.stringify({ errors, cases }, null, 2),
+		JSON.stringify({ errors, declinedRequests, cases }, null, 2),
 	);
 }
 
@@ -303,4 +309,4 @@ const summarizeStatus = (status: OneShot<Error, TimedSearchResult>): string =>
 		() => "pending",
 		(error) => `error: ${error.message}`,
 		(result) => ("url" in result ? result.url : "none"),
-	)(status) + formatDurationSuffix(status);
+	)(status) + formatTimingSuffix(status);

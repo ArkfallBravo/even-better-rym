@@ -2,13 +2,14 @@
 //
 // MODULE  : saved-case-runs.ts
 //
-// PURPOSE : Timing, error tallies and declined-request re-runs for saved cases
+// PURPOSE : Timing, declined-request counts, error tallies and re-runs for saved cases
 //
 // CREATED : 12/8/2026
 //
 // ----------------------------------------------------------------------- //
 
-import type { Searchable, Service } from "~/shared/services/types";
+import { getDeclinedRequestCount } from "~/shared/services/bandcamp/musicbrainz-declines";
+import type { Searchable, Service, ServiceId } from "~/shared/services/types";
 import { parseError } from "~/shared/utils/error";
 import type { OneShot } from "~/shared/utils/one-shot";
 
@@ -20,30 +21,44 @@ import {
 
 // The error kind a service gets when it declines a request for coming too fast.
 export const DECLINED_ERROR_KIND = "HTTP 503";
+// The only service whose search sends requests to MusicBrainz.
+const MUSICBRAINZ_CALLER_ID: ServiceId = "bandcamp";
 
-export type TimedSearchResult = SearchResult & { durationMs: number };
+// How long a search took, and how many of its requests MusicBrainz declined along the way.
+export type SearchTiming = { durationMs: number; declinedRequests: number };
+
+export type TimedSearchResult = SearchResult & SearchTiming;
 
 export class TimedSearchError extends Error {
 	constructor(
 		cause: Error,
-		readonly durationMs: number,
+		readonly timing: SearchTiming,
 	) {
 		super(cause.message);
 		this.name = cause.name;
 	}
 }
 
-// Searches one service and records how long the answer took, whether it succeeded or failed.
+// Searches one service and records its timing, whether it succeeded or failed.
 export async function searchTimed(
 	service: Service & Searchable,
 	metadata: SearchMetadata,
 ): Promise<TimedSearchResult> {
 	const start = performance.now();
+	const declinedBefore = getDeclinedRequestCount();
+	// Services run side by side, so only the one that calls MusicBrainz owns the count's rise.
+	const isMusicBrainzCaller = service.id === MUSICBRAINZ_CALLER_ID;
+	const measure = (): SearchTiming => ({
+		durationMs: performance.now() - start,
+		declinedRequests: isMusicBrainzCaller
+			? getDeclinedRequestCount() - declinedBefore
+			: 0,
+	});
 	try {
 		const result = await searchOne(service, metadata);
-		return { ...result, durationMs: performance.now() - start };
+		return { ...result, ...measure() };
 	} catch (error) {
-		throw new TimedSearchError(parseError(error), performance.now() - start);
+		throw new TimedSearchError(parseError(error), measure());
 	}
 }
 
@@ -72,25 +87,38 @@ export const findDeclinedKeys = (
 		)
 		.map(([key]) => key);
 
-// Returns how long a result or error took, if it was timed.
-const getDuration = (
+// Returns a result's or error's timing, if it was timed.
+const getTiming = (
 	status: OneShot<Error, TimedSearchResult>,
-): number | undefined => {
+): SearchTiming | undefined => {
 	if (status.type === "complete") {
-		return status.data.durationMs;
+		return status.data;
 	}
 	if (status.type === "failed" && status.error instanceof TimedSearchError) {
-		return status.error.durationMs;
+		return status.error.timing;
 	}
 	return undefined;
 };
 
-// Formats how long a result took as " (1.23 s)", or "" if it wasn't timed.
-export const formatDurationSuffix = (
+// Formats a result's timing as " (1.23 s)" or " (1.23 s, 2 declined)", or "" if it wasn't timed.
+export const formatTimingSuffix = (
 	status: OneShot<Error, TimedSearchResult>,
 ): string => {
-	const durationMs = getDuration(status);
-	return durationMs === undefined
-		? ""
-		: ` (${(durationMs / 1000).toFixed(2)} s)`;
+	const timing = getTiming(status);
+	if (timing === undefined) {
+		return "";
+	}
+	const seconds = `${(timing.durationMs / 1000).toFixed(2)} s`;
+	const declined =
+		timing.declinedRequests > 0 ? `, ${timing.declinedRequests} declined` : "";
+	return ` (${seconds}${declined})`;
 };
+
+// Adds up the declined MusicBrainz requests across the given results.
+export const sumDeclinedRequests = (
+	statuses: OneShot<Error, TimedSearchResult>[],
+): number =>
+	statuses.reduce(
+		(total, status) => total + (getTiming(status)?.declinedRequests ?? 0),
+		0,
+	);

@@ -10,14 +10,16 @@
 
 import { expect, test } from "vitest";
 
+import { recordDeclinedRequest } from "~/shared/services/bandcamp/musicbrainz-declines";
 import type { Searchable, Service } from "~/shared/services/types";
 import { complete, failed, loading } from "~/shared/utils/one-shot";
 
 import {
 	findDeclinedKeys,
-	formatDurationSuffix,
+	formatTimingSuffix,
 	getErrorKind,
 	searchTimed,
+	sumDeclinedRequests,
 	TimedSearchError,
 	tallyErrorKinds,
 } from "./saved-case-runs";
@@ -73,16 +75,77 @@ test("times a found link, a miss and an error", async () => {
 	).catch((caught: unknown) => caught);
 	expect(error).toBeInstanceOf(TimedSearchError);
 	expect((error as TimedSearchError).message).toBe("HTTP 503");
-	expect((error as TimedSearchError).durationMs).toBeGreaterThanOrEqual(0);
+	expect((error as TimedSearchError).timing.durationMs).toBeGreaterThanOrEqual(
+		0,
+	);
 });
 
-test("shows the time for results and timed errors only", () => {
+test("counts only the requests MusicBrainz declined during that search", async () => {
+	recordDeclinedRequest();
+	const declined = await searchTimed(
+		service(() => {
+			recordDeclinedRequest();
+			recordDeclinedRequest();
+			return Promise.resolve(undefined);
+		}),
+		{ artist: "A", title: "B" },
+	);
+	expect(declined.declinedRequests).toBe(2);
+
+	const error = await searchTimed(
+		service(() => {
+			recordDeclinedRequest();
+			return Promise.reject(new Error("HTTP 503"));
+		}),
+		{ artist: "A", title: "B" },
+	).catch((caught: unknown) => caught);
+	expect((error as TimedSearchError).timing.declinedRequests).toBe(1);
+});
+
+test("leaves declines out of services that don't call MusicBrainz, even while Bandcamp's search runs", async () => {
+	const spotify = {
+		id: "spotify",
+		search: () => {
+			recordDeclinedRequest();
+			return Promise.resolve(undefined);
+		},
+	} as unknown as Service & Searchable;
+	const result = await searchTimed(spotify, { artist: "A", title: "B" });
+	expect(result.declinedRequests).toBe(0);
+});
+
+test("shows the time, and declined requests when there were any, for timed results only", () => {
 	expect(
-		formatDurationSuffix(complete({ notFound: true, durationMs: 1234 })),
+		formatTimingSuffix(
+			complete({ notFound: true, durationMs: 1234, declinedRequests: 0 }),
+		),
 	).toBe(" (1.23 s)");
 	expect(
-		formatDurationSuffix(failed(new TimedSearchError(new Error("x"), 50))),
-	).toBe(" (0.05 s)");
-	expect(formatDurationSuffix(failed(new Error("x")))).toBe("");
-	expect(formatDurationSuffix(loading)).toBe("");
+		formatTimingSuffix(
+			failed(
+				new TimedSearchError(new Error("x"), {
+					durationMs: 50,
+					declinedRequests: 2,
+				}),
+			),
+		),
+	).toBe(" (0.05 s, 2 declined)");
+	expect(formatTimingSuffix(failed(new Error("x")))).toBe("");
+	expect(formatTimingSuffix(loading)).toBe("");
+});
+
+test("adds up declined requests across results and timed errors", () => {
+	expect(
+		sumDeclinedRequests([
+			complete({ notFound: true, durationMs: 1, declinedRequests: 2 }),
+			failed(
+				new TimedSearchError(new Error("HTTP 503"), {
+					durationMs: 1,
+					declinedRequests: 3,
+				}),
+			),
+			failed(new Error("untimed")),
+			loading,
+		]),
+	).toBe(5);
 });

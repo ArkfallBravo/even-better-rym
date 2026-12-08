@@ -22,25 +22,32 @@ import {
 	normalizeSearchTitle,
 } from "../search-matching";
 import type { SearchFunction } from "../types";
+import { recordDeclinedRequest } from "./musicbrainz-declines";
 
 const API_ROOT = "https://musicbrainz.org/ws/2";
 const CONTACT_URL = "https://github.com/ArkfallBravo/even-better-rym/issues";
 // MusicBrainz declines (HTTP 503) clients averaging over one request a second.
 const REQUEST_INTERVAL_MS = 1100;
-const RETRY_DELAY_MS = 3000;
-const MAX_ATTEMPTS = 3;
+// Declines come in bursts, and each retry waits only for the next request slot.
+const MAX_ATTEMPTS = 10;
 const SEARCH_LIMIT = 25;
-const MAX_RELEASE_LOOKUPS = 5;
+// MusicBrainz's largest page for a browse request.
+const BROWSE_LIMIT = 100;
 const BANDCAMP_ALBUM_REGEX = /^https?:\/\/[^/]+\.bandcamp\.com\/album\/[^/?#]+/;
 
 export type MusicBrainzRelease = {
 	id: string;
 	title: string;
 	"artist-credit"?: { name: string; artist?: { name: string } }[];
+	"release-group"?: { id: string };
 };
 
 type ReleaseSearchResponse = { releases?: MusicBrainzRelease[] };
 type ReleaseLookupResponse = { relations?: { url?: { resource: string } }[] };
+type ReleaseGroupBrowseResponse = {
+	releases?: (MusicBrainzRelease & ReleaseLookupResponse)[];
+	"release-count"?: number;
+};
 
 const queue = createSerialQueue();
 let lastRequestAt = 0;
@@ -144,7 +151,7 @@ const waitForRequestSlot = async (): Promise<void> => {
 const isDeclined = (error: unknown): boolean =>
 	error instanceof Error && error.message.startsWith("HTTP 503");
 
-// Fetches one MusicBrainz response, one request at a time, retrying when it declines.
+// Fetches one MusicBrainz response, one request at a time, retrying at the next request slot when it declines.
 const getJson = <T>(path: string, parameters: Record<string, string>) =>
 	queue(async () => {
 		for (let attempt = 1; ; attempt++) {
@@ -158,8 +165,8 @@ const getJson = <T>(path: string, parameters: Record<string, string>) =>
 				});
 				return JSON.parse(response) as T;
 			} catch (error) {
+				if (isDeclined(error)) recordDeclinedRequest();
 				if (!isDeclined(error) || attempt >= MAX_ATTEMPTS) throw error;
-				await sleep(RETRY_DELAY_MS);
 			}
 		}
 	});
@@ -174,6 +181,60 @@ const findLiveBandcampAlbumUrl = async (
 	return undefined;
 };
 
+// Fetches a release group's releases with their links, a page at a time, until every wanted release is in.
+const browseReleaseGroup = async (
+	groupId: string,
+	wantedIds: string[],
+): Promise<Map<string, ReleaseLookupResponse>> => {
+	const linksById = new Map<string, ReleaseLookupResponse>();
+	for (let offset = 0; ; offset += BROWSE_LIMIT) {
+		const page = await getJson<ReleaseGroupBrowseResponse>("/release", {
+			"release-group": groupId,
+			inc: "url-rels",
+			limit: String(BROWSE_LIMIT),
+			offset: String(offset),
+		});
+		const releases = page.releases ?? [];
+		for (const release of releases) {
+			linksById.set(release.id, release);
+		}
+		const isLastPage =
+			releases.length === 0 ||
+			offset + BROWSE_LIMIT >= (page["release-count"] ?? 0);
+		if (isLastPage || wantedIds.every((id) => linksById.has(id))) {
+			return linksById;
+		}
+	}
+};
+
+// Returns a matched release's links, browsing its whole release group the first time one of the group is needed.
+const createLinksLoader = (matches: MusicBrainzRelease[]) => {
+	const linksById = new Map<string, ReleaseLookupResponse>();
+	const browsedGroups = new Set<string>();
+	return async (
+		release: MusicBrainzRelease,
+	): Promise<ReleaseLookupResponse> => {
+		const groupId = release["release-group"]?.id;
+		if (groupId && !browsedGroups.has(groupId)) {
+			browsedGroups.add(groupId);
+			const wantedIds = matches
+				.filter((match) => match["release-group"]?.id === groupId)
+				.map((match) => match.id);
+			const groupLinks = await browseReleaseGroup(groupId, wantedIds);
+			for (const [id, links] of groupLinks) {
+				linksById.set(id, links);
+			}
+		}
+		// A release the browse didn't return is looked up on its own.
+		return (
+			linksById.get(release.id) ??
+			getJson<ReleaseLookupResponse>(`/release/${release.id}`, {
+				inc: "url-rels",
+			})
+		);
+	};
+};
+
 // Finds a release's Bandcamp album page through the links MusicBrainz lists for it.
 export const searchMusicBrainz: SearchFunction = async (metadata) => {
 	const results = await getJson<ReleaseSearchResponse>("/release", {
@@ -181,12 +242,9 @@ export const searchMusicBrainz: SearchFunction = async (metadata) => {
 		limit: String(SEARCH_LIMIT),
 	});
 	const releases = findMatchingReleases(results.releases ?? [], metadata);
-	for (const release of releases.slice(0, MAX_RELEASE_LOOKUPS)) {
-		const lookup = await getJson<ReleaseLookupResponse>(
-			`/release/${release.id}`,
-			{ inc: "url-rels" },
-		);
-		const url = await findLiveBandcampAlbumUrl(lookup);
+	const loadLinks = createLinksLoader(releases);
+	for (const release of releases) {
+		const url = await findLiveBandcampAlbumUrl(await loadLinks(release));
 		if (url) return url;
 	}
 	return undefined;

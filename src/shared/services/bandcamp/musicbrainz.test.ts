@@ -11,6 +11,7 @@
 import { beforeEach, expect, test, vi } from "vitest";
 
 import { fetch } from "~/shared/utils/fetch";
+import { sleep } from "~/shared/utils/sleep";
 import type { MusicBrainzRelease } from "./musicbrainz";
 import {
 	findBandcampAlbumUrls,
@@ -18,6 +19,7 @@ import {
 	getReleaseQuery,
 	searchMusicBrainz,
 } from "./musicbrainz";
+import { getDeclinedRequestCount } from "./musicbrainz-declines";
 
 vi.mock("~/shared/utils/fetch", () => ({ fetch: vi.fn() }));
 vi.mock("~/shared/utils/sleep", () => ({
@@ -235,6 +237,93 @@ test("looks up the matching release's links with an identifying User-Agent", asy
 	});
 });
 
+const inGroup = (
+	groupId: string,
+	editions: MusicBrainzRelease[],
+): MusicBrainzRelease[] =>
+	editions.map((edition) => ({
+		...edition,
+		"release-group": { id: groupId },
+	}));
+
+const withLinks = (edition: MusicBrainzRelease, urls: string[]) => ({
+	...edition,
+	relations: urls.map((resource) => ({ url: { resource } })),
+});
+
+test("reads every matched edition's links from one release-group browse", async () => {
+	const [cd, digital, deluxe] = inGroup("group", [
+		release("cd", "ZIRP!", ["DIIV"]),
+		release("digital", "ZIRP!", ["DIIV"]),
+		release("deluxe", "ZIRP! (Deluxe Edition)", ["DIIV"]),
+	]);
+	vi.mocked(fetch)
+		.mockResolvedValueOnce(JSON.stringify({ releases: [cd, digital, deluxe] }))
+		.mockResolvedValueOnce(
+			JSON.stringify({
+				"release-count": 3,
+				releases: [
+					withLinks(deluxe, ["https://diiv.bandcamp.com/album/zirp-deluxe"]),
+					withLinks(cd, []),
+					withLinks(digital, ["https://diiv.bandcamp.com/album/zirp"]),
+				],
+			}),
+		)
+		.mockResolvedValueOnce("<html>album page</html>");
+	await expect(
+		searchMusicBrainz({ artist: "DIIV", title: "ZIRP!" }),
+	).resolves.toBe("https://diiv.bandcamp.com/album/zirp");
+	expect(fetch).toHaveBeenCalledTimes(3);
+	expect(vi.mocked(fetch).mock.calls[1][0]).toMatchObject({
+		url: "https://musicbrainz.org/ws/2/release",
+		urlParameters: { "release-group": "group", inc: "url-rels", offset: "0" },
+	});
+});
+
+test("pages through a large release group until the matched edition appears", async () => {
+	const [wanted] = inGroup("group", [release("wanted", "ZIRP!", ["DIIV"])]);
+	const others = Array.from({ length: 100 }, (_, index) =>
+		withLinks(release(`other-${index}`, "ZIRP!", ["DIIV"]), []),
+	);
+	vi.mocked(fetch)
+		.mockResolvedValueOnce(JSON.stringify({ releases: [wanted] }))
+		.mockResolvedValueOnce(
+			JSON.stringify({ "release-count": 101, releases: others }),
+		)
+		.mockResolvedValueOnce(
+			JSON.stringify({
+				"release-count": 101,
+				releases: [withLinks(wanted, ["https://diiv.bandcamp.com/album/zirp"])],
+			}),
+		)
+		.mockResolvedValueOnce("<html>album page</html>");
+	await expect(
+		searchMusicBrainz({ artist: "DIIV", title: "ZIRP!" }),
+	).resolves.toBe("https://diiv.bandcamp.com/album/zirp");
+	expect(vi.mocked(fetch).mock.calls[2][0]).toMatchObject({
+		urlParameters: { offset: "100" },
+	});
+});
+
+test("looks up a matched edition on its own when its group browse leaves it out", async () => {
+	const [wanted] = inGroup("group", [release("wanted", "ZIRP!", ["DIIV"])]);
+	vi.mocked(fetch)
+		.mockResolvedValueOnce(JSON.stringify({ releases: [wanted] }))
+		.mockResolvedValueOnce(JSON.stringify({ "release-count": 0, releases: [] }))
+		.mockResolvedValueOnce(
+			JSON.stringify(
+				withLinks(wanted, ["https://diiv.bandcamp.com/album/zirp"]),
+			),
+		)
+		.mockResolvedValueOnce("<html>album page</html>");
+	await expect(
+		searchMusicBrainz({ artist: "DIIV", title: "ZIRP!" }),
+	).resolves.toBe("https://diiv.bandcamp.com/album/zirp");
+	expect(vi.mocked(fetch).mock.calls[2][0]).toMatchObject({
+		url: "https://musicbrainz.org/ws/2/release/wanted",
+	});
+});
+
 test("skips the link lookup when no release matches", async () => {
 	vi.mocked(fetch).mockResolvedValueOnce(
 		JSON.stringify({ releases: [release("abc", "Other", ["DIIV"])] }),
@@ -245,7 +334,8 @@ test("skips the link lookup when no release matches", async () => {
 	expect(fetch).toHaveBeenCalledTimes(1);
 });
 
-test("retries when MusicBrainz declines a request", async () => {
+test("retries at the normal request spacing when MusicBrainz declines a request", async () => {
+	vi.mocked(sleep).mockClear();
 	vi.mocked(fetch)
 		.mockRejectedValueOnce(new Error("HTTP 503: Service Unavailable"))
 		.mockResolvedValueOnce(JSON.stringify({ releases: [] }));
@@ -253,17 +343,32 @@ test("retries when MusicBrainz declines a request", async () => {
 		searchMusicBrainz({ artist: "DIIV", title: "ZIRP!" }),
 	).resolves.toBeUndefined();
 	expect(fetch).toHaveBeenCalledTimes(2);
+	for (const [waitMs] of vi.mocked(sleep).mock.calls) {
+		expect(waitMs).toBeLessThanOrEqual(1100);
+	}
 });
 
-test("gives up after MusicBrainz declines three times", async () => {
-	vi.mocked(fetch)
-		.mockRejectedValueOnce(new Error("HTTP 503"))
-		.mockRejectedValueOnce(new Error("HTTP 503"))
-		.mockRejectedValueOnce(new Error("HTTP 503"));
+test("keeps retrying through a burst of nine declines", async () => {
+	for (let declines = 0; declines < 9; declines++) {
+		vi.mocked(fetch).mockRejectedValueOnce(new Error("HTTP 503"));
+	}
+	vi.mocked(fetch).mockResolvedValueOnce(JSON.stringify({ releases: [] }));
+	await expect(
+		searchMusicBrainz({ artist: "DIIV", title: "ZIRP!" }),
+	).resolves.toBeUndefined();
+	expect(fetch).toHaveBeenCalledTimes(10);
+});
+
+test("gives up after MusicBrainz declines ten times, counting each", async () => {
+	for (let declines = 0; declines < 10; declines++) {
+		vi.mocked(fetch).mockRejectedValueOnce(new Error("HTTP 503"));
+	}
+	const declinedBefore = getDeclinedRequestCount();
 	await expect(
 		searchMusicBrainz({ artist: "DIIV", title: "ZIRP!" }),
 	).rejects.toThrow("HTTP 503");
-	expect(fetch).toHaveBeenCalledTimes(3);
+	expect(fetch).toHaveBeenCalledTimes(10);
+	expect(getDeclinedRequestCount() - declinedBefore).toBe(10);
 });
 
 test("doesn't retry other errors", async () => {
