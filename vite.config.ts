@@ -18,6 +18,7 @@ import { loadEnv, type Plugin } from "vite";
 import { configDefaults, defineConfig } from "vitest/config";
 import { getManifest } from "./src/manifest";
 import { readSafariAppVersion } from "./src/safari-app-version";
+import { checkNewestChangelogEntry } from "./src/safari-changelog-entry";
 import { importCheckPagePath } from "./src/shared/debug-tools";
 
 // Replaces upstream's changelog page with the Safari app's, keeping its file name.
@@ -54,6 +55,13 @@ export default defineConfig(({ mode, command }) => {
 				"utf8",
 			),
 		);
+		if (!debugToolsEnabled) {
+			// A release build must not ship an undated or missing changelog entry.
+			checkNewestChangelogEntry(
+				readFileSync(path.resolve(__dirname, "safari/changelog.html"), "utf8"),
+				manifest.version,
+			);
+		}
 	}
 	if (command === "serve") {
 		// The HMR loader uses extension APIs unavailable in the page world.
