@@ -29,7 +29,9 @@ export const AUTOFIND_CASES: AutofindCase[] = [
 		artist: "Violent Magic Orchestra",
 		title: "Death Rave",
 		releaseType: "album",
-		expected: {},
+		expected: {
+			bandcamp: "https://violentmagicorchestra.bandcamp.com/album/death-rave",
+		},
 	},
 	{
 		artist: "Various Artists",
@@ -69,7 +71,10 @@ export const AUTOFIND_CASES: AutofindCase[] = [
 		artist: "King Dude & Chelsea Wolfe",
 		title: "Sing More Songs Together...",
 		releaseType: "single",
-		expected: {},
+		expected: {
+			bandcamp:
+				"https://kingdude.bandcamp.com/album/king-dude-chelsea-wolfe-sing-more-songs-together",
+		},
 	},
 	{
 		artist: "Various Artists",
@@ -131,7 +136,10 @@ export const AUTOFIND_CASES: AutofindCase[] = [
 		artist: "NØ MAN",
 		title: "Between the Sword and the Neck",
 		releaseType: "album",
-		expected: {},
+		expected: {
+			bandcamp:
+				"https://nomanband.bandcamp.com/album/between-the-sword-and-the-neck-2",
+		},
 	},
 	{
 		artist: "NØ MAN",
@@ -155,13 +163,18 @@ export const AUTOFIND_CASES: AutofindCase[] = [
 		artist: "Avith Ortega",
 		title: "The Dog and the Fountain",
 		releaseType: "album",
-		expected: {},
+		expected: {
+			bandcamp:
+				"https://avithortega.bandcamp.com/album/the-dog-and-the-fountain-original-soundtrack",
+		},
 	},
 	{
 		artist: "Sarah Davachi",
 		title: "The Will of Tongues",
 		releaseType: "album",
-		expected: {},
+		expected: {
+			bandcamp: "https://sarahdavachi.bandcamp.com/album/the-will-of-tongues",
+		},
 	},
 	{
 		artist: "Marschak",
@@ -186,11 +199,12 @@ export const AUTOFIND_CASES: AutofindCase[] = [
 		expected: {},
 	},
 	{
-		// May be invented test data; drop it if the release doesn't exist.
 		artist: "DIIV",
 		title: "ZIRP!",
 		releaseType: "album",
-		expected: {},
+		expected: {
+			bandcamp: "https://diiv.bandcamp.com/album/zirp",
+		},
 	},
 	{
 		// rateyourmusic.com/release/album/various-artists/devil-may-cry-5/
