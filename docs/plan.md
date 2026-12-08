@@ -31,10 +31,12 @@
   manifest matching `dist/`, dated changelog, no copies. To stop this
   recurring, a release `build:safari` now fails unless the newest
   `safari/changelog.html` entry is for the Xcode version and has a date
-  (`src/safari-changelog-entry.ts`; debug builds skip it). Still open:
-  push the `app-store-v2.5.1-submission` tag, a stale `ArchiveIntermediates`
-  `pluginkit` entry (the user hasn't said whether to remove it), recording
-  2.5.1 as live, kknq's answer on #286. The third "Run all" had no errors and 7 of 7
+  (`src/safari-changelog-entry.ts`; debug builds skip it). Pushed
+  2026-12-08: `main`, the `app-store-v2.5.1-submission` tag (`72fdea6`)
+  and the Xcode repo's `master` (`e7916f4`); the archive's stale
+  `ArchiveIntermediates` registration was removed, leaving only
+  `/Applications`. Still open: recording 2.5.1 as live, kknq's answer on
+  #286. The third "Run all" had no errors and 7 of 7
   hand-checked Bandcamp cases right except Monnom Black ("none"); Apple
   Music still reports ~0.01 s, so it may have another cache layer
   (unchecked).
