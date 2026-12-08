@@ -24,8 +24,15 @@ import {
 } from "./autofind-cases";
 import { type AutofindVerdict, judgeResult } from "./autofind-verdict";
 import { type CheckResults, runChecks } from "./check-runner";
+import {
+	findDeclinedKeys,
+	formatDurationSuffix,
+	getErrorKind,
+	searchTimed,
+	type TimedSearchResult,
+	tallyErrorKinds,
+} from "./saved-case-runs";
 import { clearSearchCache } from "./search-cache";
-import { type SearchResult, searchOne } from "./search-check";
 
 const VERDICT_LABELS: Record<AutofindVerdict, string> = {
 	pass: "PASS",
@@ -35,16 +42,26 @@ const VERDICT_LABELS: Record<AutofindVerdict, string> = {
 	"not-found": "NOT FOUND (unchecked)",
 };
 
-type CaseResults = Record<string, CheckResults<SearchResult>>;
+type CaseResults = Record<string, CheckResults<TimedSearchResult>>;
 type SearchableService = Service & Searchable;
+type CaseRun = {
+	services: SearchableService[];
+	setResults: (update: (previous: CaseResults) => CaseResults) => void;
+	recordError: (kind: string) => void;
+};
+type CopiedRun = { results: CaseResults; errorKinds: string[] };
 
 export function SavedCasesPanel() {
 	const [chosenIds, setChosenIds] = useState<Set<ServiceId>>(
 		() => new Set(SEARCHABLES.map(({ id }) => id)),
 	);
 	const [results, setResults] = useState<CaseResults>({});
+	const [errorKinds, setErrorKinds] = useState<string[]>([]);
 	const [isRunning, setIsRunning] = useState(false);
 	const [copyStatus, setCopyStatus] = useState("");
+	const recordError = (kind: string) =>
+		setErrorKinds((previous) => [...previous, kind]);
+	const declinedCount = Object.values(results).flatMap(findDeclinedKeys).length;
 
 	const toggleService = (id: ServiceId) => {
 		setChosenIds((previous) => {
@@ -61,11 +78,30 @@ export function SavedCasesPanel() {
 	const runAll = async () => {
 		setIsRunning(true);
 		setResults({});
+		setErrorKinds([]);
 		try {
 			await clearSearchCache();
 			const services = SEARCHABLES.filter(({ id }) => chosenIds.has(id));
 			for (const autofindCase of AUTOFIND_CASES) {
-				await runCase(autofindCase, services, setResults);
+				await runCase(autofindCase, { services, setResults, recordError });
+			}
+		} finally {
+			setIsRunning(false);
+		}
+	};
+
+	// Re-runs only the searches a service declined, keeping the error tally.
+	const rerunDeclined = async () => {
+		setIsRunning(true);
+		try {
+			for (const autofindCase of AUTOFIND_CASES) {
+				const declined = findDeclinedKeys(
+					results[getCaseLabel(autofindCase)] ?? {},
+				);
+				const services = SEARCHABLES.filter(({ id }) => declined.includes(id));
+				if (services.length > 0) {
+					await runCase(autofindCase, { services, setResults, recordError });
+				}
 			}
 		} finally {
 			setIsRunning(false);
@@ -74,7 +110,7 @@ export function SavedCasesPanel() {
 
 	const copy = async () => {
 		try {
-			await copyResults(results);
+			await copyResults({ results, errorKinds });
 			setCopyStatus("Copied");
 		} catch (error: unknown) {
 			setCopyStatus(`Copy failed: ${parseError(error).message}`);
@@ -112,12 +148,21 @@ export function SavedCasesPanel() {
 			</button>{" "}
 			<button
 				type="button"
+				disabled={isRunning || declinedCount === 0}
+				onClick={() => void rerunDeclined()}
+				style={{ marginTop: 8 }}
+			>
+				Re-run declined ({declinedCount})
+			</button>{" "}
+			<button
+				type="button"
 				onClick={() => void copy()}
 				style={{ marginTop: 8 }}
 			>
 				Copy results
 			</button>{" "}
 			{copyStatus}
+			<ErrorTally kinds={errorKinds} />
 			{AUTOFIND_CASES.map((autofindCase) => {
 				const label = getCaseLabel(autofindCase);
 				return (
@@ -132,11 +177,10 @@ export function SavedCasesPanel() {
 	);
 }
 
-// Searches one case on every chosen service and stores the results under its label.
+// Searches one case on the run's services, merging the results into those stored under its label.
 async function runCase(
 	autofindCase: AutofindCase,
-	services: SearchableService[],
-	setResults: (update: (previous: CaseResults) => CaseResults) => void,
+	{ services, setResults, recordError }: CaseRun,
 ): Promise<void> {
 	const label = getCaseLabel(autofindCase);
 	// Searched without the expected links, which would change the cache key.
@@ -144,13 +188,40 @@ async function runCase(
 	await runChecks(
 		services,
 		(service) => service.id,
-		(service) => searchOne(service, metadata),
+		async (service) => {
+			try {
+				return await searchTimed(service, metadata);
+			} catch (error) {
+				recordError(getErrorKind(parseError(error).message));
+				throw error;
+			}
+		},
 		(update) =>
-			setResults((previous) => ({
-				...previous,
-				[label]:
-					typeof update === "function" ? update(previous[label] ?? {}) : update,
-			})),
+			setResults((previous) => {
+				const caseResults = previous[label] ?? {};
+				return {
+					...previous,
+					[label]:
+						typeof update === "function"
+							? update(caseResults)
+							: { ...caseResults, ...update },
+				};
+			}),
+	);
+}
+
+// Lists how many times each kind of error came up since the last "Run all".
+function ErrorTally({ kinds }: { kinds: string[] }) {
+	if (kinds.length === 0) {
+		return null;
+	}
+	return (
+		<p>
+			Errors this run (including re-runs):{" "}
+			{tallyErrorKinds(kinds)
+				.map(([kind, count]) => `${kind} × ${count}`)
+				.join(", ")}
+		</p>
 	);
 }
 
@@ -159,7 +230,7 @@ function CaseResultList({
 	results,
 }: {
 	autofindCase: AutofindCase;
-	results: CheckResults<SearchResult> | undefined;
+	results: CheckResults<TimedSearchResult> | undefined;
 }) {
 	if (results === undefined) {
 		return null;
@@ -178,19 +249,20 @@ function CaseResultList({
 	);
 }
 
-// Renders one service's result with its verdict against the case.
+// Renders one service's result with its verdict against the case and how long it took.
 function renderStatus(
 	expected: AutofindCase["expected"][ServiceId],
-	status: OneShot<Error, SearchResult>,
+	status: OneShot<Error, TimedSearchResult>,
 ): ComponentChild {
-	return fold<Error, SearchResult, ComponentChild>(
+	const duration = formatDurationSuffix(status);
+	return fold<Error, TimedSearchResult, ComponentChild>(
 		() => "…",
 		() => "…",
-		(error) => `ERROR — ${error.message}`,
+		(error) => `ERROR — ${error.message}${duration}`,
 		(result) => {
 			const verdict = VERDICT_LABELS[judgeResult(expected, result)];
 			if ("notFound" in result) {
-				return verdict;
+				return `${verdict}${duration}`;
 			}
 			return (
 				<>
@@ -198,16 +270,17 @@ function renderStatus(
 					<a href={result.url} target="_blank" rel="noreferrer">
 						{result.url}
 					</a>
+					{duration}
 				</>
 			);
 		},
 	)(status);
 }
 
-// Copies each case's results as JSON: a link, "none", or the error message.
-async function copyResults(results: CaseResults): Promise<void> {
-	const summary = Object.fromEntries(
-		Object.entries(results).map(([label, caseResults]) => [
+// Copies the run as JSON: the error tally, then each case's link, "none" or error, with its time.
+async function copyResults(run: CopiedRun): Promise<void> {
+	const cases = Object.fromEntries(
+		Object.entries(run.results).map(([label, caseResults]) => [
 			label,
 			Object.fromEntries(
 				Object.entries(caseResults).map(([id, status]) => [
@@ -217,13 +290,17 @@ async function copyResults(results: CaseResults): Promise<void> {
 			),
 		]),
 	);
-	await navigator.clipboard.writeText(JSON.stringify(summary, null, 2));
+	const errors = Object.fromEntries(tallyErrorKinds(run.errorKinds));
+	await navigator.clipboard.writeText(
+		JSON.stringify({ errors, cases }, null, 2),
+	);
 }
 
-// Returns one result as a link, "none", an error message or "pending".
-const summarizeStatus = fold<Error, SearchResult, string>(
-	() => "pending",
-	() => "pending",
-	(error) => `error: ${error.message}`,
-	(result) => ("url" in result ? result.url : "none"),
-);
+// Returns one result as a link, "none", an error message or "pending", with how long it took.
+const summarizeStatus = (status: OneShot<Error, TimedSearchResult>): string =>
+	fold<Error, TimedSearchResult, string>(
+		() => "pending",
+		() => "pending",
+		(error) => `error: ${error.message}`,
+		(result) => ("url" in result ? result.url : "none"),
+	)(status) + formatDurationSuffix(status);
