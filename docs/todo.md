@@ -88,11 +88,10 @@
   `JSON.parse(document.querySelector('#media_link_button_container_top').dataset.links).applemusic`.
   Carried over from PR #218, merged upstream on 2026-11-27.
 
-- When App Store v2.1 goes live: record it as live in `CLAUDE.md`
-  ("Shipped versions"), and check in the updated App Store copy that the
-  toolbar icon turns green on RYM release pages and red with all release
-  features off. On 2026-11-14 the App Store copy was still v2.0, which
-  keeps the purple default because of the `setIcon` crash.
+- Check in the App Store copy that the toolbar icon turns green on RYM
+  release pages and red with all release features off. The fix shipped in
+  v2.1 (the `setIcon` crash kept it purple before), but nobody recorded
+  checking it there.
 
 - Prototype a Safari end-to-end check of the debug panel's search
   (autofind) results, decided 2026-11-10 after Spotify autofind turned out
@@ -106,7 +105,7 @@
   behaves the same under automation. The page URL has the per-install
   extension UUID, so take it from config (like `e2e/urls.json`). It hits
   live services, so it's a manual pre-release check, not part of
-  `npm test`. Do it after the Spotify Safari fix (`docs/plan.md`).
+  `npm test`.
 
 - Follow-ups the 2026-10-02 `/simplify` pass (`4e319a7`) skipped. None
   are urgent:
@@ -152,8 +151,8 @@
     CORS-failure allow-list/memoization would avoid the wasted round-trip.
   - `background/index.ts`'s tab-scoped dispatcher's catch-all fallback
     hardcodes `type: "fetch"` regardless of the original request's type —
-    blocked on `DownloadResponse`/`ScriptResponse` (kknq's types) having no
-    field to carry an error.
+    `DownloadResponse` gained an error field upstream (2026-12-14 sync), so
+    only `ScriptResponse` (kknq's type) still has no field to carry one.
   - `use-release-info.ts`'s `fetchInfo` pushes the "commit complete state"
     decision to its callers (`cover-art-downloader.tsx`,
     `release-submission/app.tsx`), each reimplementing the same `if
@@ -229,15 +228,13 @@
   section of `docs/archive/chart-shortcuts-customization-2026-08.md` for
   what shipped and why.
 
-- Bandcamp and Qobuz showed "NOT FOUND" (not an error) in the same
-  search-panel run that surfaced the Tidal bug above, for the same
-  "Violent Magic Orchestra – Death Rave" test pair — not yet checked
-  whether that's a real bug (like Tidal was) or a legitimate no-match for
-  that specific release. Worth a quick check before assuming autofind is
-  otherwise healthy.
+- Qobuz showed "NOT FOUND" (not an error) for "Violent Magic Orchestra –
+  Death Rave" in an early search-panel run; not yet checked whether that's
+  a bug or the release just isn't on Qobuz. (Bandcamp, which missed it in
+  the same run, has found it since 2026-12-08.)
 
 - `fetch.ts`'s direct-fetch path has a real bug found while diagnosing the
-  Tidal issue above (not yet fixed, affects every service that calls
+  Tidal search bug (`docs/archive/import-debugging-2026-07-08.md`) (not yet fixed, affects every service that calls
   `fetch()`, not just Tidal): on a non-2xx response, `if (response.ok)
   return ...` doesn't return, and no exception is thrown, so execution
   falls through to *also* fire a second request via the background-script
@@ -274,10 +271,9 @@
   conflict should get resolved.
 
 - Extend the tracklist artist-link picker (see `docs/archive/tracklist-artist-pickers-2026-10.md`)
-  beyond Apple Music: make Spotify, Beatport, and
-  LiveMixtapes return per-track artists as `Track.artists` data instead of
-  baking plain names into `title` (Beatport/LiveMixtapes) or dropping them
-  with an `alert()` (Spotify).
+  beyond Apple Music and Spotify: make Beatport and LiveMixtapes return
+  per-track artists as `Track.artists` data instead of baking plain names
+  into `title`.
 
 - Tracklisting should show the search hint/query used for each artist match
   next to the result, so the user can proofread which search term produced
@@ -310,16 +306,12 @@
   relying on manually pasted console output during debugging sessions like
   the `chart-shortcuts` one.
 
-- `npm run lint` currently fails on `main` for reasons unrelated to any
-  recent feature work (surfaced 2026-08-06 while bringing `chart-searchbar`
-  over): `src/modules/hide-votes/app.ts` has a pre-existing Biome error
-  (`lint/style/useTemplate`), and Biome has no `vcs.useIgnoreFile` config so
-  it also scans gitignored paths (`.claude/settings.local.json`, files under
-  the untracked `EvenBetterRYM/` dir) and flags issues there too. Either fix
-  the `hide-votes/app.ts` lint error, or add a `vcs` block to `biome.json` so
-  it respects `.gitignore` — whichever is preferred, since right now
-  `biome check` failing first in the `npm run lint` chain silently prevents
-  `tsc`/`eslint` from ever running as part of that command.
+- `npm run lint` fails at its first step, so `tsc` and `eslint` never run
+  in that chain (checked 2026-12-14): Biome finds a second root config in
+  the worktree `prototypes/upstream-bandcamp/biome.json`. Removing that
+  worktree should fix it (see `plan.md`); excluding `prototypes/` in
+  `biome.json` would stop it recurring. `npx biome check src` is clean.
+
 - ESLint reports two errors on `main` (seen 2026-11-26, during the upstream
   sync): `src/modules/hide-ratings/app.test.ts:57`
   (`no-unnecessary-type-assertion`) and `src/modules/timeline/graph.ts:389`
@@ -359,15 +351,6 @@
   from what an external monitor clamped to (2026-07-28), so the built-in
   display may now scroll where it used to fit everything (see `CLAUDE.md`,
   "Popup sizing").
-
-- Check whether App Store validation accepts upstream's Spotify web search
-  on the Safari build: it adds `webRequest`/`webRequestBlocking` to the MV2
-  manifest alongside `persistent: false` (synced 2026-10-10).
-
-- Decide whether to archive the local branches `fix/apple-music-geo-links`
-  (PR #144, merged upstream as `71e70da` and synced) and
-  `tracklist-artist-links-upstream` (PR #150, merged upstream). Both are
-  the user's call.
 
 - Add a vitest `setupFiles` entry that stubs `webextension-polyfill` once,
   then drop the per-file `messaging`/`stored-settings` mocks that only

@@ -4,45 +4,30 @@
   `docs/archive/app-store-v2.6-submission-2026-12.md`).
   - When 2.6 is live (check with the iTunes lookup in `CLAUDE.md`), record
     it in `CLAUDE.md`'s "Shipped versions", and watch whether the update
-    from 2.5 opened the changelog tab.
+    from 2.5 opened the changelog tab (never confirmed for 2.4 or 2.5;
+    the user didn't notice for 2.4).
   - The user switches Safari back to the App Store copy (untick DEBUG), or
     stays on DEBUG until 2.6 is live, since 2.5 finds no Bandcamp links.
 
-- v2.5 follow-ups (submitted 2026-12-07; the full writeup is in
-  `docs/archive/app-store-v2.5-submission-2026-12.md`).
-  - Pushed 2026-12-07: `main`, the `app-store-v2.5-submission` tag (the
-    user ran both pushes), and the Xcode repo's `master`. Later docs
-    commits on `main` may still be unpushed; check `git status -sb`.
-  - Branch cleanup (2026-12-07, user's request): six finished branches
-    archived (listed in `CLAUDE.md`), all `refs/archive/*` pushed to
-    GitHub, where they're kept but not listed, and the 14 GitHub branch
-    copies of archived branches deleted (details in `CLAUDE.md`). Open,
-    waiting on the user:
-    - Archive `windows-shortcut-modifier` (2 unmerged commits: Alt instead
-      of Control for chart shortcuts on non-Mac; possibly moot since
-      shortcuts became customizable, unchecked) and
-      `enhancing-chart-search-panel` (an unfinished, never-merged
-      chart-filter-textfields module from May)? Both are the user's call.
-    - GitHub also has `timeline-integration` (last commit 2026-03-11,
-      "update modules folder"), which has no local branch; not looked into.
+- Branch and leftover cleanup, waiting on the user:
+  - Archive `fix/bandcamp-musicbrainz-search`? It's merged upstream (#286)
+    and in `main`. Its worktree `prototypes/upstream-bandcamp/` has to be
+    removed first, which should also fix `npm run lint` (see `todo.md`), and
+    its GitHub branch copy could go once the archive ref is pushed.
+  - Archive `windows-shortcut-modifier` (2 unmerged commits: Alt instead
+    of Control for chart shortcuts on non-Mac; possibly moot since
+    shortcuts became customizable, unchecked) and
+    `enhancing-chart-search-panel` (an unfinished, never-merged
+    chart-filter-textfields module from May)?
+  - GitHub also has `timeline-integration` (last commit 2026-03-11,
+    "update modules folder"), which has no local branch; not looked into.
   - iCloud ` 2` copies still around: `.git/index 2` to `8` (old copies of
     git's index, ignored by git) and a few differing `node_modules` copies
     (`npm ci` would clear those). None are left under `src/`.
-  - The user switches Safari back to the App Store copy (untick the DEBUG
-    extension, tick the App Store one in Safari → Settings → Extensions).
-  - When 2.5 is live (check with the iTunes lookup in `CLAUDE.md`), record
-    it in `CLAUDE.md`'s "Shipped versions", and watch whether the App
-    Store update opens the changelog tab (never confirmed for 2.4).
 
-- v2.4 follow-ups (submitted 2026-11-30, live 2026-12-01; the full
-  writeup is in `docs/archive/app-store-v2.4-submission-2026-11.md`).
-  - Whether the App Store update to 2.4 opened the changelog tab is
-    unknown (the user didn't notice, 2026-12-07); watched for on the 2.5
-    update instead (v2.5 follow-ups above).
-  - Donate stays in the popup footer (the user's 2026-12-07 footer rows
-    keep it).
-  - Open, not decided by the user:
-    - report the Safari Export bug to kknq
+- v2.4 leftovers (the full writeup is in
+  `docs/archive/app-store-v2.4-submission-2026-11.md`).
+  - Not decided by the user: report the Safari Export bug to kknq.
   - Unexplained, not followed up:
     - Release themes looked all greyscale on Nevertear (llwll). Likely
       that cover's first `.color_bar` segment; try a clearly coloured
@@ -53,21 +38,22 @@
     falls back.
 
 - Saved autofind cases panel (2026-11-29). On `main` since v2.4; the user
-  confirmed the panel works in Safari. Full runs on every service on
+  confirmed the panel works in Safari. It was run on every service on
   2026-11-30 and 2026-12-07 (2026-12-07's results are in
-  `docs/archive/app-store-v2.5-submission-2026-12.md`); apart from Monnom
-  Black and Vertigoaway's Apple Music link, results are still unchecked. DJ Sharpnel – Yonderdome Decade was
-  added as a `dj mix` case (user, 2026-11-29); YouTube has several uploads
-  of it, so it has no single expected YouTube link. The `todo.md` item's first
-  half: a "Saved autofind cases" section on the import-check page.
+  `docs/archive/app-store-v2.5-submission-2026-12.md`), and for Bandcamp
+  alone on 2026-12-08 and 2026-12-14 (`docs/archive/app-store-v2.6-submission-2026-12.md`).
+  It's the `todo.md` item's first half: a "Saved autofind cases" section on
+  the import-check page.
   - `import-check/autofind-cases.ts`: the case list (artist, optional
     alias, title, release type, per-service `expected` link, or `null` for
     "not on this service"; a missing service means unchecked). Seeded with
-    the pool from the tests and the panel. Only Monnom Black has checked
-    links (Apple Music, Bandcamp, Qobuz, SoundCloud, Spotify; Qobuz and
-    SoundCloud were corrected to the first volume on 2026-12-07), plus
-    Vertigoaway's Apple Music link (added 2026-12-07).
-    Its YouTube import link is a video picked for the import check, not
+    the pool from the tests and the panel. Checked by
+    hand so far: Monnom Black (Apple Music, Bandcamp, Qobuz, SoundCloud,
+    Spotify), Bandcamp links for six more cases (2026-12-08), and
+    Vertigoaway's Apple Music link. The other results are unchecked. DJ
+    Sharpnel's Yonderdome Decade has several YouTube uploads, so it has no
+    single expected YouTube link.
+    Monnom Black's YouTube import link is a video picked for the import check, not
     necessarily autofind's answer, so it was left out.
   - `autofind-verdict.ts`: `judgeResult` gives PASS / WRONG LINK / MISSED
     for checked services and FOUND / NOT FOUND (unchecked) otherwise.
@@ -75,14 +61,15 @@
     `music.`/`m.`) plus the last path segment or `v`/`list` parameter, so
     Apple Music regions and Qobuz's `open.` vs locale URLs match; Bandcamp
     keeps its artist subdomain and SoundCloud its full path.
-  - `search-cache.ts`: "Run all" first removes every `["<name>-search", …]`
-    or versioned `["<name>-search-vN", …]` key from `storage.local` (every
-    service's search is `withCache`-wrapped since the 3.4.x syncs), so
-    results aren't an hour stale.
+  - `search-cache.ts`: "Run all" first removes every cached search from
+    `storage.local`: the `-search` and `-search-vN` keys, the 7-day
+    `bandcamp-musicbrainz-v1` results and the note that Bandcamp is
+    blocked. `musicbrainz.ts` also keeps lookups in memory until the page
+    is reloaded.
   - Cases run one at a time, services in parallel, with no pause between
-    cases. Every service starts ticked (YouTube was unticked while its
-    search used the Data API's daily quota). "Copy results" copies `{case: {service: url |
-    "none" | "error: …"}}` JSON for pasting back.
+    cases. Every service starts ticked. "Copy results" copies
+    `{errors, declinedRequests, cases: {case: {service: "link or none
+    (time, declined)"}}}` for pasting back.
   - `search-check.ts` now holds `searchOne`/`SearchResult`, shared with the
     one-off search panel.
   Next: the remaining steps in the `todo.md` item. Offered, not answered:
@@ -188,7 +175,7 @@
   `docs/archive/app-store-v2.4-submission-2026-11.md`.
 - App Store v2.5 (build 18, 2026-12-07): upstream 3.4.2, Discogs working
   again with the app's own key, the debug Discogs panel, separate Debug
-  bundle ID and the rewritten privacy policy; submitted and tagged
+  bundle ID and the rewritten privacy policy; live since 2026-12-07, tagged
   `app-store-v2.5-submission` on `4a11558`. Writeup:
   `docs/archive/app-store-v2.5-submission-2026-12.md`.
 - App Store v2.6 (build 21, 2026-12-14): Bandcamp links through

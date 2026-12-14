@@ -45,14 +45,13 @@ per background-script lifetime. A one-time migration seeds `UserDefaults`
 from any legacy `storage.local` values still present, so existing installs
 don't lose their prior choices on upgrade.
 
-## All features are enabled by default
+## Features are on by default unless listed in `page-enabled.ts`
 
-At one point "Descriptor Links" was the sole feature shipped disabled by
-default — a leftover from an earlier dev-cycle preference, not a
-deliberate product decision or a workaround for a bug. It's now enabled by
-default like every other feature, for consistency. If a future feature
-needs to ship opt-in, that should be a conscious, documented exception
-rather than an accident of history.
+A feature with no saved switch is on, except the ones that
+`src/shared/page-enabled.ts`'s `defaultPageEnabled` sets to `false`.
+Opt-in is a deliberate choice recorded there. "Descriptor Links" once
+shipped off by accident of an earlier dev preference, which is why the
+default is on.
 
 ## Safari display name is overridden at build time, not in `package.json`
 
@@ -60,7 +59,7 @@ Safari reads the extension's user-visible name from the generated
 `manifest.json`'s `name` field (itself sourced from `package.json`'s
 `displayName`/`name`), not from Xcode's `CFBundleDisplayName` build
 setting. `package.json` is shared with, and actively synced from, upstream
-(`jgchk/better-rym`, maintained by `kknq`) — renaming it directly there
+(`kknq/even-better-rym`) — renaming it directly there
 would conflict with every future upstream sync.
 
 Instead, `getManifest()` accepts an optional display-name override, and

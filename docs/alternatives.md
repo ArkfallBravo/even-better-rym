@@ -370,3 +370,19 @@ These came from the pre-2.4 `/simplify` review.
   - Why not: much bigger change, and upstream ships the secret the same way.
   - What would bring it back: Discogs revoking the key after someone extracts it.
 - **Swap `pluginkit`/`lsregister` registrations to test local builds** (the old workflow): replaced by giving the Debug configuration its own bundle ID, because Safari kept loading files from the App Store copy while injecting the debug build's scripts.
+
+## Bandcamp autofind behind the bot check (2026-12)
+
+Bandcamp's search answers the extension with a bot check, so links come
+from MusicBrainz instead (see `CLAUDE.md`; full writeup in
+`docs/archive/app-store-v2.6-submission-2026-12.md`). Not chosen:
+- **Get past the check** (unchallenged endpoints, running the challenge in a hidden frame, or sending the user's clearance cookie with scripted searches).
+  - Why not: ruled out with the user as bypassing a bot check. Don't bring back.
+- **Search Google from the extension**, as the user's userscript does by hand.
+  - Why not: automated Google searches break its terms and trip its "unusual traffic" check. Paid search APIs would share one quota across all users. The click-only version is in `todo.md`.
+- **Look up each matched release separately**, instead of browsing its whole release group.
+  - Why not: same links on all 27 saved cases, but 46 requests against 25.
+- **Wait 3 s before retrying a declined request.**
+  - Why not: the declines come from MusicBrainz's overall load, not our pace, so waiting longer only slowed searches. Up to 10 quick retries get through.
+- **Start MusicBrainz alongside Bandcamp's search.**
+  - Why not: saves about 0.1 s, and kknq's 10-minute memory of the block now skips Bandcamp's search anyway.
