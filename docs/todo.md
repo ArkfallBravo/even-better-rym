@@ -306,11 +306,12 @@
   relying on manually pasted console output during debugging sessions like
   the `chart-shortcuts` one.
 
-- `npm run lint` fails at its first step, so `tsc` and `eslint` never run
-  in that chain (checked 2026-12-14): Biome finds a second root config in
-  the worktree `prototypes/upstream-bandcamp/biome.json`. Removing that
-  worktree should fix it (see `plan.md`); excluding `prototypes/` in
-  `biome.json` would stop it recurring. `npx biome check src` is clean.
+- `npm run lint` fails at its first step, Biome, so `tsc` and `eslint`
+  never run in that chain (checked 2026-12-14). All 403 errors are in
+  files git ignores: three saved RYM pages at the repo root (393),
+  `prototypes/`, `EvenBetterRYM/` and `.claude/`. None are in `src/`.
+  Excluding those in `biome.json`, or turning on its `vcs.useIgnoreFile`,
+  should fix that step; ESLint's two errors below would be next.
 
 - ESLint reports two errors on `main` (seen 2026-11-26, during the upstream
   sync): `src/modules/hide-ratings/app.test.ts:57`
@@ -358,10 +359,6 @@
   `import("~/shared/utils/stored-settings")` calls in
   `visibility/settings.ts` and `collection/settings.ts` back into static
   ones (found by the 2026-11-14 simplify pass; touches about 40 test files).
-
-- Check whether the Safari Spotify API search works on iOS. It fetches from
-  the background script (`backgroundFetch`), and `shared/utils/fetch.ts`
-  says iOS Safari's background page can't reach external APIs. Unverified.
 
 - Decide whether the toolbar icon should apply the `discographyOrder` rule
   (on only with a custom section order). The background resolves it with

@@ -10,15 +10,9 @@
     stays on DEBUG until 2.6 is live, since 2.5 finds no Bandcamp links.
 
 - Branch and leftover cleanup, waiting on the user:
-  - Archive `fix/bandcamp-musicbrainz-search`? It's merged upstream (#286)
-    and in `main`. Its worktree `prototypes/upstream-bandcamp/` has to be
-    removed first, which should also fix `npm run lint` (see `todo.md`), and
-    its GitHub branch copy could go once the archive ref is pushed.
-  - Archive `windows-shortcut-modifier` (2 unmerged commits: Alt instead
-    of Control for chart shortcuts on non-Mac; possibly moot since
-    shortcuts became customizable, unchecked) and
-    `enhancing-chart-search-panel` (an unfinished, never-merged
-    chart-filter-textfields module from May)?
+  - Delete GitHub's branch copies of `fix/bandcamp-musicbrainz-search` and
+    `enhancing-chart-search-panel`? Both are archived, locally and on
+    GitHub (2026-12-14), so they'd only leave the branch list.
   - GitHub also has `timeline-integration` (last commit 2026-03-11,
     "update modules folder"), which has no local branch; not looked into.
   - iCloud ` 2` copies still around: `.git/index 2` to `8` (old copies of
