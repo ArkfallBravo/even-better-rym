@@ -310,7 +310,10 @@
   (2026-12-14): `e2e/import-check.mjs` isn't covered by `tsconfig.json` or
   `eslint.config.js`'s `allowDefaultProject`, plus `src/modules/hide-ratings/app.test.ts:57`
   (`no-unnecessary-type-assertion`) and `src/modules/timeline/graph.ts:389`
-  (`prefer-nullish-coalescing`, in kknq's code, so ask before touching it).
+  (`prefer-nullish-coalescing`). The last two are in kknq's code, so fixing
+  them could cause small sync conflicts, and the `graph.ts` one needs a
+  check that `??` behaves the same there. Offered 2026-12-14 (all three, or
+  only the fork's own `e2e` one); not answered.
 
 - An old stash entry (debug `console.log` calls added to
   `src/modules/stream-links/stream-link.tsx` and
