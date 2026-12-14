@@ -7,8 +7,6 @@
     from 2.5 opened the changelog tab.
   - The user switches Safari back to the App Store copy (untick DEBUG), or
     stays on DEBUG until 2.6 is live, since 2.5 finds no Bandcamp links.
-  - `src/modules/import-check/discogs-check 2.ts` is a stale iCloud copy,
-    safe to delete; offered, the user hasn't answered.
 
 - v2.5 follow-ups (submitted 2026-12-07; the full writeup is in
   `docs/archive/app-store-v2.5-submission-2026-12.md`).
@@ -27,14 +25,9 @@
       chart-filter-textfields module from May)? Both are the user's call.
     - GitHub also has `timeline-integration` (last commit 2026-03-11,
       "update modules folder"), which has no local branch; not looked into.
-  - The 29 iCloud ` 2` copies from after the 2026-12-07 commits: the user
-    ran the cleaner on the whole repo on 2026-12-09, deleting the 28
-    identical ones. `src/modules/import-check/discogs-check 2.ts` was kept
-    because it differs: it's a 2026-12-07 snapshot from before the
-    simplify pass moved `toSearchResult` into `search-check.ts`, so
-    nothing in it is newer. Also kept: `.git/index 2`–`8` (old iCloud
-    copies of git's index, Aug–Dec, ignored by git) and a few differing
-    `node_modules` copies (`npm ci` would clear those).
+  - iCloud ` 2` copies still around: `.git/index 2` to `8` (old copies of
+    git's index, ignored by git) and a few differing `node_modules` copies
+    (`npm ci` would clear those). None are left under `src/`.
   - The user switches Safari back to the App Store copy (untick the DEBUG
     extension, tick the App Store one in Safari → Settings → Extensions).
   - When 2.5 is live (check with the iTunes lookup in `CLAUDE.md`), record

@@ -10,7 +10,11 @@
   300` after `build:safari` and archive once it reports no copies: it
   moves to the Trash (`mv`, so Finder's Put Back doesn't know where they
   came from) only copies byte-identical to their original (`cmp`), keeps
-  and lists the rest, and skips `.git` and `node_modules`. On 2026-12-08 all 82 copies were identical. The
+  and lists the rest, and skips `.git` and `node_modules`. On 2026-12-08 all 82 copies were identical.
+  On 2026-12-14 it kept 42 that differed: stale loaders (`main 2.js`)
+  from an earlier debug build, naming scripts that no longer exist. They
+  were moved to the Trash by hand after checking nothing referenced them,
+  so expect this when a release build follows a debug one. The
   user wants any automatic version event-driven, not polling: run on new
   files only. `fswatch` (Homebrew, not installed) as a LaunchAgent with
   install/uninstall scripts was offered for the whole repo; the user said
@@ -61,6 +65,13 @@
   a fix isn't stale. Wanted: EP, Various Artists and "Vol." titles, plus
   should-find-nothing cases. The panel half is built and the pool lives
   in `import-check/autofind-cases.ts` (status in `plan.md`). Left:
+  - Add two cases from the 2.6 check (2026-12-14): Iridal – The
+    Underground Hell Road (Bandcamp:
+    `iridal.bandcamp.com/album/the-underground-hell-road`, found on the
+    real RYM page), and Cement Tea & Clyme – Les Catacombes
+    (`clandestinerecords.bandcamp.com/album/les-catacombes` exists, but
+    MusicBrainz doesn't have the release, so autofind misses it until
+    someone adds it there).
   - Confirm on RYM the cases marked unconfirmed there: King Dude & Chelsea
     Wolfe's title and type, Ryuichi Sakamoto's artist vs alias, NØ MAN –
     Café / Déjà Vu's type, DJ Sharpnel's title punctuation, Devil May Cry

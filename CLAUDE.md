@@ -156,7 +156,11 @@ anywhere sidesteps that entirely.
   after clearing cached search results (`search-cache.ts`). Services with
   a hand-checked link in a case get PASS / WRONG LINK / MISSED
   (`autofind-verdict.ts`); the rest show as unchecked. "Copy results"
-  copies the run as JSON.
+  copies the run as JSON. Reload the page before each "Run all":
+  `musicbrainz.ts` keeps lookups in memory, so a repeat on the same page
+  takes 0 s. MusicBrainz's declines swing total times by 20% or more
+  between runs, so compare builds with at least two runs each and look at
+  the declined count too.
 
 The panels share `check-runner.ts`'s `runChecks()` — the same
 parallel-run/`OneShot`-per-key pattern the resolve panel originally had
@@ -213,6 +217,8 @@ These values live only in App Store Connect's web UI, not in this repo, so they'
 
 **The App Store Connect description and "What's New" text** live in a folder per version, `app_store_submission_stuff/vX.Y/app-store-description.txt` and `whats-new.txt` (older folders use other names, e.g. `description-v1-2.txt`). Never keep them at the top level of `app_store_submission_stuff/` (user, 2026-12-07): start the next version's folder by copying the previous description, then write that version's What's New fresh. The version folders are tracked in git (since 2026-12-07; they used to be git-ignored, one pattern per version), so anything put in them gets committed. Since v2.3 the description lists every popup feature, grouped under headings that roughly follow `featureGroups` in `src/shared/pages.ts`, at about 3,000 of App Store Connect's 4,000 characters; when a sync adds a feature, add a bullet to the next version's staged copy (the old description had fallen to 15 of 40 features). Version numbers follow the convention the user kept for v2.3: bump the middle number when a release adds features, the last only for a fixes-only release. That directory also holds the macOS screenshot PNGs and replaced the previously git-tracked `screenshots/` dir (removed in commit `6e6ab63`). The screenshots stay at the top level, tracked in git.
 
+**A version still in review has to be pulled before a newer one can be submitted.** App Store Connect wouldn't take 2.6 while 2.5.1 was in review (2026-12-14). What's New and the in-app changelog compare with the version users actually have, not the last one submitted, so check the live version (iTunes lookup) before writing them, and fold a pulled version's changes into the next. The in-app changelog is bundled, so changing it means a rebuild and a new archive. Before each upload, check the newest archive against `dist/` with `diff -rq`: on 2026-12-14 an archive made minutes before a rebuild had the old changelog.
+
 **Producing a `*_2560x1600.png` macOS screenshot** (the App Store's required macOS screenshot size): the user's own two-command `sips` pipeline is the canonical method — don't re-derive a crop/scale transform independently, even if the result looks bordered:
 ```sh
 sips -Z 2560 <source>.png --out <source>_2560.png
@@ -221,6 +227,8 @@ sips --cropOffset 0 71 --cropToHeightWidth 1600 2560 <source>_2560.png --out <so
 Verified byte-for-byte identical (0.0 mean pixel diff) against the existing `mac_add_release_2560_1600.png` reference. The `cropOffset 0 71` is calibrated to this project's window screenshots specifically — captured Safari window position/size has been pixel-identical across every source screenshot checked so far (same `content bbox` in raw captures regardless of page content). Reusing these exact two commands is safe as long as future screenshots keep that same window position/size; the output legitimately has an uneven black margin around the window (61px top / 49px bottom / 20px left / 162px right) — that is not a bug to fix, it's what the established pipeline produces.
 
 ## GitHub repo notes
+
+The user and kknq also talk on Discord, so something kknq said may not be anywhere on GitHub; ask the user rather than treating it as unfounded.
 
 `ArkfallBravo/even-better-rym` is itself a fork (of `kknq`'s repo). When opening a PR via the GitHub web UI, it defaults the **base repository** dropdown to the upstream fork parent (`kknq/...`), not `ArkfallBravo/even-better-rym` — if the PR is meant to land in this repo's own `main`, both the base repository and base branch dropdowns need to be set explicitly, or the PR silently proposes merging into the wrong repo entirely.
 
