@@ -8,11 +8,16 @@
 //
 // ----------------------------------------------------------------------- //
 
-// A search cache's name, like "spotify-search" or a versioned "deezer-search-v3".
-const SEARCH_CACHE_NAME_REGEX = /-search(?:-v\d+)?$/;
+// A search cache's name, like "spotify-search", "deezer-search-v3" or "bandcamp-musicbrainz-v1".
+const SEARCH_CACHE_NAME_REGEX = /-(?:search|musicbrainz)(?:-v\d+)?$/;
+// Set while Bandcamp's search is skipped for blocking an earlier one.
+const BANDCAMP_BLOCKED_KEY = "bandcamp-search-blocked";
 
-// Checks whether a storage key holds a cached service search result.
+// Checks whether a storage key holds cached state from a service search.
 export function isSearchCacheKey(key: string): boolean {
+	if (key === BANDCAMP_BLOCKED_KEY) {
+		return true;
+	}
 	if (!key.startsWith("[")) {
 		return false;
 	}
@@ -25,7 +30,7 @@ export function isSearchCacheKey(key: string): boolean {
 	}
 }
 
-// Removes every cached service search result from extension storage.
+// Removes all cached service search state from extension storage.
 export async function clearSearchCache(): Promise<void> {
 	const storage = await import("~/shared/utils/storage");
 	const keys = Object.keys(await storage.getAll()).filter(isSearchCacheKey);

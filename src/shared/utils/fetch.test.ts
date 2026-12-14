@@ -161,6 +161,29 @@ describe("fetch", () => {
 		expect(error).toMatchObject({ message: "Load failed" });
 	});
 
+	test.each([
+		["spaced", { minIntervalMs: 1100 }],
+		["timed", { timeoutMs: 20_000 }],
+	])("sends a %s request only from the background", async (_name, options) => {
+		const directFetch = vi
+			.fn()
+			.mockImplementation(() => Promise.resolve(new Response("direct")));
+		vi.stubGlobal("fetch", directFetch);
+		vi.mocked(sendBackgroundMessage).mockResolvedValue({
+			id: "request-1",
+			type: "fetch",
+			data: { body: "album", status: 200, statusText: "OK" },
+		});
+
+		const data = { url: "https://example.com", ...options };
+		await expect(fetch(data)).resolves.toBe("album");
+		expect(directFetch).not.toHaveBeenCalled();
+		expect(sendBackgroundMessage).toHaveBeenCalledExactlyOnceWith({
+			type: "fetch",
+			data,
+		});
+	});
+
 	test("falls back to the background when the direct request can't be made", async () => {
 		vi.stubGlobal(
 			"fetch",

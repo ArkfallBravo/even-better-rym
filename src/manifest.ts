@@ -40,6 +40,7 @@ const hostsArray = [
 	"https://metal-archives.com/*",
 	"https://en.wikipedia.org/*",
 	"https://www.wikidata.org/*",
+	"https://musicbrainz.org/*",
 	"https://nominatim.openstreetmap.org/*",
 ];
 

@@ -54,6 +54,18 @@ describe("comboFromEvent", () => {
 	test("has no modifiers when none are held", () => {
 		expect(comboFromEvent(keyCombo({ code: "Enter" }))).toBe("Enter");
 	});
+
+	test("AltGr (altKey+ctrlKey together) never collides with a plain alt binding", () => {
+		// AltGr, common on European layouts for typing accented characters,
+		// reports as altKey+ctrlKey together - this must produce a distinct
+		// combo string from a plain "alt+..." binding so it can't misfire one.
+		const altGr = comboFromEvent(
+			keyCombo({ code: "KeyD", ctrlKey: true, altKey: true }),
+		);
+		expect(altGr).not.toBe(
+			comboFromEvent(keyCombo({ code: "KeyD", altKey: true })),
+		);
+	});
 });
 
 describe("formatCombo", () => {

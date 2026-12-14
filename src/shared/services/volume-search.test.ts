@@ -12,6 +12,10 @@ vi.mock("~/shared/utils/fetch", () => ({ fetch: vi.fn() }));
 vi.mock("webextension-polyfill", () => ({
 	default: { runtime: { getURL: () => "moz-extension://test/" } },
 }));
+vi.mock("~/shared/utils/cache", () => ({
+	get: vi.fn().mockResolvedValue(undefined),
+	set: vi.fn().mockResolvedValue(undefined),
+}));
 vi.mock("./soundcloud/auth", () => ({
 	requestToken: vi.fn().mockResolvedValue("test-client"),
 }));

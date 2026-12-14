@@ -20,7 +20,33 @@ import { sendBackgroundMessage } from "./messaging";
 // Statuses that mean "too many requests", where resending at once only makes it worse.
 const RATE_LIMIT_STATUSES = new Set([429, 503]);
 
+// Checks whether a request needs the spacing or timeout only the background script applies.
+const needsBackground = (data: FetchRequest["data"]): boolean =>
+	data.minIntervalMs !== undefined || data.timeoutMs !== undefined;
+
+// Runs a request from the background script, throwing when it fails.
+const fetchFromBackground = async (
+	data: FetchRequest["data"],
+): Promise<string> => {
+	const response = await sendBackgroundMessage<FetchRequest, FetchResponse>({
+		type: "fetch",
+		data,
+	});
+	const { error, status, retryAfter, body } = response.data;
+	if (error) {
+		// Status 0 means the request never got an answer.
+		throw status > 0
+			? new HttpError(error, status, retryAfter)
+			: new Error(error);
+	}
+	return body;
+};
+
 export const fetch = async (data: FetchRequest["data"]): Promise<string> => {
+	if (needsBackground(data)) {
+		return fetchFromBackground(data);
+	}
+
 	// Try a direct fetch from the content script first. On iOS Safari, the
 	// background page can't reach external APIs even with host permissions, so
 	// we use direct CORS fetches when the API supports it (most do). Fall back
@@ -57,18 +83,7 @@ export const fetch = async (data: FetchRequest["data"]): Promise<string> => {
 		throw rateLimitError;
 	}
 
-	const response = await sendBackgroundMessage<FetchRequest, FetchResponse>({
-		type: "fetch",
-		data,
-	});
-	const { error, status, retryAfter, body } = response.data;
-	if (error) {
-		// Status 0 means the request never got an answer.
-		throw status > 0
-			? new HttpError(error, status, retryAfter)
-			: new Error(error);
-	}
-	return body;
+	return fetchFromBackground(data);
 };
 
 /**

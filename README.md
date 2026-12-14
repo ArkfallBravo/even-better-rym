@@ -24,7 +24,6 @@ Optionally use service branding colors instead of gray icons, with customizable 
 
 Paste a supported music-service link to fill in a release submission faster. It can bring in release details and cover art, and adds handy buttons for dates, labels, catalogue numbers, track lengths, and credits.
 
-Now suggests credit links!
 ---
 
 ### Cover Art Submission Helper
@@ -95,7 +94,7 @@ Shows accepted track genres and descriptors on release and song pages when the d
 
 ### Track Rating Average
 
-Shows the average of your track ratings and a suggested release rating rounded to the nearest half-star. Unrated tracks count as zero, and the average updates as you edit. Click **Set release rating** to apply the suggestion. Disabled by default, enable it under **Release Page** in the extension popup.
+Shows the average of your track ratings and a suggested release rating rounded to the nearest half-star. By default unrated tracks count as zero, you can configure to ignore them instead. The average updates as you edit. Click **Set release rating** to apply the suggestion. Disabled by default, enable it under **Release Page** in the extension popup.
 
 ---
 

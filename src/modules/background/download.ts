@@ -30,6 +30,7 @@ export const download = async (
 	tabId: number,
 ): Promise<DownloadResponse> => {
 	const hasDownloadsApi = typeof browser.downloads?.download === "function";
+	const errors: string[] = [];
 
 	for (const { url, filename } of data) {
 		try {
@@ -40,7 +41,7 @@ export const download = async (
 				throw new Error(`Status code: ${response.status}`);
 			});
 			const mimeTypeExtension = mimeTypes[blob.type];
-			const urlExtension = url.split(".").pop();
+			const urlExtension = /\.([a-z\d]+)$/i.exec(new URL(url).pathname)?.[1];
 
 			const urlExtensionPart =
 				urlExtension === undefined ? "" : `.${urlExtension}`;
@@ -78,10 +79,18 @@ export const download = async (
 				args: [dataUrl, filenameWithExtension],
 			});
 			return { id, type: "download", data: { id: 0 } };
-		} catch {
+		} catch (error) {
 			// try next URL in the list
+			errors.push(
+				`${url}: ${error instanceof Error ? error.message : String(error)}`,
+			);
 		}
 	}
 
-	throw new Error("None of the links worked");
+	const details = errors.length ? ` (${errors.join("; ")})` : "";
+	return {
+		id,
+		type: "download",
+		data: { error: `Cover art could not be downloaded${details}` },
+	};
 };

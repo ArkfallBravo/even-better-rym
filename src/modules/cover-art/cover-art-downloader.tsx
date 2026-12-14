@@ -24,9 +24,16 @@ export function CoverArtDownloader() {
 	useEffect(() => {
 		const handleDownload = async (data: ResolveData) => {
 			const { coverArt, url } = data;
-			if (coverArt) {
+			if (coverArt?.length) {
 				const filename = getCoverArtFilename(data);
-				await download(coverArt.map((url) => ({ url, filename })));
+				try {
+					await download(coverArt.map((url) => ({ url, filename })));
+				} catch (error) {
+					setState(
+						failed(error instanceof Error ? error : new Error(String(error))),
+					);
+					return;
+				}
 
 				if (url) {
 					const sourceInput = document.getElementById(
@@ -72,6 +79,7 @@ export function CoverArtDownloader() {
 				<ServiceLinkForm
 					services={RESOLVABLES}
 					submitText="Download"
+					autoDetectOnly
 					data={state}
 					onSubmit={async (url, service) => {
 						const result = await fetchInfo(url, service);

@@ -79,6 +79,30 @@ test("enables follow status independently of the old user-page module", async ()
 	expect(await getModuleEnabled("followStatus")).toBe(true);
 });
 
+test("ignores obsolete internal switches without migrating or writing settings", async () => {
+	stored.set("brym.userPageSettings", {
+		followStatus: false,
+		editBoxes: false,
+	});
+	expect(await getModuleEnabled("followStatus")).toBe(true);
+	expect(await getModuleEnabled("userPage")).toBe(true);
+	const enabled = await getAllModulesEnabled();
+	expect(enabled.followStatus).toBe(true);
+	expect(enabled.userPage).toBe(true);
+	expect(toggles.size).toBe(0);
+});
+
+test("honors explicitly saved standalone switches", async () => {
+	toggles.set("followStatus", true);
+	toggles.set("userPage", false);
+	stored.set("brym.userPageSettings", { followStatus: false, editBoxes: true });
+	const original = new Map(toggles);
+	const enabled = await getAllModulesEnabled();
+	expect(enabled.followStatus).toBe(true);
+	expect(enabled.userPage).toBe(false);
+	expect(toggles).toEqual(original);
+});
+
 test("disables Hide Ratings by default but preserves a saved switch", async () => {
 	expect(await getModuleEnabled("hideRatings")).toBe(false);
 

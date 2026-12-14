@@ -102,6 +102,17 @@ vi.mock("./track-tags-view", () => ({
 		</button>
 	),
 }));
+vi.mock("./track-rating-average-view", () => ({
+	TrackRatingAverageView: ({
+		onSettingsChange,
+	}: {
+		onSettingsChange: () => void;
+	}) => (
+		<button type="button" onClick={onSettingsChange}>
+			Track rating average settings
+		</button>
+	),
+}));
 vi.mock("./discography-progress-view", () => ({
 	DiscographyProgressView: () => <div>Discography coverage settings</div>,
 }));
@@ -582,6 +593,12 @@ describe("App", () => {
 			"trackTags",
 			"Track Genres and Descriptors (beta)",
 			"Track tag settings",
+		],
+		[
+			"Release Page",
+			"trackRatingAverage",
+			"Suggested Rating Based on Track Average",
+			"Track rating average settings",
 		],
 		[
 			"Release Page",

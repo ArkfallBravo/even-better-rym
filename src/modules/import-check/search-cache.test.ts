@@ -32,6 +32,15 @@ describe("isSearchCacheKey", () => {
 		}
 	});
 
+	test("matches the Bandcamp links MusicBrainz lookups store", () => {
+		const key = JSON.stringify(["bandcamp-musicbrainz-v1", "title", ["diiv"]]);
+		expect(isSearchCacheKey(key)).toBe(true);
+	});
+
+	test("matches the note that Bandcamp's search is blocked", () => {
+		expect(isSearchCacheKey("bandcamp-search-blocked")).toBe(true);
+	});
+
 	test("ignores other cached results", () => {
 		const key = JSON.stringify(["bandcamp-resolve-v6", ["https://a.com"]]);
 		expect(isSearchCacheKey(key)).toBe(false);

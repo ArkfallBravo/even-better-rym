@@ -29,6 +29,9 @@ export type FetchRequest = {
 		body?: string;
 		headers?: Record<string, string>;
 		credentials?: RequestCredentials;
+		// Starts requests to the same host at least this far apart, across every tab.
+		minIntervalMs?: number;
+		timeoutMs?: number;
 	};
 };
 
@@ -56,9 +59,7 @@ export type DownloadRequest = {
 export type DownloadResponse = {
 	id: string;
 	type: "download";
-	data: {
-		id: number;
-	};
+	data: { id: number; error?: undefined } | { id?: undefined; error: string };
 };
 
 export type ScriptRequest = {
