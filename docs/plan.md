@@ -58,6 +58,9 @@
     `7ca5545`, Xcode repo `97f014d`; nothing pushed. The cleaner kept 42
     copies that differed: stale loaders from the earlier debug build, moved
     to `~/.Trash/ebr-dist-stale-2026-12-14`.
+  - 2.5.1 is being pulled from review so 2.6 can go in (App Store Connect
+    needs that; user, 2026-12-14). 2.6's texts now compare with 2.5, and
+    the changelog's 2.5.1 section was merged into 2.6's. Rebuilt after.
   - Next: the user archives and submits,
     then tag, record in `CLAUDE.md`, fast-forward `main`, archive the
     branch. No privacy-policy change needed (same destinations and data).

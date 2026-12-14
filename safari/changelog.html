@@ -29,21 +29,21 @@
         <header class="release-header">
           <h2 class="version" id="version-2-6">2.6</h2>
           <p class="date">14 December 2026</p>
-          <p class="release-subtitle">More suggested Bandcamp links, and a choice of how unrated tracks count.</p>
+          <p class="release-subtitle">Suggested Bandcamp links work again, and you can choose how unrated tracks count.</p>
         </header>
         <ul class="changes">
+          <li class="change">
+            <span class="badge">Fixes</span>
+            <div>
+              <h3 class="change-title">Suggested Bandcamp links</h3>
+              <p class="change-description">Bandcamp started blocking the extension's searches with a bot check in early December, so suggested Bandcamp links stopped appearing. When Bandcamp blocks a search, the extension now finds the release on <a href="https://musicbrainz.org">MusicBrainz</a> and uses the Bandcamp link listed there. These links can take a few seconds to appear, and releases MusicBrainz doesn't link to Bandcamp won't get one.</p>
+            </div>
+          </li>
           <li class="change">
             <span class="badge">New</span>
             <div>
               <h3 class="change-title">Unrated tracks in suggested ratings</h3>
               <p class="change-description">Choose whether unrated tracks count as zero in the suggested rating from your track ratings, or are left out of the average, for example to skip interludes or bonus tracks. The choice is in the popup, under the feature's settings. They count as zero by default, as before.</p>
-            </div>
-          </li>
-          <li class="change">
-            <span class="badge">Improved</span>
-            <div>
-              <h3 class="change-title">Suggested Bandcamp links</h3>
-              <p class="change-description">When Bandcamp blocks a search, the extension now finds more releases on <a href="https://musicbrainz.org">MusicBrainz</a>. It looks for every name of the artist and different spellings of the title, and if the matching edition has no Bandcamp link, it checks the album's other editions. Links it has found are remembered for a week, so they appear faster next time.</p>
             </div>
           </li>
           <li class="change">
@@ -58,22 +58,6 @@
             <div>
               <h3 class="change-title">Release imports</h3>
               <p class="change-description">Discogs imports mark numbered editions as numbered instead of limited. Suggested credits now recognize guitars and studio producers.</p>
-            </div>
-          </li>
-        </ul>
-      </section>
-      <section class="release" aria-labelledby="version-2-5-1">
-        <header class="release-header">
-          <h2 class="version" id="version-2-5-1">2.5.1</h2>
-          <p class="date">8 December 2026</p>
-          <p class="release-subtitle">Suggested Bandcamp links work again.</p>
-        </header>
-        <ul class="changes">
-          <li class="change">
-            <span class="badge">Fixes</span>
-            <div>
-              <h3 class="change-title">Suggested Bandcamp links</h3>
-              <p class="change-description">Bandcamp started blocking the extension's searches with a bot check in early December, so suggested Bandcamp links stopped appearing. When Bandcamp blocks a search, the extension now finds the release on <a href="https://musicbrainz.org">MusicBrainz</a> and uses the Bandcamp link listed there. These links can take a few seconds to appear, and releases MusicBrainz doesn't link to Bandcamp won't get one.</p>
             </div>
           </li>
         </ul>
