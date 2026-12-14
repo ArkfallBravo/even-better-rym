@@ -1,0 +1,7 @@
+New: Choose how the suggested rating from your track ratings treats unrated tracks. They count as zero by default, or you can leave them out of the average, for example to skip interludes or bonus tracks.
+
+Improved: Suggested Bandcamp links appear for more releases when Bandcamp blocks the extension's searches. The extension now tries every name of the artist and different spellings of the title on MusicBrainz, and checks the album's other editions for a link. Links it has found are remembered for a week, so they appear faster next time.
+
+Fixed: Cover art downloads from Metal Archives work again. When cover art can't be downloaded, the extension now says why.
+
+Fixed: Discogs imports mark numbered editions correctly, and suggested credits recognize guitars and studio producers.

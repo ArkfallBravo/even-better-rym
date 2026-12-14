@@ -1,5 +1,62 @@
 # Plan / open work
 
+- Upstream sync with kknq's MusicBrainz changes, for the App Store version
+  after 2.5.1 (2026-12-14). Status: merged on branch
+  `sync-upstream-2026-12-14` (`upstream/main` `4bba1f9`), conflicts
+  resolved, committed and
+  tested by the user in Safari. Biome, tsc, eslint and all 2,648 tests pass (three upstream
+  tests missing from earlier syncs were added); the DEBUG app
+  is built in `Debug-local`. The user said it ships as a newer version
+  than 2.5.1, which the iTunes lookup didn't show as live yet on
+  2026-12-14 (still 2.5). It's 2.6 (user, 2026-12-14). Xcode 2.6 build 21, the `safari/changelog.html` section (dated
+  14 December 2026; re-date if it slips), and `app store
+  submission stuff/v2.6/`.
+  - What came in: #286 (ours) plus kknq's #295 on top (background request
+    spacing and timeouts, musicbrainz.org host permission, 7-day/1-day
+    cache, lookup reuse across artist names, 10-minute memory of
+    Bandcamp's block, one query for all names/spellings, punctuation-blind
+    titles, other editions' links); "ignore unrated tracks" for the track
+    average; Metal Archives cover download; credit-role and Discogs
+    "numbered edition" fixes.
+  - Merge decisions: `bandcamp/musicbrainz.ts` and `search.ts` are kknq's
+    versions plus the fork's contact URL, decline counter and Retry-After
+    wait. The fork's `fetch` sends any request with `minIntervalMs` or
+    `timeoutMs` only through the background, since its direct attempt
+    would skip the spacing and timeout (tests failed first). The unrated
+    setting uses `stored-settings`. `search-cache.ts` also clears
+    `bandcamp-musicbrainz-v1` entries and `bandcamp-search-blocked`.
+    `background/download.ts` keeps the Safari fallback and takes kknq's
+    error reporting.
+  - The debug page also keeps lookups in memory (`lookups` in
+    `musicbrainz.ts`), so reload it before each "Run all", or repeats
+    take 0 s.
+  - Timing rerun (user): kknq told the user the host permission halved the
+    runtime; not found on GitHub and unmeasured by us. Plan: "Run all"
+    with the current build, then with a build differing only in that
+    manifest line. Last run on the old code: 79 s total Bandcamp time, 19
+    declines, 6 Bandcamp links (2026-12-08).
+    First run on the new code, with the permission (2026-12-14, Bandcamp
+    only): 103 s, 37 declines, the same 6 releases found, no errors;
+    Sakamoto 7.3 s (was 13-14 s). Declines vary with MusicBrainz's load,
+    so 103 s vs 79 s proves nothing on its own. Runs are logged in
+    `prototypes/host-permission-timing/results.md`. Without
+    the permission: 127 s/63 declines, then 123 s/60 declines. Second
+    run with it: 113 s/47 declines. So with the line: 108 s and 42
+    declines on average, without: 125 s and 62. Likely a modest help
+    (about 14% less time, a third fewer declines), not a halving; two runs
+    each, so MusicBrainz's load isn't ruled out. Timing is done. The normal
+    DEBUG build is in `Debug-local`. Keep the manifest line either way.
+  - The user's Safari checks passed (2026-12-14): the unrated setting,
+    a Metal Archives cover download, and the first positive find on a real
+    RYM page (Iridal - The Underground Hell Road, with RYM's own link
+    voted down). Not found: Cement Tea & Clyme - Les Catacombes
+    (`clandestinerecords.bandcamp.com/album/les-catacombes`), because
+    MusicBrainz has neither the release nor the URL. A coverage limit, not
+    a bug.
+  - Next: release build, `dist/` cleanup, the user archives and submits,
+    then tag, record in `CLAUDE.md`, fast-forward `main`, archive the
+    branch. No privacy-policy change needed (same destinations and data).
+
 - Bandcamp autofind behind Bandcamp's bot check (2026-12-07/08), for 2.5.1
   and as a PR to kknq. Status: tested by the user in Safari (three "Run
   all" passes plus a real RYM page) and **committed on `main`** on
@@ -342,11 +399,14 @@
       chart-filter-textfields module from May)? Both are the user's call.
     - GitHub also has `timeline-integration` (last commit 2026-03-11,
       "update modules folder"), which has no local branch; not looked into.
-  - 29 new iCloud ` 2` copies appeared after the 2026-12-07 commits (17
-    under `src/`, including two `* 2.test.ts` files vitest would run; 11
-    in the App Store version folders; 1 in `docs/archive/`). All are
-    byte-identical to their originals. The list was shown to the user;
-    delete those exact paths once the user says so.
+  - The 29 iCloud ` 2` copies from after the 2026-12-07 commits: the user
+    ran the cleaner on the whole repo on 2026-12-09, deleting the 28
+    identical ones. `src/modules/import-check/discogs-check 2.ts` was kept
+    because it differs: it's a 2026-12-07 snapshot from before the
+    simplify pass moved `toSearchResult` into `search-check.ts`, so
+    nothing in it is newer. Also kept: `.git/index 2`–`8` (old iCloud
+    copies of git's index, Aug–Dec, ignored by git) and a few differing
+    `node_modules` copies (`npm ci` would clear those).
   - The user switches Safari back to the App Store copy (untick the DEBUG
     extension, tick the App Store one in Safari → Settings → Extensions).
   - When 2.5 is live (check with the iTunes lookup in `CLAUDE.md`), record

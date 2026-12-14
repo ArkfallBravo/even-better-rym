@@ -8,8 +8,9 @@
   (approved anyway), 2.5's had none, and the first 2.5.1 archive had 35.
   Until fixed, run `prototypes/icloud-dupes/clean-dist-duplicates.sh dist
   300` after `build:safari` and archive once it reports no copies: it
-  deletes only copies byte-identical to their original (`cmp`) and keeps
-  and lists the rest. On 2026-12-08 all 82 copies were identical. The
+  moves to the Trash (`mv`, so Finder's Put Back doesn't know where they
+  came from) only copies byte-identical to their original (`cmp`), keeps
+  and lists the rest, and skips `.git` and `node_modules`. On 2026-12-08 all 82 copies were identical. The
   user wants any automatic version event-driven, not polling: run on new
   files only. `fswatch` (Homebrew, not installed) as a LaunchAgent with
   install/uninstall scripts was offered for the whole repo; the user said
