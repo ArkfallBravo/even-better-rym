@@ -9,8 +9,8 @@
   is built in `Debug-local`. The user said it ships as a newer version
   than 2.5.1, which the iTunes lookup didn't show as live yet on
   2026-12-14 (still 2.5). It's 2.6 (user, 2026-12-14). Xcode 2.6 build 21, the `safari/changelog.html` section (dated
-  14 December 2026; re-date if it slips), and `app store
-  submission stuff/v2.6/`.
+  14 December 2026; re-date if it slips), and
+  `app_store_submission_stuff/v2.6/`.
   - What came in: #286 (ours) plus kknq's #295 on top (background request
     spacing and timeouts, musicbrainz.org host permission, 7-day/1-day
     cache, lookup reuse across artist names, 10-minute memory of
@@ -53,7 +53,12 @@
     (`clandestinerecords.bandcamp.com/album/les-catacombes`), because
     MusicBrainz has neither the release nor the URL. A coverage limit, not
     a bug.
-  - Next: release build, `dist/` cleanup, the user archives and submits,
+  - Release `dist/` built and checked 2026-12-14 (2.6, dated, no debug
+    page, fork contact URL). Commits: merge `0e105ef`, release prep
+    `7ca5545`, Xcode repo `97f014d`; nothing pushed. The cleaner kept 42
+    copies that differed: stale loaders from the earlier debug build, moved
+    to `~/.Trash/ebr-dist-stale-2026-12-14`.
+  - Next: the user archives and submits,
     then tag, record in `CLAUDE.md`, fast-forward `main`, archive the
     branch. No privacy-policy change needed (same destinations and data).
 
@@ -69,8 +74,8 @@
   2026-12-08 (body: `prototypes/upstream-bandcamp-pr-body.md`; asks kknq
   about the contact URL and the "not found" choice; Chrome/Firefox
   untested). 2.5.1 prepared 2026-12-08: Xcode bumped to 2.5.1 build 19,
-  a 2.5.1 changelog section ("Not yet released"), `app store submission
-  stuff/v2.5.1/` (2.5's description unchanged, new What's New), release
+  a 2.5.1 changelog section ("Not yet released"),
+  `app_store_submission_stuff/v2.5.1/` (2.5's description unchanged, new What's New), release
   `build:safari` checked (2.5.1, no DEBUG, no import-check page, Discogs
   key in, `dist/` matches the Xcode references), privacy policy MusicBrainz
   sentence published (gh-pages `f50dfb4`, live). Committed and pushed:
