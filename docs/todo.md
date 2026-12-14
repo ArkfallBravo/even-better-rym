@@ -306,15 +306,9 @@
   relying on manually pasted console output during debugging sessions like
   the `chart-shortcuts` one.
 
-- `npm run lint` fails at its first step, Biome, so `tsc` and `eslint`
-  never run in that chain (checked 2026-12-14). All 403 errors are in
-  files git ignores: three saved RYM pages at the repo root (393),
-  `prototypes/`, `EvenBetterRYM/` and `.claude/`. None are in `src/`.
-  Excluding those in `biome.json`, or turning on its `vcs.useIgnoreFile`,
-  should fix that step; ESLint's two errors below would be next.
-
-- ESLint reports two errors on `main` (seen 2026-11-26, during the upstream
-  sync): `src/modules/hide-ratings/app.test.ts:57`
+- Three ESLint errors are all that still fails `npm run lint`
+  (2026-12-14): `e2e/import-check.mjs` isn't covered by `tsconfig.json` or
+  `eslint.config.js`'s `allowDefaultProject`, plus `src/modules/hide-ratings/app.test.ts:57`
   (`no-unnecessary-type-assertion`) and `src/modules/timeline/graph.ts:389`
   (`prefer-nullish-coalescing`, in kknq's code, so ask before touching it).
 
