@@ -41,8 +41,14 @@
     Spotify, Qobuz and the MusicBrainz lookup, test in Safari, and port the
     title work to a kknq PR. Unchecked: whether Spotify and Qobuz return an
     album when the query includes the translation.
-  - The new setting would make the next release 2.7 rather than 2.6.1 by
-    the numbering rule; the user hasn't decided.
+    State per service: every service already retries the localized title;
+    Apple Music, Deezer and Tidal also ignore a translation. SoundCloud and
+    YouTube take the top result without a title check, so they don't need
+    it. Add the rule as each service's last resort, so exact matches win.
+    For the PR, kknq has no `spotify-search/title-match.ts` (find where his
+    code matches Spotify titles), his `musicbrainz.ts` lacks our
+    Retry-After wait, decline count and contact link, and the saved cases
+    and docs stay out.
 
 - Autofind for translated and localized titles (2026-12-19). On `main`;
   the user confirmed it works in Safari.
@@ -63,10 +69,21 @@
   - Unchecked: what the `meta` tag holds on a release with a localized
     title. The code works with either title there. A userscript that
     replaces `.album_title`'s contents just means no `titleAlias`.
-  Ships as 2.6.1, not in 2.6 (the user, 2026-12-19; 2.6 wasn't live yet).
-  The Xcode `MARKETING_VERSION` is already 2.6.1. Left for submission:
-  raise the build number, add 2.6.1 to `safari/changelog.html`, and write
-  `app_store_submission_stuff/v2.6.1/`.
+  - The Safari confirmation may have been of the App Store copy: a console
+    error the user pasted just afterwards came from 2.5's files. Recheck
+    the Indus Bonze page with only the DEBUG copy ticked.
+
+- App Store v2.7 (started 2026-12-19): the title fix above plus the #300
+  and #301 sync. First planned as 2.6.1; the user chose 2.7 because #301
+  adds a setting. The Xcode `MARKETING_VERSION` is 2.7.
+  - The user is leaning towards waiting for 2.6 to go live rather than
+    pulling it from review, because reviews have been slow. 2.5 was still
+    live on 2026-12-19. If 2.6 is pulled after all, 2.7's notes must also
+    cover 2.6's changes.
+  - Left for submission: raise the build number (still 21, same as 2.6),
+    add 2.7 to `safari/changelog.html` dated the day it's sent, write
+    `app_store_submission_stuff/v2.7/`, and run `npm run build:safari`
+    (`dist/` holds a debug build).
 
 - Saved autofind cases panel (2026-11-29). On `main` since v2.4; the user
   confirmed the panel works in Safari. It was run on every service on

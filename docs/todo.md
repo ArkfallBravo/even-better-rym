@@ -315,6 +315,18 @@
   check that `??` behaves the same there. Offered 2026-12-14 (all three, or
   only the fork's own `e2e` one); not answered.
 
+- Fix the flaky `document is not defined` error in full test runs
+  (2026-12-19). `date-controls.test.tsx` can finish before Preact's effect
+  timer fires, so `date-controls.tsx:139` runs after jsdom is gone. Every
+  test still passes, but the pre-commit hook warns "Tests failed".
+  Unmounting the component after each test should fix it (untried).
+
+- Track tags failed to load on some page in the App Store copy, 2.5 (user,
+  2026-12-19: "EvenBetterRYM: could not load track genres and
+  descriptors"). Parked by the user. If it comes back, get the reason
+  logged after that message (also shown beside the Retry button) and the
+  page's link.
+
 - An old stash entry (debug `console.log` calls added to
   `src/modules/stream-links/stream-link.tsx` and
   `src/shared/services/applemusic/search.ts`, apparently from a prior
