@@ -623,3 +623,32 @@ test("answers from storage without asking MusicBrainz", async () => {
 	).resolves.toBeUndefined();
 	expect(fetch).not.toHaveBeenCalled();
 });
+
+test("covers a localized title with the same single search", async () => {
+	const metadata = {
+		artist: "Auction",
+		title: "Сокровище",
+		titleAlias: "Sokrovishe",
+	};
+	expect(getReleaseQuery(metadata)).toBe(
+		'(release:"Сокровище" OR release:"Sokrovishe") AND artist:"Auction"',
+	);
+	expect(
+		findMatchingReleases(
+			[
+				release("other", "Ptitsa", ["Auction"]),
+				release("latin", "Sokrovishe", ["Auction"]),
+			],
+			metadata,
+		).map(({ id }) => id),
+	).toEqual(["latin"]);
+
+	vi.mocked(fetch).mockResolvedValueOnce(JSON.stringify({ releases: [] }));
+	await searchMusicBrainz(metadata);
+	await searchMusicBrainz({
+		...metadata,
+		title: "Sokrovishe",
+		titleAlias: "Сокровище",
+	});
+	expect(fetch).toHaveBeenCalledTimes(1);
+});

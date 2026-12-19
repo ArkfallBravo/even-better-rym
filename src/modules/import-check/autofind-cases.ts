@@ -18,6 +18,7 @@ export type AutofindCase = {
 	artist: string;
 	artistAlias?: string;
 	title: string;
+	titleAlias?: string;
 	releaseType: ReleaseType;
 	expected: Partial<Record<ServiceId, ExpectedLink>>;
 };
@@ -224,6 +225,25 @@ export const AUTOFIND_CASES: AutofindCase[] = [
 			applemusic:
 				"https://music.apple.com/us/album/wavelength-of-my-energy/1753710351",
 		},
+	},
+	{
+		// rateyourmusic.com/release/album/indus-bonze/土着_dotyaku-native/
+		artist: "Indus Bonze",
+		title: "土着:Dotyaku (Native)",
+		releaseType: "album",
+		expected: {
+			applemusic:
+				"https://music.apple.com/us/album/%E5%9C%9F%E7%9D%80-dotyaku/1644027498",
+		},
+	},
+	{
+		// Has a localized title on RYM. Release type unconfirmed.
+		artist: "АукцЫон",
+		artistAlias: "Auction",
+		title: "Сокровище",
+		titleAlias: "Sokrovishe",
+		releaseType: "album",
+		expected: {},
 	},
 ];
 

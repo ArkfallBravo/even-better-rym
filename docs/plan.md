@@ -28,6 +28,30 @@
     extension get a timeout error telling them to allow it, and nothing
     falls back.
 
+- Autofind for translated and localized titles (2026-12-19). On `main`;
+  the user confirmed it works in Safari.
+  - Cause: Apple Music lists Indus Bonze's `土着:Dotyaku (Native)` (RYM's
+    title) as `土着 (Dotyaku)`. Apple's search returned it as the only
+    result, but the title check rejected it.
+  - Fix: `isAlternateSearchTitle` drops a trailing Latin-script bracket
+    when the title before it already mixes scripts, then compares ignoring
+    punctuation. Brackets with an edition word (`EDITION_WORDS`: live,
+    remix, deluxe...), a digit or a Roman numeral don't count. Apple Music now uses this function as
+    its last resort; Deezer and Tidal already did.
+  - RYM's DOM doesn't mark "(Native)" as a translation: it's plain text in
+    both `.album_title` and `meta[itemprop=name]`. A real localized title is
+    a separate `<span>` inside `.album_title`, read by `getReleaseTitleData`.
+  - `getTitleAlias` (`use-page-data.ts`) passes that other title as
+    `titleAlias`. `withTitleAlias` retries a service with it only after
+    every artist name misses; MusicBrainz gets both titles in one query.
+  - Unchecked: what the `meta` tag holds on a release with a localized
+    title. The code works with either title there. A userscript that
+    replaces `.album_title`'s contents just means no `titleAlias`.
+  Ships as 2.6.1, not in 2.6 (the user, 2026-12-19; 2.6 wasn't live yet).
+  The Xcode `MARKETING_VERSION` is already 2.6.1. Left for submission:
+  raise the build number, add 2.6.1 to `safari/changelog.html`, and write
+  `app_store_submission_stuff/v2.6.1/`.
+
 - Saved autofind cases panel (2026-11-29). On `main` since v2.4; the user
   confirmed the panel works in Safari. It was run on every service on
   2026-11-30 and 2026-12-07 (2026-12-07's results are in
