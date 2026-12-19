@@ -28,6 +28,22 @@
     extension get a timeout error telling them to allow it, and nothing
     falls back.
 
+- Upstream sync of #300 and #301 (2026-12-19), on
+  `sync-upstream-2026-12-19`, not on `main` yet. #300 fixes Beatport
+  imports; #301 reworks how track tags classify scenes and movements and
+  adds a "Display scenes and movements" setting.
+  - Git merged cleanly but left the new setting calling `storage`, which
+    the fork's `track-tags/settings.ts` doesn't import. It now uses
+    `stored-settings`.
+  - Next: the user tests a Beatport import and the new setting in Safari,
+    then fast-forward `main` and archive the branch.
+  - Then, offered and agreed in outline: add `isAlternateSearchTitle` to
+    Spotify, Qobuz and the MusicBrainz lookup, test in Safari, and port the
+    title work to a kknq PR. Unchecked: whether Spotify and Qobuz return an
+    album when the query includes the translation.
+  - The new setting would make the next release 2.7 rather than 2.6.1 by
+    the numbering rule; the user hasn't decided.
+
 - Autofind for translated and localized titles (2026-12-19). On `main`;
   the user confirmed it works in Safari.
   - Cause: Apple Music lists Indus Bonze's `土着:Dotyaku (Native)` (RYM's

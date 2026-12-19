@@ -15,6 +15,7 @@ import {
 
 const key = "track-tags.load-on-demand";
 const contentKey = "track-tags.content";
+const scenesKey = "track-tags.display-scenes-and-movements";
 
 export type TrackTagContent = "both" | "genres" | "descriptors";
 
@@ -43,4 +44,16 @@ export async function getLoadOnDemand(): Promise<boolean> {
 // Saves whether track tags wait for the user to ask before loading.
 export async function setLoadOnDemand(enabled: boolean): Promise<void> {
 	await setStoredSetting(key, enabled);
+}
+
+// Returns whether track tags include scenes and movements.
+export async function getDisplayScenesAndMovements(): Promise<boolean> {
+	return (await getStoredSetting<unknown>(scenesKey)) === true;
+}
+
+// Saves whether track tags include scenes and movements.
+export async function setDisplayScenesAndMovements(
+	enabled: boolean,
+): Promise<void> {
+	await setStoredSetting(scenesKey, enabled);
 }
