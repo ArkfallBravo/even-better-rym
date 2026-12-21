@@ -14,7 +14,11 @@ import type {
 	SearchInput,
 	SearchResult,
 } from "~/modules/spotify-search/messages";
-import { matchTitle } from "~/modules/spotify-search/title-match";
+import {
+	getFallbackUrl,
+	matchTitle,
+	type TitleMatch,
+} from "~/modules/spotify-search/title-match";
 import {
 	getAlbumSearchQuery,
 	getSearchArtists,
@@ -118,7 +122,7 @@ async function fetchSpotifyJson<T>(data: FetchRequest["data"]): Promise<T> {
 	return JSON.parse(response.data.body) as T;
 }
 
-// Returns the first exact title match's URL, else the first edition match's URL.
+// Returns the first exact title match's URL, else the best non-exact match's URL.
 export function pickSpotifyMatch(
 	items: SearchItem[],
 	input: SearchInput,
@@ -126,7 +130,7 @@ export function pickSpotifyMatch(
 	const searchedArtists = getSearchArtists(input.artist, input.artistAlias).map(
 		normalizeSearchText,
 	);
-	let editionUrl: string | undefined;
+	const fallbackUrls = new Map<TitleMatch, string>();
 	for (const item of items) {
 		if (!hasArtist(item, searchedArtists)) {
 			continue;
@@ -135,11 +139,11 @@ export function pickSpotifyMatch(
 		if (titleMatch === "exact") {
 			return item.external_urls.spotify;
 		}
-		if (titleMatch === "edition") {
-			editionUrl ??= item.external_urls.spotify;
+		if (titleMatch && !fallbackUrls.has(titleMatch)) {
+			fallbackUrls.set(titleMatch, item.external_urls.spotify);
 		}
 	}
-	return editionUrl;
+	return getFallbackUrl(fallbackUrls);
 }
 
 // Checks whether one of the item's artists is among the normalized searched artists.

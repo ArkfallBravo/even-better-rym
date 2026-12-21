@@ -10,6 +10,7 @@
 
 import {
 	getSearchTitleSuffix,
+	isAlternateSearchTitle,
 	isEditionTitle,
 	isEpTitle,
 	isExpandedTitle,
@@ -19,10 +20,13 @@ import {
 
 import type { SearchInput } from "./messages";
 
+// Non-exact title matches, best first.
+const FALLBACK_MATCHES: TitleMatch[] = ["edition", "alternate"];
+
 const VIDEO_SUFFIX =
 	/^(?:\s*(?:[([]|-\s+)\s*(?:official\s+)?(?:music\s+)?video[)\]]?)$/;
 
-type TitleMatch = "exact" | "edition";
+export type TitleMatch = "exact" | "edition" | "alternate";
 type TitleQuery = Pick<SearchInput, "title"> & {
 	releaseType?: SearchInput["releaseType"] | null;
 };
@@ -40,6 +44,9 @@ export function matchTitle(
 	if (isEpTitle(candidate, searched, query.releaseType)) {
 		return "edition";
 	}
+	if (isAlternateSearchTitle(spotifyTitle, query.title)) {
+		return "alternate";
+	}
 	if (!candidate.startsWith(searched)) {
 		return undefined;
 	}
@@ -52,4 +59,11 @@ export function matchTitle(
 		isReissueTitle(candidate, searched) ||
 		isVideoSuffix;
 	return isEdition ? "edition" : undefined;
+}
+
+// Returns the URL of the best non-exact match among the first URL found for each kind.
+export function getFallbackUrl(
+	urls: ReadonlyMap<TitleMatch, string>,
+): string | undefined {
+	return FALLBACK_MATCHES.map((kind) => urls.get(kind)).find(Boolean);
 }

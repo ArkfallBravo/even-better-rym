@@ -75,4 +75,16 @@ describe("matchTitle", () => {
 			matchTitle("Death Rave, Vol. 2", { title: "Death Rave Volume 2" }),
 		).toBe("exact");
 	});
+
+	test("matches a title without RYM's translation as an alternate", () => {
+		expect(
+			matchTitle("土着 (Dotyaku)", { title: "土着:Dotyaku (Native)" }),
+		).toBe("alternate");
+	});
+
+	test("doesn't treat an edition label as a translation", () => {
+		expect(
+			matchTitle("土着 (Dotyaku)", { title: "土着:Dotyaku (Live)" }),
+		).toBeUndefined();
+	});
 });

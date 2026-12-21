@@ -108,6 +108,31 @@ describe("pickSpotifyMatch", () => {
 		).toBe("https://open.spotify.com/album/a");
 	});
 
+	test("finds Indus Bonze's 土着:Dotyaku (Native) without its translation", async () => {
+		const { pickSpotifyMatch } = await loadModule();
+		const items = [item("土着 (Dotyaku)", ["Indus Bonze"], "a")];
+		expect(
+			pickSpotifyMatch(items, {
+				artist: "Indus Bonze",
+				title: "土着:Dotyaku (Native)",
+			}),
+		).toBe("https://open.spotify.com/album/a");
+	});
+
+	test("prefers an edition to an earlier title without its translation", async () => {
+		const { pickSpotifyMatch } = await loadModule();
+		const items = [
+			item("土着 (Dotyaku)", ["Indus Bonze"], "a"),
+			item("土着:Dotyaku (Native) (Deluxe Edition)", ["Indus Bonze"], "b"),
+		];
+		expect(
+			pickSpotifyMatch(items, {
+				artist: "Indus Bonze",
+				title: "土着:Dotyaku (Native)",
+			}),
+		).toBe("https://open.spotify.com/album/b");
+	});
+
 	test("matches the artist against each of the item's artists", async () => {
 		const { pickSpotifyMatch } = await loadModule();
 		const items = [item("Split", ["Someone Else", "Ryu☆"], "a")];

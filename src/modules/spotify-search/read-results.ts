@@ -13,7 +13,7 @@ import {
 	normalizeSearchArtist,
 } from "~/shared/services/search-matching";
 import type { SearchCategory } from "./messages";
-import { matchTitle } from "./title-match";
+import { getFallbackUrl, matchTitle, type TitleMatch } from "./title-match";
 
 export const readSpotifySearchPage = async (
 	artist: string,
@@ -49,7 +49,7 @@ export const readSpotifySearchPage = async (
 	};
 
 	const findMatchingLinks = (links: Iterable<HTMLAnchorElement>) => {
-		let editionUrl: string | undefined;
+		const fallbackUrls = new Map<TitleMatch, string>();
 		for (const link of links) {
 			const titleMatch = matchTitle(link.textContent ?? "", {
 				title,
@@ -65,13 +65,15 @@ export const readSpotifySearchPage = async (
 			if (titleMatch === "exact")
 				return {
 					exactUrl: url,
-					editionUrl,
+					fallbackUrl: getFallbackUrl(fallbackUrls),
 				};
-			editionUrl ??= url;
+			if (!fallbackUrls.has(titleMatch)) {
+				fallbackUrls.set(titleMatch, url);
+			}
 		}
 		return {
 			exactUrl: undefined,
-			editionUrl,
+			fallbackUrl: getFallbackUrl(fallbackUrls),
 		};
 	};
 
@@ -110,8 +112,8 @@ export const readSpotifySearchPage = async (
 			settleTimeout = undefined;
 			try {
 				const result = find();
-				if (result.exactUrl || result.editionUrl || result.noResults)
-					finish(result.exactUrl ?? result.editionUrl);
+				if (result.exactUrl || result.fallbackUrl || result.noResults)
+					finish(result.exactUrl ?? result.fallbackUrl);
 			} catch (error) {
 				finish(
 					undefined,
@@ -123,7 +125,7 @@ export const readSpotifySearchPage = async (
 			try {
 				const result = find();
 				if (result.exactUrl || result.noResults) finish(result.exactUrl);
-				else if (result.editionUrl && !settleTimeout)
+				else if (result.fallbackUrl && !settleTimeout)
 					settleTimeout = setTimeout(settle, 1_500);
 			} catch (error) {
 				finish(
@@ -138,7 +140,7 @@ export const readSpotifySearchPage = async (
 				const result = find();
 				if (result.renderError)
 					finish(undefined, new Error("Spotify search page failed to render"));
-				else if (result.hasPage) finish(result.exactUrl ?? result.editionUrl);
+				else if (result.hasPage) finish(result.exactUrl ?? result.fallbackUrl);
 				else
 					finish(undefined, new Error("Spotify search results did not load"));
 			} catch (error) {

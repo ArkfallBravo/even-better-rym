@@ -46,6 +46,18 @@
     listing Dariacore in the scenes row too would disagree with RYM's
     release page, which lists it only under Genres.
 - Generalizing the title fix to other services:
+  - Spotify and Qobuz done 2026-12-21 and confirmed in Safari: Spotify
+    finds Indus Bonze; Qobuz finds Oxxxymiron's `Горгород` searched as
+    `Горгород (Gorgorod)` in the debug panel (Qobuz doesn't seem to have
+    Indus Bonze). Spotify's `matchTitle` returns "alternate", ranked after
+    "edition" (`getFallbackUrl` in `title-match.ts`). Safari's Spotify
+    search goes through the Web API (`background/spotify-api-search.ts`),
+    not the page reader (`read-results.ts`, Chrome/Firefox); the first
+    build changed only the page reader, so Safari found nothing. Both use
+    the ranking now. Spotify has the album as `土着 (Dotyaku)` (2016, per a
+    web search); whether it's on Qobuz is unknown. Qobuz takes it only after every exact match from
+    both its queries, and only when the card shows a matching artist.
+    The MusicBrainz lookup is still to do.
   - Offered and agreed in outline: add `isAlternateSearchTitle` to
     Spotify, Qobuz and the MusicBrainz lookup, test in Safari, and port the
     title work to a kknq PR. Unchecked: whether Spotify and Qobuz return an
