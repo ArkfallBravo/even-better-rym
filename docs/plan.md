@@ -46,17 +46,17 @@
     listing Dariacore in the scenes row too would disagree with RYM's
     release page, which lists it only under Genres.
 - Generalizing the title fix to other services:
-  - kknq PR, started 2026-12-21: branch `fix/translated-titles` in the
-    worktree `prototypes/upstream-titles`, one commit (`1452844`) on
-    `upstream/main`, not pushed. PR text drafted in
-    `prototypes/upstream-titles-pr-body.md`, waiting on the user's review.
+  - kknq PR #309, opened 2026-12-21, waiting on his review: branch
+    `fix/translated-titles` (pushed to `origin`) in the worktree
+    `prototypes/upstream-titles`, one commit (`1452844`) on `upstream/main`.
+    PR text in `prototypes/upstream-titles-pr-body.md`. The user chose to
+    leave Spotify's page reader marked as unit-tested only.
     Ported by applying the fork's diff to the files that matched upstream
     exactly before the title work; `musicbrainz.ts` took only the title
     hunks (no Retry-After, decline count or contact link); Spotify's check
     was hand-ported into upstream's inline `read-results.ts` matcher, since
     `title-match.ts` and `spotify-api-search.ts` are fork-only. That page
     reader has never run in a browser (Safari uses the Web API path).
-    Push with `git push -u origin fix/translated-titles`.
   - Spotify and Qobuz done 2026-12-21 and confirmed in Safari: Spotify
     finds Indus Bonze; Qobuz finds Oxxxymiron's `Горгород` searched as
     `Горгород (Gorgorod)` in the debug panel (Qobuz doesn't seem to have
