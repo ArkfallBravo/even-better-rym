@@ -118,12 +118,23 @@
   adds a setting. The Xcode `MARKETING_VERSION` is 2.7.
   - The user is leaning towards waiting for 2.6 to go live rather than
     pulling it from review, because reviews have been slow. 2.5 was still
-    live on 2026-12-19. If 2.6 is pulled after all, 2.7's notes must also
+    live on 2026-12-21. If 2.6 is pulled after all, 2.7's notes must also
     cover 2.6's changes.
-  - Left for submission: raise the build number (still 21, same as 2.6),
-    add 2.7 to `safari/changelog.html` dated the day it's sent, write
-    `app_store_submission_stuff/v2.7/`, and run `npm run build:safari`
-    (`dist/` holds a debug build).
+  - The user decided (2026-12-21) to write 2.7's docs only when it's about
+    to be submitted, since it's unclear when 2.6 will clear review. At
+    that point, check the live version first (iTunes lookup), then:
+    - Write `app_store_submission_stuff/v2.7/`: copy 2.6's description
+      (add the "Display scenes and movements" setting if the track tags
+      bullet needs it) and a fresh `whats-new.txt`.
+    - Add a 2.7 section to `safari/changelog.html`, dated the day it's
+      sent. If 2.6 went live, 2.7 covers: autofind finding titles without
+      RYM's translation (Apple Music, Spotify, Qobuz, Bandcamp through
+      MusicBrainz) and localized titles; the Beatport import fix (#300);
+      the scenes and movements setting, guest-artist tracks and
+      two-parent tags like Dariacore in track tags (#301).
+    - Raise the build number (still 21, same as 2.6), run
+      `npm run build:safari` (`dist/` holds a debug build), archive, check
+      the archive against `dist/`, upload, then push and tag.
 
 - Saved autofind cases panel (2026-11-29). On `main` since v2.4; the user
   confirmed the panel works in Safari. It was run on every service on
