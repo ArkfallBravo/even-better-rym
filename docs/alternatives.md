@@ -386,3 +386,21 @@ from MusicBrainz instead (see `CLAUDE.md`; full writeup in
   - Why not: the declines come from MusicBrainz's overall load, not our pace, so waiting longer only slowed searches. Up to 10 quick retries get through.
 - **Start MusicBrainz alongside Bandcamp's search.**
   - Why not: saves about 0.1 s, and kknq's 10-minute memory of the block now skips Bandcamp's search anyway.
+
+## Titles without their translation (2026-12-21)
+
+- **Compare the cross-script halves exactly** (not chosen, 2026-12-21).
+  For a title like `Горгород (Gorgorod)`, the store's title used to have to
+  match a half exactly; sharing one comparison through
+  `getTitlesWithoutTranslation` made it ignore punctuation, as the
+  mixed-script case must. The user chose to keep that. Bring back if a
+  store title that differs only in punctuation turns out to be a different
+  release.
+
+## Track tags scenes row (2026-12-21, idea for upstream)
+
+- **List two-parent tags such as Dariacore in a separate scenes row too**,
+  so the "Display scenes and movements" setting affects them. Not favoured:
+  RYM's release page lists Dariacore only under Genres, so the track list
+  would disagree with the page above it. The user agreed. Bring back if
+  kknq wants the setting to cover those tags.

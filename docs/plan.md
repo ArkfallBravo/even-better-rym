@@ -43,9 +43,8 @@
     doesn't affect it. The user's idea: show scenes in a third row, as
     RYM's release page does. Raise with kknq first (track tags are his
     module); a draft issue was written 2026-12-21, and the user is posting
-    it on kknq's repo themselves. The user agreed that
-    listing Dariacore in the scenes row too would disagree with RYM's
-    release page, which lists it only under Genres.
+    it on kknq's repo themselves. (Also listing two-parent tags in the
+    scenes row was considered and not favoured; see `alternatives.md`.)
 - Generalizing the title fix to other services:
   - kknq PR #309, opened 2026-12-21, waiting on his review: branch
     `fix/translated-titles` (pushed to `origin`) in the worktree
@@ -69,8 +68,9 @@
     not the page reader (`read-results.ts`, Chrome/Firefox); the first
     build changed only the page reader, so Safari found nothing. Both use
     the ranking now. Spotify has the album as `土着 (Dotyaku)` (2016, per a
-    web search); whether it's on Qobuz is unknown. Qobuz takes it only after every exact match from
-    both its queries, and only when the card shows a matching artist.
+    web search); whether it's on Qobuz is unknown. Qobuz takes it only
+    after every exact match from both its queries, and only when the card
+    shows a matching artist.
   - MusicBrainz lookup done 2026-12-21 and committed **untested in
     Safari** (the user's call: neither of us knew a suitable album; see
     `todo.md`). `getTitlesWithoutTranslation` (`search-matching.ts`) lists the
@@ -83,29 +83,22 @@
     in another now compares ignoring punctuation, like the mixed-script
     case already did. Only a side effect of sharing one comparison;
     the user chose to keep it (2026-12-21).
-  - Offered and agreed in outline: add `isAlternateSearchTitle` to
-    Spotify, Qobuz and the MusicBrainz lookup, test in Safari, and port the
-    title work to a kknq PR. Unchecked: whether Spotify and Qobuz return an
-    album when the query includes the translation.
-    State per service: every service already retries the localized title;
-    Apple Music, Deezer and Tidal also ignore a translation. SoundCloud and
-    YouTube take the top result without a title check, so they don't need
-    it. Add the rule as each service's last resort, so exact matches win.
-    For the PR, kknq has no `spotify-search/title-match.ts` (find where his
-    code matches Spotify titles), his `musicbrainz.ts` lacks our
-    Retry-After wait, decline count and contact link, and the saved cases
-    and docs stay out.
+  - Every service that checks titles now has the rule as its last resort
+    (Apple Music, Spotify, Qobuz, Deezer, Tidal, MusicBrainz). SoundCloud
+    and YouTube take the top result without a title check, so they don't
+    need it. Spotify's and Qobuz's own searches do return the album when
+    the query includes the translation (Indus Bonze, `Горгород (Gorgorod)`).
 
 - Autofind for translated and localized titles (2026-12-19). On `main`;
   the user confirmed it works in Safari with the DEBUG copy (2026-12-21).
   - Cause: Apple Music lists Indus Bonze's `土着:Dotyaku (Native)` (RYM's
     title) as `土着 (Dotyaku)`. Apple's search returned it as the only
     result, but the title check rejected it.
-  - Fix: `isAlternateSearchTitle` drops a trailing Latin-script bracket
-    when the title before it already mixes scripts, then compares ignoring
-    punctuation. Brackets with an edition word (`EDITION_WORDS`: live,
-    remix, deluxe...), a digit or a Roman numeral don't count. Apple Music now uses this function as
-    its last resort; Deezer and Tidal already did.
+  - Fix: a trailing Latin-script bracket counts as a translation when the
+    title before it already mixes scripts, unless it has an edition word
+    (`EDITION_WORDS`: live, remix, deluxe...), a digit or a Roman numeral.
+    The rule is now `getTitlesWithoutTranslation`, which
+    `isAlternateSearchTitle` uses (see the section above).
   - RYM's DOM doesn't mark "(Native)" as a translation: it's plain text in
     both `.album_title` and `meta[itemprop=name]`. A real localized title is
     a separate `<span>` inside `.album_title`, read by `getReleaseTitleData`.
