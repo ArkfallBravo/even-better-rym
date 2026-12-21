@@ -35,11 +35,9 @@
     the fork's `track-tags/settings.ts` doesn't import. It now uses
     `stored-settings`.
   - The user tested in Safari: Beatport import, the setting surviving a
-    relaunch, genres on song pages, guest tracks, Indus Bonze.
-  - Open: on PVA's BLUSH (`/release/album/pva/blush/`) the user saw
-    Windmill Scene on track 2 with the setting probably off. It's only a
-    scene, so it should be hidden then. Recheck with the setting surely
-    off; if it still shows, it's a bug to instrument (ours or kknq's).
+    relaunch, genres on song pages, guest tracks, Indus Bonze, and the
+    setting itself on PVA's BLUSH (`/release/album/pva/blush/`): Windmill
+    Scene, only a scene, shows on track 2 with it on and not with it off.
   - A tag with both a genre and Scenes & Movements as parents (Dariacore
     on leroy's Grave Robbing) always counts as a genre, so the setting
     doesn't affect it. The user's idea: show scenes in a third row, as
