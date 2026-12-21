@@ -42,7 +42,8 @@
     on leroy's Grave Robbing) always counts as a genre, so the setting
     doesn't affect it. The user's idea: show scenes in a third row, as
     RYM's release page does. Raise with kknq first (track tags are his
-    module); a draft issue was written 2026-12-21. The user agreed that
+    module); a draft issue was written 2026-12-21, and the user is posting
+    it on kknq's repo themselves. The user agreed that
     listing Dariacore in the scenes row too would disagree with RYM's
     release page, which lists it only under Genres.
 - Generalizing the title fix to other services:
@@ -51,6 +52,8 @@
     `prototypes/upstream-titles`, one commit (`1452844`) on `upstream/main`.
     PR text in `prototypes/upstream-titles-pr-body.md`. The user chose to
     leave Spotify's page reader marked as unit-tested only.
+    Once kknq merges or closes it: archive the branch (and push the
+    archive ref), and remove the worktree with `git worktree remove`.
     Ported by applying the fork's diff to the files that matched upstream
     exactly before the title work; `musicbrainz.ts` took only the title
     hunks (no Retry-After, decline count or contact link); Spotify's check
