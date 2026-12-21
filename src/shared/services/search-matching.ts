@@ -71,6 +71,41 @@ const getTitleScript = (title: string): TitleScript | undefined => {
 	return script;
 };
 
+type TranslatedTitle = { main: string; subtitle: string };
+
+// Splits a title ending in a bracketed subtitle into the two, or returns undefined.
+const splitTranslatedTitle = (title: string): TranslatedTitle | undefined => {
+	const opening = title.lastIndexOf(" (");
+	if (opening < 1 || !title.endsWith(")")) return undefined;
+	const subtitle = title.slice(opening + 2, -1);
+	if (!subtitle || /[()]/.test(subtitle)) return undefined;
+	return { main: title.slice(0, opening), subtitle };
+};
+
+// Lists the titles a store may use in place of a title with a bracketed translation.
+export const getTitlesWithoutTranslation = (title: string): string[] => {
+	const parts = splitTranslatedTitle(title.trim());
+	if (!parts) return [];
+	const { main, subtitle } = parts;
+	const mainScript = getTitleScript(main);
+	const subtitleScript = getTitleScript(subtitle);
+	if (mainScript === "mixed") {
+		// The title already has both scripts, so the subtitle is a translation stores may leave out.
+		const words = normalizeSearchText(subtitle);
+		const isTranslation =
+			subtitleScript === "latin" &&
+			!EDITION_WORDS.test(words) &&
+			!SEQUEL_NUMBER.test(words);
+		return isTranslation ? [main] : [];
+	}
+	const isOtherScript =
+		mainScript !== undefined &&
+		subtitleScript !== undefined &&
+		subtitleScript !== "mixed" &&
+		mainScript !== subtitleScript;
+	return isOtherScript ? [main, subtitle] : [];
+};
+
 export const isAlternateSearchTitle = (
 	candidate: string,
 	title: string,
@@ -79,30 +114,12 @@ export const isAlternateSearchTitle = (
 	const original = normalizeSearchTitle(title);
 	if (!actual || !original || actual === original) return false;
 
-	const opening = original.lastIndexOf(" (");
-	if (opening < 1 || !original.endsWith(")")) return false;
-	const main = original.slice(0, opening);
-	const subtitle = original.slice(opening + 2, -1);
-	if (!subtitle || /[()]/.test(subtitle)) return false;
-	if (actual === `${main} - ${subtitle}`) return true;
-
-	const mainScript = getTitleScript(main);
-	const subtitleScript = getTitleScript(subtitle);
-	if (mainScript === "mixed") {
-		// The title already has both scripts, so the subtitle is a translation stores may leave out.
-		return (
-			subtitleScript === "latin" &&
-			!EDITION_WORDS.test(subtitle) &&
-			!SEQUEL_NUMBER.test(subtitle) &&
-			getLooseTitle(actual) === getLooseTitle(main)
-		);
-	}
-	return (
-		mainScript !== undefined &&
-		subtitleScript !== undefined &&
-		subtitleScript !== "mixed" &&
-		mainScript !== subtitleScript &&
-		(actual === main || actual === subtitle)
+	const parts = splitTranslatedTitle(original);
+	if (!parts) return false;
+	if (actual === `${parts.main} - ${parts.subtitle}`) return true;
+	const looseActual = getLooseTitle(actual);
+	return getTitlesWithoutTranslation(original).some(
+		(shorter) => getLooseTitle(shorter) === looseActual,
 	);
 };
 

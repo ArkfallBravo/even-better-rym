@@ -3,6 +3,7 @@ import { getCanonicalSearchArtist } from "../search-artist";
 import {
 	getAlbumSearchQuery,
 	getSearchTitleVariants,
+	getTitlesWithoutTranslation,
 	getUnbracketedArtist,
 	isAlternateSearchTitle,
 	isEditionSuffix,
@@ -83,6 +84,19 @@ test.each([
 	["Dotyaku Sai", "Dotyaku: Sai (Native)"],
 ])("keeps a different release apart from a title in two scripts: %s / %s", (candidate, title) => {
 	expect(isAlternateSearchTitle(candidate, title)).toBe(false);
+});
+
+test.each([
+	["土着:Dotyaku (Native)", ["土着:Dotyaku"]],
+	["Горгород (Gorgorod)", ["Горгород", "Gorgorod"]],
+	["Gorgorod (Горгород)", ["Gorgorod", "Горгород"]],
+	["土着:Dotyaku (Live)", []],
+	["土着:Dotyaku (II)", []],
+	["Album (Deluxe Edition)", []],
+	["Album (123)", []],
+	["Album", []],
+])("lists the titles a store may use without the translation: %s", (title, expected) => {
+	expect(getTitlesWithoutTranslation(title)).toEqual(expected);
 });
 
 test("retries the other title only after every artist name misses", async () => {

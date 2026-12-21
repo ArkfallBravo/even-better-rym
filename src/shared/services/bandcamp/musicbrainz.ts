@@ -17,7 +17,9 @@ import {
 	getLooseTitle,
 	getSearchArtists,
 	getSearchTitleVariants,
+	getTitlesWithoutTranslation,
 	getUnbracketedArtist,
+	isAlternateSearchTitle,
 	isEpTitle,
 	isExpandedTitle,
 	isSoundtrackTitle,
@@ -113,9 +115,9 @@ const getTitles = ({ title, titleAlias }: SearchMetadata): string[] =>
 // Lists the titles' spellings to search for, leaving out ones that differ only in punctuation.
 const getQueryTitles = (metadata: SearchMetadata): string[] => {
 	const { releaseType } = metadata;
-	const variants = getTitles(metadata).flatMap((title) =>
-		getSearchTitleVariants(title, releaseType),
-	);
+	const variants = getTitles(metadata)
+		.flatMap((title) => [title, ...getTitlesWithoutTranslation(title)])
+		.flatMap((title) => getSearchTitleVariants(title, releaseType));
 	// MusicBrainz usually leaves the EP label out, and a phrase without it still finds titles with it.
 	const titles =
 		releaseType === "ep"
@@ -169,7 +171,7 @@ const hasMatchingArtists = (
 };
 
 // Returns the releases by the RYM artist with the same title, then ones differing only in punctuation,
-// then its EP, expanded and soundtrack forms.
+// then its EP, expanded and soundtrack forms, then the title without its translation.
 export const findMatchingReleases = (
 	releases: MusicBrainzRelease[],
 	metadata: SearchMetadata,
@@ -189,6 +191,7 @@ export const findMatchingReleases = (
 			isEpTitle(candidate, title, releaseType),
 		isExpandedTitle,
 		isSoundtrackTitle,
+		isAlternateSearchTitle,
 	];
 	const matches = titleMatchers.flatMap((isMatch) =>
 		byArtist.filter((release) =>

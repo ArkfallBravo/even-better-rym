@@ -43,6 +43,15 @@
   title's text nodes intact. A new click-only request to Google means a
   privacy-policy line. Needs a `PageKey` toggle like other modules.
 
+- Verify in Safari that Bandcamp autofind finds an album through
+  MusicBrainz when RYM's title has a translation the store leaves out
+  (committed untested 2026-12-21; only the unit tests cover it). Needs an
+  album on Bandcamp, listed on MusicBrainz with that Bandcamp link, whose
+  RYM title is like `土着:Dotyaku (Native)` or `Горгород (Gorgorod)`. When one
+  turns up, add it to `autofind-cases.ts` with its Bandcamp link and run
+  it from the debug panel. Also unchecked: whether MusicBrainz's phrase
+  search for the full title would already have found the shorter one.
+
 - Find why Apple Music autofind misses every Vertigoaway release (user,
   2026-12-07). Their Wavelength of My Energy is a saved case in
   `import-check/autofind-cases.ts` with the expected Apple Music link.

@@ -57,7 +57,17 @@
     the ranking now. Spotify has the album as `土着 (Dotyaku)` (2016, per a
     web search); whether it's on Qobuz is unknown. Qobuz takes it only after every exact match from
     both its queries, and only when the card shows a matching artist.
-    The MusicBrainz lookup is still to do.
+  - MusicBrainz lookup done 2026-12-21 and committed **untested in
+    Safari** (the user's call: neither of us knew a suitable album; see
+    `todo.md`). `getTitlesWithoutTranslation` (`search-matching.ts`) lists the
+    shorter titles (`土着:Dotyaku` for `土着:Dotyaku (Native)`; both halves of
+    `Горгород (Gorgorod)`), and `isAlternateSearchTitle` now uses it. The
+    lookup adds them as extra OR terms in its one search (a phrase search
+    likely needs every word, so the full title alone wouldn't return the
+    shorter one; inferred, not tested), and `findMatchingReleases` takes
+    them last. Change to the rule: a title in one script with a translation
+    in another now compares ignoring punctuation, like the mixed-script
+    case already did.
   - Offered and agreed in outline: add `isAlternateSearchTitle` to
     Spotify, Qobuz and the MusicBrainz lookup, test in Safari, and port the
     title work to a kknq PR. Unchecked: whether Spotify and Qobuz return an
