@@ -78,7 +78,8 @@
     shorter one; inferred, not tested), and `findMatchingReleases` takes
     them last. Change to the rule: a title in one script with a translation
     in another now compares ignoring punctuation, like the mixed-script
-    case already did.
+    case already did. Only a side effect of sharing one comparison;
+    the user chose to keep it (2026-12-21).
   - Offered and agreed in outline: add `isAlternateSearchTitle` to
     Spotify, Qobuz and the MusicBrainz lookup, test in Safari, and port the
     title work to a kknq PR. Unchecked: whether Spotify and Qobuz return an
