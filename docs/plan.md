@@ -28,16 +28,27 @@
     extension get a timeout error telling them to allow it, and nothing
     falls back.
 
-- Upstream sync of #300 and #301 (2026-12-19), on
-  `sync-upstream-2026-12-19`, not on `main` yet. #300 fixes Beatport
-  imports; #301 reworks how track tags classify scenes and movements and
-  adds a "Display scenes and movements" setting.
+- Upstream sync of #300 and #301 (2026-12-19), on `main` since 2026-12-21.
+  #300 fixes Beatport imports; #301 reworks how track tags classify scenes
+  and movements and adds a "Display scenes and movements" setting.
   - Git merged cleanly but left the new setting calling `storage`, which
     the fork's `track-tags/settings.ts` doesn't import. It now uses
     `stored-settings`.
-  - Next: the user tests a Beatport import and the new setting in Safari,
-    then fast-forward `main` and archive the branch.
-  - Then, offered and agreed in outline: add `isAlternateSearchTitle` to
+  - The user tested in Safari: Beatport import, the setting surviving a
+    relaunch, genres on song pages, guest tracks, Indus Bonze.
+  - Open: on PVA's BLUSH (`/release/album/pva/blush/`) the user saw
+    Windmill Scene on track 2 with the setting probably off. It's only a
+    scene, so it should be hidden then. Recheck with the setting surely
+    off; if it still shows, it's a bug to instrument (ours or kknq's).
+  - A tag with both a genre and Scenes & Movements as parents (Dariacore
+    on leroy's Grave Robbing) always counts as a genre, so the setting
+    doesn't affect it. The user's idea: show scenes in a third row, as
+    RYM's release page does. Raise with kknq first (track tags are his
+    module); a draft issue was written 2026-12-21. The user agreed that
+    listing Dariacore in the scenes row too would disagree with RYM's
+    release page, which lists it only under Genres.
+- Generalizing the title fix to other services:
+  - Offered and agreed in outline: add `isAlternateSearchTitle` to
     Spotify, Qobuz and the MusicBrainz lookup, test in Safari, and port the
     title work to a kknq PR. Unchecked: whether Spotify and Qobuz return an
     album when the query includes the translation.
@@ -51,7 +62,7 @@
     and docs stay out.
 
 - Autofind for translated and localized titles (2026-12-19). On `main`;
-  the user confirmed it works in Safari.
+  the user confirmed it works in Safari with the DEBUG copy (2026-12-21).
   - Cause: Apple Music lists Indus Bonze's `土着:Dotyaku (Native)` (RYM's
     title) as `土着 (Dotyaku)`. Apple's search returned it as the only
     result, but the title check rejected it.
@@ -69,9 +80,6 @@
   - Unchecked: what the `meta` tag holds on a release with a localized
     title. The code works with either title there. A userscript that
     replaces `.album_title`'s contents just means no `titleAlias`.
-  - The Safari confirmation may have been of the App Store copy: a console
-    error the user pasted just afterwards came from 2.5's files. Recheck
-    the Indus Bonze page with only the DEBUG copy ticked.
 
 - App Store v2.7 (started 2026-12-19): the title fix above plus the #300
   and #301 sync. First planned as 2.6.1; the user chose 2.7 because #301
