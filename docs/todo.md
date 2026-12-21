@@ -269,15 +269,19 @@
 - Decide whether to apply Xcode's "Update to recommended settings" prompt on
   `EvenBetterRYM.xcodeproj` (2026-08-14) — a checkpoint commit (`a8b383c` in
   the private `EvenBetterRYM/` repo) was made first specifically so this is
-  revertible either way. See `docs/plan.md`'s "`EvenBetterRYM/` checkpoint
-  commit" entry.
+  revertible either way. Nobody has looked at what else it would change;
+  the deployment-target part was reverted on 2026-11-06 and must stay at
+  12.0. History: `docs/archive/xcode-recommended-settings-checkpoint-2026-08.md`.
 
 - Clean up the stray `EvenBetterRYM (macOS) copy-Info.plist` file and the
   `GENERATE_INFOPLIST_FILE`/`INFOPLIST_FILE` conflict on the macOS app
   target that likely produced it (2026-08-14, private `EvenBetterRYM/`
-  repo) — see `docs/plan.md` for the diagnosis. Not urgent since the file
-  is inert (not wired into any build phase), but the underlying settings
-  conflict should get resolved.
+  repo); diagnosis in
+  `docs/archive/xcode-recommended-settings-checkpoint-2026-08.md`. Not
+  urgent: the file is inert (not wired into any build phase), and a
+  2026-12-07 Release build showed Xcode merges the generated and
+  hand-written Info.plist rather than one replacing the other. What wrote
+  the copy is unexplained.
 
 - Extend the tracklist artist-link picker (see `docs/archive/tracklist-artist-pickers-2026-10.md`)
   beyond Apple Music and Spotify: make Beatport and LiveMixtapes return
