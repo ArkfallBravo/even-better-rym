@@ -2,12 +2,11 @@
 
 - v2.6 follow-ups (submitted 2026-12-14; the full writeup is in
   `docs/archive/app-store-v2.6-submission-2026-12.md`).
-  - When 2.6 is live (check with the iTunes lookup in `CLAUDE.md`), record
-    it in `CLAUDE.md`'s "Shipped versions", and watch whether the update
-    from 2.5 opened the changelog tab (never confirmed for 2.4 or 2.5;
-    the user didn't notice for 2.4).
-  - The user switches Safari back to the App Store copy (untick DEBUG), or
-    stays on DEBUG until 2.6 is live, since 2.5 finds no Bandcamp links.
+  - 2.6 went live on 2026-12-22. Watch whether the update from 2.5 opened
+    the changelog tab (never confirmed for 2.4 or 2.5; the user didn't
+    notice for 2.4).
+  - The user can switch Safari back to the App Store copy (untick DEBUG)
+    now that 2.6 is live.
 
 - Branch and leftover cleanup, waiting on the user:
   - GitHub also has `timeline-integration` (last commit 2026-03-11,
@@ -111,26 +110,17 @@
 
 - App Store v2.7 (started 2026-12-19): the title fix above plus the #300
   and #301 sync. First planned as 2.6.1; the user chose 2.7 because #301
-  adds a setting. The Xcode `MARKETING_VERSION` is 2.7.
-  - The user is leaning towards waiting for 2.6 to go live rather than
-    pulling it from review, because reviews have been slow. 2.5 was still
-    live on 2026-12-21. If 2.6 is pulled after all, 2.7's notes must also
-    cover 2.6's changes.
-  - The user decided (2026-12-21) to write 2.7's docs only when it's about
-    to be submitted, since it's unclear when 2.6 will clear review. At
-    that point, check the live version first (iTunes lookup), then:
-    - Write `app_store_submission_stuff/v2.7/`: copy 2.6's description
-      (add the "Display scenes and movements" setting if the track tags
-      bullet needs it) and a fresh `whats-new.txt`.
-    - Add a 2.7 section to `safari/changelog.html`, dated the day it's
-      sent. If 2.6 went live, 2.7 covers: autofind finding titles without
-      RYM's translation (Apple Music, Spotify, Qobuz, Bandcamp through
-      MusicBrainz) and localized titles; the Beatport import fix (#300);
-      the scenes and movements setting, guest-artist tracks and
-      two-parent tags like Dariacore in track tags (#301).
-    - Raise the build number (still 21, same as 2.6), run
-      `npm run build:safari` (`dist/` holds a debug build), archive, check
-      the archive against `dist/`, upload, then push and tag.
+  adds a setting. Upstream had nothing past #301 on 2026-12-22.
+  - Prepared 2026-12-22, after 2.6 went live: `app_store_submission_stuff/v2.7/`
+    (description with the scenes setting in the track tags bullet, fresh
+    `whats-new.txt`), a 2.7 section in `safari/changelog.html` dated
+    22 December 2026, build 22 (`MARKETING_VERSION` 2.7), and a release
+    `npm run build:safari` (manifest 2.7, no debug page).
+  - Archived 2026-12-22 09:11 (2.7, build 22; matches `dist/` with
+    `diff -rq`), the archive's stale `ArchiveIntermediates` registration
+    removed, and tagged `app-store-v2.7-submission`.
+  - Next: once it's live (iTunes lookup), record it in `CLAUDE.md`'s
+    "Shipped versions" and move this item to `docs/archive/`.
 
 - Saved autofind cases panel (2026-11-29). On `main` since v2.4; the user
   confirmed the panel works in Safari. It was run on every service on

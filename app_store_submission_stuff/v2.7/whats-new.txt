@@ -1,0 +1,7 @@
+Fixed: Suggested streaming links now find releases whose RYM title adds a translation or romanization in brackets, when the service lists the title without it. Releases with a second, localized title on RYM are also searched under that title when the first search finds nothing. This covers Apple Music, Spotify, Qobuz, Deezer, Tidal, and Bandcamp links found through MusicBrainz.
+
+New: Track genres and descriptors can now show scenes and movements. They stay hidden by default; turn on "Display scenes and movements" in the feature's settings. Tags that are both a genre and a scene, such as Dariacore, now always show.
+
+Fixed: Track genres and descriptors now appear on tracks with guest artists, such as remixes.
+
+Fixed: Beatport imports work again.
