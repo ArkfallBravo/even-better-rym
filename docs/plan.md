@@ -3,8 +3,8 @@
 - v2.6 follow-ups (submitted 2026-12-14; the full writeup is in
   `docs/archive/app-store-v2.6-submission-2026-12.md`).
   - 2.6 was approved 2026-12-21 and goes live at 10 am Eastern on
-    2026-12-22. Watch whether the update from 2.5 opened the changelog tab (never confirmed for 2.4 or 2.5; the user didn't
-    notice for 2.4).
+    2026-12-22. Watch whether the update from 2.5 opened the changelog
+    tab (never confirmed for 2.4 or 2.5; the user didn't notice for 2.4).
   - The user can switch Safari back to the App Store copy (untick DEBUG)
     once 2.6 is out.
 
@@ -114,8 +114,8 @@
   - Prepared 2026-12-22, after 2.6 was approved: `app_store_submission_stuff/v2.7/`
     (description with the scenes setting in the track tags bullet, fresh
     `whats-new.txt`), a 2.7 section in `safari/changelog.html` dated
-    22 December 2026, build 22 (later 23) (`MARKETING_VERSION` 2.7), and a release
-    `npm run build:safari` (manifest 2.7, no debug page).
+    22 December 2026, build 22 (later 23; `MARKETING_VERSION` 2.7), and
+    a release `npm run build:safari` (manifest 2.7, no debug page).
   - The 09:11 archive (build 22) matched `dist/`, but its upload failed
     with error 90061: App Store Connect said build 22 was already uploaded,
     though its own check for a 2.7 (22) build found none before the upload
