@@ -123,8 +123,8 @@
     build 23 (Xcode repo); the extension files are unchanged, so no
     `build:safari` rerun. Tagged `app-store-v2.7-submission` on `4515986`.
   - The 09:26 archive (2.7, build 23) matches `dist/`; its stale
-    `ArchiveIntermediates` registration was removed. Next: the user
-    uploads it and submits for review.
+    `ArchiveIntermediates` registration was removed. Uploaded and
+    submitted for review on 2026-12-22.
   - Next: once it's live (iTunes lookup), record it in `CLAUDE.md`'s
     "Shipped versions" and move this item to `docs/archive/`.
 
