@@ -2,11 +2,11 @@
 
 - v2.6 follow-ups (submitted 2026-12-14; the full writeup is in
   `docs/archive/app-store-v2.6-submission-2026-12.md`).
-  - 2.6 went live on 2026-12-22. Watch whether the update from 2.5 opened
-    the changelog tab (never confirmed for 2.4 or 2.5; the user didn't
+  - 2.6 was approved 2026-12-21 and goes live at 10 am Eastern on
+    2026-12-22. Watch whether the update from 2.5 opened the changelog tab (never confirmed for 2.4 or 2.5; the user didn't
     notice for 2.4).
   - The user can switch Safari back to the App Store copy (untick DEBUG)
-    now that 2.6 is live.
+    once 2.6 is out.
 
 - Branch and leftover cleanup, waiting on the user:
   - GitHub also has `timeline-integration` (last commit 2026-03-11,
@@ -111,14 +111,20 @@
 - App Store v2.7 (started 2026-12-19): the title fix above plus the #300
   and #301 sync. First planned as 2.6.1; the user chose 2.7 because #301
   adds a setting. Upstream had nothing past #301 on 2026-12-22.
-  - Prepared 2026-12-22, after 2.6 went live: `app_store_submission_stuff/v2.7/`
+  - Prepared 2026-12-22, after 2.6 was approved: `app_store_submission_stuff/v2.7/`
     (description with the scenes setting in the track tags bullet, fresh
     `whats-new.txt`), a 2.7 section in `safari/changelog.html` dated
-    22 December 2026, build 22 (`MARKETING_VERSION` 2.7), and a release
+    22 December 2026, build 22 (later 23) (`MARKETING_VERSION` 2.7), and a release
     `npm run build:safari` (manifest 2.7, no debug page).
-  - Archived 2026-12-22 09:11 (2.7, build 22; matches `dist/` with
-    `diff -rq`), the archive's stale `ArchiveIntermediates` registration
-    removed, and tagged `app-store-v2.7-submission`.
+  - The 09:11 archive (build 22) matched `dist/`, but its upload failed
+    with error 90061: App Store Connect said build 22 was already uploaded,
+    though its own check for a 2.7 (22) build found none before the upload
+    (Xcode's distribution log in `$TMPDIR`). Cause not found. Raised to
+    build 23 (Xcode repo); the extension files are unchanged, so no
+    `build:safari` rerun. Tagged `app-store-v2.7-submission` on `4515986`.
+  - The 09:26 archive (2.7, build 23) matches `dist/`; its stale
+    `ArchiveIntermediates` registration was removed. Next: the user
+    uploads it and submits for review.
   - Next: once it's live (iTunes lookup), record it in `CLAUDE.md`'s
     "Shipped versions" and move this item to `docs/archive/`.
 
