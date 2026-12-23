@@ -237,6 +237,17 @@ export const AUTOFIND_CASES: AutofindCase[] = [
 		},
 	},
 	{
+		// rateyourmusic.com/release/album/access-to-arasaka-erode-dirk-geiger/reports-from-the-abyss/
+		// Artist and title taken from the URL; RYM's exact spelling unconfirmed.
+		artist: "Access to Arasaka & Erode & Dirk Geiger",
+		title: "Reports From the Abyss",
+		releaseType: "album",
+		expected: {
+			applemusic:
+				"https://music.apple.com/us/album/reports-from-the-abyss/1293401442",
+		},
+	},
+	{
 		// Has a localized title on RYM. Release type unconfirmed.
 		artist: "АукцЫон",
 		artistAlias: "Auction",

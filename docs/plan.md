@@ -88,6 +88,18 @@
     need it. Spotify's and Qobuz's own searches do return the album when
     the query includes the translation (Indus Bonze, `Горгород (Gorgorod)`).
 
+- Apple Music autofind for three or more artists (2026-12-23). On `main`,
+  not yet released; the user confirmed it works in Safari.
+  - Cause: RYM's artists are joined as `A & B & C`, but Apple writes
+    `A, C & B`, and `matchesArtistCollaboration` split names only on
+    " & ". So no credit Apple writes with a comma could match, in any
+    order (Reports From the Abyss, Access to Arasaka / Erode / Dirk Geiger).
+  - Fix: split both credits on ", " as well. Every artist must still be
+    present. A name with its own comma ("Tyler, The Creator") still
+    matches, since both sides split the same way.
+  - Only Apple Music's search uses this function. The function is kknq's,
+    so the fix could go upstream.
+
 - Autofind for translated and localized titles (2026-12-19). On `main`;
   the user confirmed it works in Safari with the DEBUG copy (2026-12-21).
   - Cause: Apple Music lists Indus Bonze's `土着:Dotyaku (Native)` (RYM's
